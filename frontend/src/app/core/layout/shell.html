@@ -1,0 +1,84 @@
+<header class="barra">
+  <a class="marca" routerLink="/" aria-label="Tiqueo, ir a Generar">
+    <span class="logo"><svg lucideTicket class="ico-sm"></svg></span>
+    <span class="nombre">Tiqueo</span>
+  </a>
+
+  <!-- Rifa activa: se conecta en F4 (RF-RIF-05) -->
+  <button type="button" class="rifa" disabled title="Las rifas se crean en la fase F4">
+    <span class="punto-rifa"></span>
+    <span class="rifa-textos">
+      <span class="rifa-titulo">Sin rifa activa</span>
+      <span class="rifa-sub">Cree una rifa para empezar</span>
+    </span>
+    <svg lucideChevronDown class="ico-sm opacity-60"></svg>
+  </button>
+
+  <nav class="nav" aria-label="Principal">
+    @for (destino of destinos; track destino.ruta) {
+      <a [routerLink]="destino.ruta" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: destino.exacto }"
+         [class.principal]="destino.principal">
+        @switch (destino.etiqueta) {
+          @case ('Generar') { <svg lucideTicket class="ico-sm"></svg> }
+          @case ('Historial') { <svg lucideClock class="ico-sm"></svg> }
+          @case ('Rifas') { <svg lucideGift class="ico-sm"></svg> }
+          @case ('Clientes') { <svg lucideUsers class="ico-sm"></svg> }
+          @case ('Reportes') { <svg lucideChartColumn class="ico-sm"></svg> }
+        }
+        {{ destino.etiqueta }}
+      </a>
+    }
+  </nav>
+
+  <div class="derecha">
+    <!-- Búsqueda universal Ctrl+K: fase F7 (RF-CFG-07) -->
+    <button type="button" class="busca" disabled title="La búsqueda universal llega en la fase F7">
+      <svg lucideSearch class="ico-sm"></svg>
+      <span class="busca-texto">Cédula, boleta o acción…</span>
+      <span class="atajo">Ctrl K</span>
+    </button>
+
+    <!-- Estado de la impresora: simulado hasta F6 (RF-PRN-06) -->
+    <span class="impresora" title="El agente de impresión se conecta en la fase F6">
+      <svg lucidePrinter class="ico-sm"></svg>
+      <span class="punto-gris"></span>
+      <span class="impresora-texto">Sin agente</span>
+    </span>
+
+    @if (auth.esAdmin()) {
+      <a class="boton-icono" routerLink="/configuracion" routerLinkActive="activo" title="Configuración">
+        <svg lucideSlidersHorizontal class="ico"></svg>
+      </a>
+    }
+
+    <button type="button" class="avatar" (click)="menu.toggle($event)" aria-label="Menú del usuario"
+            aria-haspopup="true">
+      {{ auth.iniciales() }}
+    </button>
+    <p-menu #menu [model]="menuUsuario" [popup]="true" appendTo="body" />
+  </div>
+</header>
+
+<main class="contenido" [attr.aria-hidden]="inactividad.bloqueada()">
+  <router-outlet />
+</main>
+
+<nav class="nav-inferior" aria-label="Principal (móvil)">
+  @for (destino of destinos; track destino.ruta) {
+    <a [routerLink]="destino.ruta" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: destino.exacto }"
+       [class.principal]="destino.principal">
+      @switch (destino.etiqueta) {
+        @case ('Generar') { <svg lucideTicket class="ico"></svg> }
+        @case ('Historial') { <svg lucideClock class="ico"></svg> }
+        @case ('Rifas') { <svg lucideGift class="ico"></svg> }
+        @case ('Clientes') { <svg lucideUsers class="ico"></svg> }
+        @case ('Reportes') { <svg lucideChartColumn class="ico"></svg> }
+      }
+      <span>{{ destino.etiqueta }}</span>
+    </a>
+  }
+</nav>
+
+@if (inactividad.bloqueada()) {
+  <tq-bloqueo-pantalla (salir)="cerrarSesion()" />
+}

@@ -1,0 +1,14 @@
+# Perfil de DESARROLLO (este equipo). Contraseñas locales de deploy-dev/compose.yml, solo para datos sintéticos.
+# El puerto 8090 evita el 8080, ocupado en este equipo por otro proyecto en Docker.
+spring:
+  datasource:
+    password: ${TIQUEO_DB_APP_PASSWORD:dev_app_local}
+  flyway:
+    password: ${TIQUEO_DB_OWNER_PASSWORD:dev_owner_local}
+
+server:
+  port: ${TIQUEO_PORT:8090}
+
+logging:
+  level:
+    com.tiqueo: DEBUG

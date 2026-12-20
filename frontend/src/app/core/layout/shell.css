@@ -1,0 +1,81 @@
+:host { display: block; min-height: 100%; }
+
+.ico { width: 20px; height: 20px; }
+.ico-sm { width: 16px; height: 16px; }
+
+/* ── Barra superior ── */
+.barra {
+  position: sticky; top: 0; z-index: 20; height: 60px; padding: 0 20px;
+  display: flex; align-items: center; gap: 16px;
+  background: var(--color-noche-900); color: #fff;
+}
+.marca { display: flex; align-items: center; gap: 9px; color: #fff; text-decoration: none; font-weight: 700; font-size: 17px; }
+.logo { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: linear-gradient(135deg, #3b7bff, var(--color-noche-700)); }
+
+.rifa {
+  display: flex; align-items: center; gap: 10px; min-width: 230px; padding: 6px 10px 6px 12px;
+  border-radius: 9px; border: 1px solid rgb(255 255 255 / 8%); background: var(--color-noche-800); color: #fff; text-align: left;
+}
+.rifa:disabled { cursor: default; }
+.rifa-textos { display: flex; flex-direction: column; }
+.rifa-titulo { font-weight: 600; font-size: 13.5px; line-height: 1.15; }
+.rifa-sub { font-size: 11.5px; color: #aebbd6; }
+.punto-rifa { width: 8px; height: 8px; border-radius: 50%; background: #7c889e; }
+
+.nav { display: flex; gap: 2px; }
+.nav a, .boton-icono {
+  display: flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 8px;
+  color: #c3cde2; text-decoration: none; font-weight: 500; font-size: 13.5px;
+}
+.nav a:hover, .boton-icono:hover { color: #fff; background: rgb(255 255 255 / 6%); }
+.nav a.activo, .boton-icono.activo { color: #fff; background: rgb(255 255 255 / 10%); }
+.nav a.principal.activo { background: var(--color-accion); }
+
+.derecha { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.busca {
+  display: flex; align-items: center; gap: 8px; width: 230px; padding: 7px 10px; overflow: hidden; white-space: nowrap;
+  border-radius: 9px; border: 1px solid rgb(255 255 255 / 8%); background: var(--color-noche-800); color: #aebbd6; font-size: 13px;
+}
+.busca:disabled { cursor: default; opacity: 0.85; }
+.atajo { margin-left: auto; font-family: var(--font-mono); font-size: 11px; padding: 1px 6px; border-radius: 5px; border: 1px solid rgb(255 255 255 / 18%); }
+.impresora { white-space: nowrap; display: flex; align-items: center; gap: 7px; padding: 6px 10px; font-size: 12.5px; color: #c3cde2; }
+.punto-gris { width: 8px; height: 8px; border-radius: 50%; background: #7c889e; }
+.boton-icono { padding: 8px; }
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%; border: 0; margin-left: 4px;
+  background: var(--color-noche-600); color: #fff; font-weight: 600; font-size: 12.5px; cursor: pointer;
+}
+
+.contenido { max-width: 1360px; margin: 0 auto; padding: 22px 24px 40px; }
+
+/* ── Barra inferior (tablet vertical y celular, D-36) ── */
+.nav-inferior {
+  display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; gap: 4px;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  background: #fff; border-top: 1px solid var(--color-borde); box-shadow: 0 -4px 16px rgb(15 27 51 / 6%);
+}
+.nav-inferior a {
+  flex: 1; min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  border-radius: 10px; color: var(--color-texto-3); text-decoration: none; font-size: 11px; font-weight: 600;
+}
+.nav-inferior a.activo { color: var(--color-accion-600); background: var(--color-accion-50); }
+.nav-inferior a.principal.activo { color: #fff; background: var(--color-accion); }
+
+@media (max-width: 1320px) {
+  .busca { width: 42px; padding: 9px 12px; }
+  .busca-texto, .atajo, .impresora-texto { display: none; }
+  .rifa { min-width: 0; }
+}
+@media (max-width: 960px) {
+  .nav { display: none; }
+  .nav-inferior { display: flex; }
+  .contenido { padding: 16px 14px 96px; }
+  .rifa { min-width: 0; }
+}
+@media (max-width: 640px) {
+  .barra { height: 56px; gap: 8px; padding: 0 10px; }
+  .nombre, .rifa-sub, .impresora-texto, .boton-icono { display: none; }
+  .rifa { flex: 1; }
+  .rifa-titulo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+  .derecha { gap: 2px; }
+}

@@ -1,0 +1,98 @@
+/*
+ * Tiqueo · estilos globales.
+ * Reglas (00_ANALISIS §9): Tailwind solo para maquetación; los controles los pinta PrimeNG con el preset
+ * propio (src/app/core/tema/tiqueo-preset.ts). No se sobrescriben clases internas .p-* desde componentes.
+ */
+@layer theme, base, primeng, components, utilities;
+
+@import "tailwindcss";
+@plugin "tailwindcss-primeui";
+@import "@fontsource-variable/inter";
+
+/* Paleta aprobada en los mockups (06_MOCKUPS, D-35) */
+@theme {
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
+
+  --color-noche-950: #0b1428;
+  --color-noche-900: #0f1b33;
+  --color-noche-800: #16264a;
+  --color-noche-700: #1f3563;
+  --color-noche-600: #2c4a86;
+  --color-accion: #2f6fed;
+  --color-accion-600: #2459c8;
+  --color-accion-50: #eef3fe;
+  --color-fondo: #f4f6fa;
+  --color-borde: #e3e8f0;
+  --color-borde-2: #d3dbe7;
+  --color-texto: #0f1b33;
+  --color-texto-2: #4a5873;
+  --color-texto-3: #7c889e;
+  --color-ok: #14804a;
+  --color-ok-bg: #e7f6ee;
+  --color-pend: #a15c07;
+  --color-pend-bg: #fdf3e1;
+  --color-err: #c0352b;
+  --color-err-bg: #fdecea;
+
+  --breakpoint-tablet: 60rem;   /* 960 px: barra inferior por debajo */
+  --breakpoint-escritorio: 73.75rem; /* 1180 px */
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-fondo);
+    color: var(--color-texto);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accion);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Tarjeta base de los mockups */
+  .tq-tarjeta {
+    background: #fff;
+    border: 1px solid var(--color-borde);
+    border-radius: 10px;
+    box-shadow: 0 1px 2px rgb(15 27 51 / 6%), 0 2px 8px rgb(15 27 51 / 5%);
+  }
+
+  .tq-etiqueta {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-texto-2);
+  }
+
+  .tq-numero {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .tq-kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--color-borde-2);
+    color: var(--color-texto-3);
+    background: #fff;
+    white-space: nowrap;
+  }
+}

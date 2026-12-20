@@ -1,0 +1,179 @@
+# Tiqueo · Plan de implementación
+
+| Campo | Valor |
+|---|---|
+| Documento | 07 · Plan de implementación |
+| Fecha | 2026-12-19 |
+| Estado | **Aprobado el 2026-12-19** (D-38). |
+| Base | Documentos 00 a 06 aprobados · decisiones D-01 a D-37 |
+
+---
+
+## 1. Cómo trabajaremos
+
+- **Por fases cortas y verificables.** Cada fase termina con algo que **puedes ver y probar** en el navegador, o en papel en el caso de la impresión.
+- **Al inicio de cada fase** se presenta el alcance concreto (pantallas, endpoints y migración). **Al final** se informan las pruebas ejecutadas y sus resultados reales, lo que quedó pendiente y los documentos actualizados.
+- **Ninguna regla aprobada se cambia sin una decisión nueva** registrada en [01_DECISIONES.md](01_DECISIONES.md).
+- **Los commits los haces tú** (o me pides hacerlos). Al cerrar cada fase dejo los cambios listos y un mensaje de commit propuesto.
+- **Solo datos sintéticos** en desarrollo y en pruebas.
+
+### Definición de "terminado" (para todas las fases)
+
+1. El código compila sin advertencias nuevas: `mvnw verify` y `ng build` pasan.
+2. Las pruebas de la fase pasan ([08_PLAN_PRUEBAS.md](08_PLAN_PRUEBAS.md)), y también las de fases anteriores.
+3. Las migraciones Flyway se aplican sobre una base vacía y sobre la base de la fase anterior.
+4. Las pantallas siguen los mockups aprobados y funcionan en PC, tablet y celular.
+5. La documentación técnica está actualizada: un registro de cambios y las fichas afectadas.
+6. **Revisaste el resultado** y lo aceptaste.
+
+---
+
+## 2. Fases
+
+**Tamaño relativo:** S (pequeña), M (mediana) o L (grande). Es una referencia de esfuerzo, no un compromiso de fechas.
+
+```mermaid
+flowchart LR
+  F1[F1 Prueba de<br/>impresión] --> F6
+  F2[F2 Esqueleto] --> F3[F3 Rifas] --> F5
+  F2 --> F4[F4 Clientes] --> F5[F5 Generar]
+  F5 --> F6[F6 Impresión] --> F7[F7 Historial]
+  F7 --> F8[F8 Sorteo]
+  F3 --> F9[F9 Importación]
+  F7 --> F10[F10 Reportes]
+  F2 --> F11[F11 Configuración<br/>y respaldos]
+  F6 --> F12[F12 Acceso en red]
+  F8 & F9 & F10 & F11 & F12 --> F13[F13 Instalador<br/>y piloto]
+```
+
+F1 puede hacerse en paralelo con F2 a F5 en cuanto la impresora esté conectada a este equipo.
+
+### F1 · Prueba de concepto de impresión (S) · **la mayor prioridad de riesgo**
+
+| | |
+|---|---|
+| **Objetivo** | Confirmar con tu Xprinter XP-N160II real, por USB, que la boleta diseñada se imprime bien. |
+| **Entregables** | Un programa Java mínimo (base del futuro agente) que imprime la boleta de los mockups: tildes y ñ, número grande, QR nativo (o imagen si el nativo falla), logo en blanco y negro, corte entre boletas, 5 boletas seguidas y la marca "REIMPRESIÓN n.º 2". Incluye el modo `--simular`. |
+| **Terminado cuando** | Tienes en la mano las boletas impresas y confirmas: (1) tildes y ñ correctas; (2) el QR se lee con un celular y con un lector; (3) el corte funciona; (4) el logo se ve bien; (5) qué pasa si se abre la tapa o se acaba el papel. Se registra la página de códigos y el modo de QR que funcionaron. |
+| **Necesita de ti** | La impresora conectada por USB a este equipo, con el controlador instalado y papel. |
+| **Riesgo que cierra** | Análisis §8 (8.1 a 8.7). |
+
+### F2 · Esqueleto del proyecto (M)
+
+| | |
+|---|---|
+| **Entregables** | Repositorio git; POM padre con `backend` y `agente`; Angular 22 con PrimeNG 22, Tailwind 4, Lucide e Inter local; `deploy-dev/compose.yml` (PostgreSQL 17); Flyway **V1** (usuarios, configuración y auditoría, con los dos usuarios de base de datos); seguridad: login, sesión, CSRF, primer administrador (F8 de los flujos), bloqueo por intentos fallidos e inactividad; shell responsivo (barra superior, barra inferior, rifa activa vacía e indicador de impresora simulado); manejo global de errores; prueba de arquitectura (ArchUnit). |
+| **Terminado cuando** | `docker compose up` + `mvnw spring-boot:run` + `ng serve` permiten crear el administrador, entrar, salir y ver el shell vacío en PC y celular. Las pruebas de seguridad pasan. |
+| **Requisitos** | RF-SEG-01 a 06, RNF-10, RNF-17 |
+| **Estado (2026-12-19)** | **Construida, pendiente de tu visto bueno.** Backend: 28 pruebas pasan (seguridad, permisos de base de datos y arquitectura). Frontend: 17 pruebas pasan; compila para producción (145 kB comprimidos en la carga inicial). Probado en el navegador: crear administrador, entrar, bloqueo de pantalla (resiste recargar la página), contraseña equivocada al desbloquear, salir y volver a la pantalla pedida tras el login; vista de PC y celular. Diferencia con el flujo F8: tras crear el administrador se va a Generar, porque Configuración y Rifas aún no existen. Pendiente: P-25 (licencia de PrimeNG). |
+
+### F3 · Clientes (M)
+
+| | |
+|---|---|
+| **Entregables** | Migración **V2**. Lista con búsqueda (cédula y nombre con `pg_trgm`), ficha con historial (vacío hasta F5), alta, edición (ADM), activar y desactivar, autorización de datos. Usuarios: gestión desde Configuración (ADM). |
+| **Terminado cuando** | Las validaciones de cédula y teléfono coinciden en el frontend y el backend. Una cédula duplicada se rechaza con un mensaje claro. La búsqueda responde en menos de 300 ms con 50 000 clientes sintéticos. |
+| **Requisitos** | RF-CLI-01 a 05, RN-CLI-01 a 05, RF-SEG-03 y 04 |
+
+### F4 · Rifas y premios (M)
+
+| | |
+|---|---|
+| **Entregables** | Migración **V3**. Lista y ficha de rifas, premios, estados y transiciones, edición con auditoría, selector de rifa activa funcional. |
+| **Terminado cuando** | Puedes crear una rifa con 3 premios, activarla, cerrarla y reabrirla. Los cambios después de entregar quedan auditados. Las transiciones inválidas se rechazan. |
+| **Requisitos** | RF-RIF-01 a 06, RN-RIF-01 a 05 |
+
+### F5 · Generar boletas (L) · **núcleo**
+
+| | |
+|---|---|
+| **Entregables** | Migración **V4** (entregas, boletas, anulaciones y claves de firma). Servicio de asignación atómica, firma HMAC del QR, pantalla **Generar** completa (flujo F1 con todas sus ramas y atajos de teclado), "Últimas entregas" y conteo por persona. La impresión queda **encolada** (los trabajos se crean, pero todavía no hay agente). |
+| **Terminado cuando** | Con un cliente existente, una entrega se hace con 3 pulsaciones de Enter en 6 segundos o menos. **La prueba de concurrencia** (varios hilos entregando a la vez) termina sin duplicados ni huecos. El QR generado se verifica y una alteración se detecta. |
+| **Requisitos** | RF-GEN-01 a 12, RN-NUM-01 a 06, RF-BOL-02, D-13 |
+
+### F6 · Impresión: cola y agente (L)
+
+| | |
+|---|---|
+| **Entregables** | Migración **V5**. API del agente (tomar, resultado, latido y logo), estación local con token, agente completo (a partir de F1): plantilla ESC/POS, logo, duplicados, latido y modo simulación. Panel de impresión en vivo en Generar, "¿Salieron bien?", reintentar, reimprimir con copia y motivo, indicador de la barra superior y "Prueba de impresora". |
+| **Terminado cuando** | Un lote de 20 boletas se imprime completo. Las pruebas de fallo pasan: sin papel, impresora apagada, agente detenido a mitad de un lote, PC reiniciado. **Ningún número cambia y ningún trabajo se pierde.** |
+| **Requisitos** | RF-PRN-01 a 09, RF-BOL-01 a 04, RN-PRN-01 a 05, RNF-13 |
+| **Depende de** | F1 (resultados de la prueba física) |
+
+### F7 · Historial, anulaciones y auditoría (M)
+
+| | |
+|---|---|
+| **Entregables** | Historial (boletas, entregas y cola de impresión con filtros), detalle de boleta, anulación (ADM), consulta de auditoría y búsqueda universal Ctrl+K. |
+| **Terminado cuando** | Una boleta anulada queda tachada y no se puede reimprimir ni anular dos veces. Cada acción crítica aparece en la auditoría. El OPE solo ve sus propias entregas. |
+| **Requisitos** | RF-HIS-01 a 04, RF-CFG-06 y 07, RN-ANU-01 y 02 |
+
+### F8 · Sorteo y ganadores (M)
+
+| | |
+|---|---|
+| **Entregables** | Migración **V6**. Pantalla de sorteo (flujo F5 de los flujos), validaciones (firma, anulada, copia superada y otro premio), registro del ganador, paso a SORTEADA, acta PDF, pantalla Verificar boleta y lectura con la cámara. |
+| **Terminado cuando** | Un simulacro con boletas impresas reales cubre todos los casos: válida, de otro premio, copia superada, anulada y QR falsificado a mano. El acta PDF refleja el simulacro. |
+| **Requisitos** | RF-GAN-01 a 08, RN-GAN-01 a 05, RF-CFG-09 |
+
+### F9 · Importación Excel (M)
+
+| | |
+|---|---|
+| **Entregables** | Asistente de 4 pasos (flujo F6), relación de columnas recordada, clasificación de filas, decisiones por fila o para todas, resumen, descarga de errores e historial. |
+| **Terminado cuando** | Un archivo de prueba con todos los casos (nuevas, iguales, con cambios, duplicadas, incompletas, inválidas, XLS antiguo, archivo dañado y archivo demasiado grande) da el resultado esperado. **No se sobrescribe nada sin una decisión.** |
+| **Requisitos** | RF-IMP-01 a 07, RN-IMP-01 a 03, RNF-12 |
+| **Necesita de ti** | Un Excel de ejemplo **con datos ficticios** y la estructura real (P-16). |
+
+### F10 · Reportes (M)
+
+| | |
+|---|---|
+| **Entregables** | Pantalla de Reportes con indicadores y gráfico, los 8 reportes en Excel (Apache POI) y PDF (JasperReports u OpenPDF, según lo que resulte más simple al implementar), y el filtro "solo lo propio" para OPE. |
+| **Terminado cuando** | Cada reporte cuadra con el conteo de la base de datos sobre datos sintéticos conocidos. |
+| **Requisitos** | RF-REP-01 a 09 |
+
+### F11 · Configuración y respaldos (M)
+
+| | |
+|---|---|
+| **Entregables** | Configuración general y de la boleta (nombre visible, logo con vista previa y mensaje), respaldo diario y al arrancar, retención, copia a USB con verificación y restauración en modo mantenimiento. |
+| **Terminado cuando** | Un respaldo se restaura en una base limpia y Tiqueo funciona con esos datos, **incluida la verificación del QR** de boletas impresas antes del respaldo. |
+| **Requisitos** | RF-CFG-01 a 05, D-27, RNF-14 |
+
+### F12 · Acceso desde tablet y celular (M)
+
+| | |
+|---|---|
+| **Entregables** | HTTPS en el puerto 8443 con la autoridad de certificación de Tiqueo, interruptor de acceso, regla de firewall en el perfil privado, QR de conexión y de instalación del certificado, y nombre `tiqueo.local` o instrucciones de IP fija. Revisión responsiva de **todas** las pantallas. |
+| **Terminado cuando** | Desde un celular Android y uno iPhone en el mismo Wi-Fi se entra, se generan boletas que salen por la Xprinter del PC y se escanea un QR con la cámara. Con el interruptor apagado, el celular no puede conectarse. |
+| **Requisitos** | D-36, D-37, RF-CFG-08 y 09, RNF-05 y 08 |
+
+### F13 · Instalador, actualización y piloto (L)
+
+| | |
+|---|---|
+| **Entregables** | `TiqueoSetup.exe` (Inno Setup, WinSW, jpackage y PostgreSQL en ZIP), procedimiento de actualización con respaldo previo, manual breve de uso y de recuperación. |
+| **Terminado cuando** | (1) La instalación funciona en un **Windows limpio** (máquina virtual) con 8 GB de RAM. (2) Una actualización simulada de la versión N a la N+1 conserva los datos. (3) El consumo total es menor de 1,5 GB. (4) **Piloto en el negocio:** una jornada real atendiendo clientes sin incidentes bloqueantes. |
+| **Requisitos** | D-30, RNF-06, RNF-07, RNF-19 |
+
+---
+
+## 3. Riesgos del plan
+
+| Riesgo | Efecto | Mitigación |
+|---|---|---|
+| La impresora no se comporta como se espera | Cambios en la plantilla o en el agente | **F1 primero**, antes de cerrar F6 |
+| Cambios de requisitos a mitad de una fase | Retrabajo | Toda nueva regla pasa por una decisión registrada y se agenda en la fase que corresponde |
+| PrimeNG o Angular publican una versión mayor durante el desarrollo | Incompatibilidades | Versiones fijadas; se actualiza solo entre fases y con una decisión |
+| El equipo del negocio es más lento de lo estimado | Mala experiencia | Medir en F5 y F6 con el perfil de producción; prueba en el equipo real antes de F13 |
+| No hay un Excel de ejemplo a tiempo | F9 bloqueada | F9 puede ir después de F10 y F11 |
+
+---
+
+## 4. Decisiones de este plan (aprobadas como D-38)
+
+1. **El orden de las fases** (F2 a F13), con **F1 en cuanto la impresora esté conectada**. Clientes (F3) va antes que Rifas (F4) para que las migraciones Flyway V2 y V3 se apliquen en orden.
+2. **La definición de "terminado"** de la sección 1.
+3. **Los reportes PDF:** elegir entre JasperReports y OpenPDF al implementar F10, según cuál resulte más simple.
+4. **Piloto de una jornada** como último criterio antes de usar Tiqueo en producción.

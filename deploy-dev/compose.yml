@@ -1,0 +1,29 @@
+# Tiqueo · PostgreSQL para DESARROLLO (D-30: Docker solo en desarrollo).
+# Uso:   docker compose -f deploy-dev/compose.yml up -d
+# Puerto: 127.0.0.1:5433 (no se expone a la red).
+# Las contraseñas por defecto son solo para este entorno local con datos sintéticos.
+name: tiqueo-dev
+
+services:
+  db:
+    image: postgres:17.12-bookworm
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${TIQUEO_DB_SUPERUSER_PASSWORD:-dev_superuser_local}
+      TIQUEO_DB_OWNER_PASSWORD: ${TIQUEO_DB_OWNER_PASSWORD:-dev_owner_local}
+      TIQUEO_DB_APP_PASSWORD: ${TIQUEO_DB_APP_PASSWORD:-dev_app_local}
+      TZ: America/Bogota
+    volumes:
+      - tiqueo-pgdata:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tiqueo"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  tiqueo-pgdata:

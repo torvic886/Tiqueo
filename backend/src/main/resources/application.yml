@@ -1,0 +1,49 @@
+# Tiqueo · configuración común. Los valores por entorno van en application-<perfil>.yml.
+spring:
+  application:
+    name: tiqueo
+  datasource:
+    # Usuario con permisos limitados (D-32)
+    url: ${TIQUEO_DB_URL:jdbc:postgresql://localhost:5433/tiqueo}
+    username: ${TIQUEO_DB_APP_USER:tiqueo_app}
+    password: ${TIQUEO_DB_APP_PASSWORD}
+  flyway:
+    # Flyway es la única autoridad del esquema y usa el dueño (03_MODELO_DATOS §1)
+    user: ${TIQUEO_DB_OWNER_USER:tiqueo_owner}
+    password: ${TIQUEO_DB_OWNER_PASSWORD}
+    placeholders:
+      rolOwner: ${TIQUEO_DB_OWNER_USER:tiqueo_owner}
+      rolApp: ${TIQUEO_DB_APP_USER:tiqueo_app}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  jackson:
+    time-zone: America/Bogota
+
+server:
+  address: 127.0.0.1
+  port: ${TIQUEO_PORT:8080}
+  error:
+    include-stacktrace: never
+    include-message: never
+  servlet:
+    session:
+      timeout: 8h
+      cookie:
+        http-only: true
+        same-site: strict
+        name: TIQUEO_SESION
+
+tiqueo:
+  seguridad:
+    # RF-SEG-06 y D-33
+    sesion-maxima: 8h
+    intentos-maximos: 5
+    bloqueo: 5m
+
+logging:
+  level:
+    root: INFO

@@ -1,0 +1,155 @@
+# Tiqueo · Registro de decisiones
+
+| Campo | Valor |
+|---|---|
+| Documento | 01 · Decisiones |
+| Última actualización | 2026-12-19 |
+| Origen | Respuestas del usuario a las preguntas del [análisis inicial](00_ANALISIS_INICIAL.md) |
+
+Estados posibles: **APROBADA** (la decidiste tú), **PROPUESTA** (consecuencia que sugiero y está pendiente de tu visto bueno) o **ABIERTA** (falta tu respuesta).
+
+---
+
+## Decisiones aprobadas
+
+| ID | Decisión | Pregunta de origen | Fecha |
+|---|---|---|---|
+| D-01 | Las boletas **se entregan gratis**. No se cobran ni se registran pagos. | P-01 | 2026-12-19 |
+| D-02 | El ganador se elige con un **sorteo físico en urna**: se saca una boleta impresa. | P-02 | 2026-12-19 |
+| D-03 | La numeración es **solo consecutiva** (en orden), **sin máximo ni rango**: se imprimen y reparten boletas hasta el día del sorteo. | P-05, P-06 | 2026-12-19 |
+| D-04 | Se imprime **una sola copia por boleta**, y esa copia **va a la urna**. | Nueva | 2026-12-19 |
+| D-05 | El QR lleva **los datos del cliente más una firma digital**, para detectar boletas inventadas o alteradas. | P-15 (QR) | 2026-12-19 |
+| D-06 | Una boleta dañada **se reimprime con el mismo número y la marca "REIMPRESIÓN"**. Se registran el motivo y el usuario, y la original dañada se descarta. | P-15 | 2026-12-19 |
+| D-07 | Habrá **un administrador y operadores**. | P-07 | 2026-12-19 |
+| D-08 | La impresora se conecta **por USB**. | P-18 | 2026-12-19 |
+| D-09 | Interfaz **híbrida F+A+C**: barra superior con rifa activa, cinco destinos, búsqueda con Ctrl+K e indicador de impresora. La pantalla de inicio es **Generar**. | Sección 6 | 2026-12-19 |
+| D-10 | Los participantes se identifican **solo con cédula colombiana** (únicamente números). | P-08 | 2026-12-19 |
+| D-11 | La operación principal es: "imprime N boletas" para el cliente y se imprimen en ese momento. | Comentario del usuario | 2026-12-19 |
+| D-12 | Cada rifa tiene un contador `ultimo_numero`. Se asigna con el bloqueo de la fila de la rifa, dentro de una transacción, con `UNIQUE (rifa_id, numero)`. Los números empiezan en 1 y se muestran con 6 cifras. | Consecuencias de D-03 | 2026-12-19 |
+| D-13 | El QR contiene la rifa, el número, la cédula, el nombre, el número de copia y una firma HMAC-SHA256 con una clave secreta propia de la instalación. La clave se incluye en las copias de seguridad. | Consecuencias de D-05 | 2026-12-19 |
+| D-14 | La reimpresión lleva la marca "REIMPRESIÓN n.º", y el número de copia va dentro de la firma. Antes de reimprimir, el operador confirma que retiró la boleta dañada. | Consecuencias de D-06 | 2026-12-19 |
+| D-15 | Permisos del operador y del administrador, según la tabla de la sección "De D-07". | Consecuencias de D-07 | 2026-12-19 |
+| D-16 | Después de cada lote se pregunta "¿Salieron bien las N boletas?"; Enter responde que sí. | Consecuencias de D-08 | 2026-12-19 |
+| D-17 | La cédula se valida como solo dígitos, entre 4 y 10 cifras; los puntos se quitan automáticamente. | Consecuencias de D-10 | 2026-12-19 |
+| D-18 | Se incluye el módulo "Registrar ganador", que verifica la firma del QR de la boleta sacada de la urna. El acta en PDF (F-01) queda como opcional. | Consecuencias de D-02 | 2026-12-19 |
+| D-19 | Cada rifa tiene un campo opcional **"Autorización"**. Si está lleno, se imprime en la boleta. | P-04 | 2026-12-19 |
+| D-20 | Datos obligatorios del cliente: **cédula, nombres, apellidos y teléfono**. | P-09 | 2026-12-19 |
+| D-21 | Un cliente **inactivo no recibe boletas**. Al buscarlo, Generar avisa: "El cliente está inactivo. ¿Desea activarlo?". Si se responde que sí, se activa (queda registrado quién lo hizo) y la operación continúa. | P-10 | 2026-12-19 |
+| D-22 | **No hay límite** de boletas, pero se lleva el **registro de cuántas boletas recibe cada persona** (por rifa y en total). El dato se ve en Generar y en los reportes. | P-11 | 2026-12-19 |
+| D-23 | Una rifa puede tener **varios premios**. Al generar, el operador **selecciona el premio**, y la boleta queda asociada a ese premio e imprime su nombre. | P-12 | 2026-12-19 |
+| D-24 | Después de entregar boletas se pueden editar el **nombre, los premios y la fecha** de la rifa. Los cambios quedan en la auditoría y las boletas ya impresas no cambian. | P-13 | 2026-12-19 |
+| D-25 | Al registrar un cliente se marca la casilla **"Autorizó el tratamiento de datos personales"** y se guarda la fecha (Ley 1581 de 2012). | P-17 | 2026-12-19 |
+| D-26 | La boleta lleva un **logo configurable**, que se carga en Configuración. | P-22 | 2026-12-19 |
+| D-27 | **Copia de seguridad automática diaria** en una carpeta local, con la opción de copiarla a una memoria USB. | P-20 | 2026-12-19 |
+| D-28 | **Una sola numeración por rifa** (confirma D-12): los números no se repiten aunque las boletas sean de premios distintos. **Todas las boletas van a una sola urna.** | P-23 | 2026-12-19 |
+| D-29 | En el sorteo, si sale una boleta de **otro premio**, **se devuelve a la urna** y se saca otra. En "Registrar ganador", Tiqueo avisa "Esta boleta es del premio X: devuélvala a la urna" y solo acepta como ganadora una boleta válida del premio que se está sorteando. | P-24 | 2026-12-19 |
+| D-30 | **Docker solo para desarrollo** (y para un futuro servidor). En el equipo del negocio, **instalación nativa en Windows**: PostgreSQL, Tiqueo (Spring Boot, que también sirve Angular) y el agente de impresión, los tres como servicios de Windows y con un instalador o script propio. | P-19b | 2026-12-19 |
+| D-31 | Se aprueban las 11 propuestas de [02_REQUISITOS.md §5](02_REQUISITOS.md): estados de la rifa, cerrar antes del sorteo, un cliente puede ganar varios premios, confirmar cantidades mayores a 20, sesión de 8 h con bloqueo a los 15 min, teléfono de 7 a 10 dígitos, autorización pedida a clientes importados, reimpresión con datos actuales, anulación irreversible, tiempos y límites, y los opcionales (prueba de impresora, acta PDF y verificar boleta). | 02_REQUISITOS §5 | 2026-12-19 |
+| D-32 | Se aprueban las 8 decisiones del [modelo de datos](03_MODELO_DATOS.md) (§8): tabla "entregas"; sin las tablas historial_reimpresiones ni ventas; clave de firma en la base de datos (tabla claves_firma, con rotación); rifa, premio y cliente repetidos en boletas con FK compuestas; importaciones solo con totales; sesiones en memoria; imágenes de premios en la base de datos (máximo 1 MB); dos usuarios de PostgreSQL (dueño del esquema y aplicación). | 03_MODELO_DATOS §8 | 2026-12-19 |
+| D-33 | Se aprueban los 9 puntos de la [arquitectura](04_ARQUITECTURA.md) (§11): repositorio único con POM padre; módulos sin ciclos verificados por una prueba; agente sin Spring con polling de 1 s y RAW; QR `TQ1` con HMAC de 16 bytes; polling para el estado en vivo; puertos 8080 y 5433; Inno Setup + WinSW + jpackage + PostgreSQL en ZIP; bloqueo de login a los 5 intentos durante 5 minutos; respaldo al arrancar si se omitió. | 04_ARQUITECTURA §11 | 2026-12-19 |
+| D-34 | Se aprueban los 6 puntos de los [flujos](05_FLUJOS.md): confirmaciones solo por falta de autorización o cantidad > 20; motivos predefinidos de reimpresión; número digitado sin QR permitido con advertencia y constancia en el acta; análisis de importación válido 30 minutos; asistente de primer arranque; la restauración exige escribir RESTAURAR. | 05_FLUJOS | 2026-12-19 |
+| D-35 | Se aprueban los [mockups v1](06_MOCKUPS.md) (estilo, pantalla Generar, contenido de la boleta). | 06_MOCKUPS | 2026-12-19 |
+| D-36 | La aplicación debe ser **responsiva** y usarse **también desde tablet o celular** conectados a la misma red local. Esto modifica D-30, que solo permitía el acceso desde el propio equipo. | Comentario del usuario | 2026-12-19 |
+| D-37 | Se aprueban las propuestas de acceso en red de D-36: solo se expone el puerto de Tiqueo, con firewall limitado a redes privadas; HTTPS en la red local con una autoridad de certificación propia de Tiqueo; interruptor "Permitir acceso desde otros dispositivos" apagado por defecto; IP fija o reservada (o `tiqueo.local`); escaneo con la cámara en Sorteo y Verificar. | D-36 | 2026-12-19 |
+| D-38 | Se aprueba el [plan de implementación](07_PLAN_IMPLEMENTACION.md): fases F1 a F13 en ese orden (F1 en cuanto la impresora esté conectada; Clientes antes que Rifas), definición de "terminado", motor PDF elegido en F10 y piloto de una jornada antes de producción. | 07 | 2026-12-19 |
+| D-39 | Se aprueba el [plan de pruebas](08_PLAN_PRUEBAS.md): Testcontainers con PostgreSQL real, Playwright desde F5, reglas críticas C-01 a C-23 como mínimo y protocolos manuales de impresora, dispositivos e instalación. | 08 | 2026-12-19 |
+
+---
+
+## Consecuencias en el diseño
+
+El 2026-12-19 aprobaste todas las propuestas de esta sección. Quedaron registradas como D-12 a D-18.
+
+### De D-01 (gratis)
+
+- Se eliminan **precio por boleta, pagos, caja y cierre con valores**.
+- La **emisión** queda como "entrega": cliente, operador, rifa, cantidad y fecha.
+- La función F-09 (cierre del día) se reduce al conteo de boletas entregadas y anuladas.
+
+### De D-02 y D-04 (urna, una copia)
+
+- **El papel es lo que se sortea.** La boleta debe poder leerse a simple vista al sacarla de la urna: número grande, cédula y nombre.
+- El cliente **no se lleva comprobante**. Puede consultar sus números por cédula en la aplicación.
+- **[APROBADA 2026-12-19]** Crear el módulo "**Registrar ganador**": se escanea o digita el número sacado de la urna, Tiqueo **verifica la firma del QR** y muestra el cliente, y queda un registro del ganador (con opción de acta en PDF, F-01).
+- Se refuerza el riesgo de que el papel térmico se borre (1.10) **si las boletas pasan mucho tiempo en la urna**.
+
+### De D-03 (consecutiva, sin máximo)
+
+Cambia la sección 7 del análisis:
+
+- **Se descarta el modelo de números pre-creados (7.2).** Ya no hace falta.
+- **[APROBADA 2026-12-19]** Cada rifa tiene un contador `ultimo_numero`. En una transacción se bloquea la fila de la rifa (`SELECT … FOR UPDATE`), se suman N y se crean las N boletas. La regla `UNIQUE (rifa_id, numero)` queda como última barrera.
+- **Se retiran del alcance** las modalidades aleatoria, manual y por rangos, y la cuadrícula de números (F-08).
+- **Se retiran de la rifa** los campos "cantidad total", "número inicial", "número final" y "configuración de numeración". También el reporte "números disponibles".
+- **[APROBADA 2026-12-19]** Los números empiezan en **1** en cada rifa y se muestran con **6 cifras** (`000001`). Si alguna vez se supera el 999 999, el número se muestra con más cifras sin romper nada.
+- **Anulación:** el número anulado **no se reutiliza**, porque la numeración solo avanza. Así se responde P-05.
+
+### De D-05 (QR con datos y firma)
+
+- **[APROBADA 2026-12-19]** Contenido del QR: identificador de la rifa, número, cédula, nombre y **firma HMAC-SHA256** (truncada) calculada con una **clave secreta** que solo conoce Tiqueo.
+  - Al escanearlo, Tiqueo recalcula la firma. Si alguien inventa una boleta o cambia el número o la cédula, **la firma no coincide** y se marca como falsa.
+  - **Lo que NO detecta:** una fotocopia exacta de una boleta legítima. Ese caso se controla con el registro de emisiones (cada número tiene un solo dueño) y con la marca de reimpresión.
+- **[RIESGO] Privacidad:** cualquier celular puede leer la cédula y el nombre del QR. Lo aceptaste. Esos datos ya van impresos en la boleta.
+- **[RIESGO] La clave secreta** se genera en la instalación, se guarda fuera del repositorio y **debe incluirse en las copias de seguridad**. Si se pierde, las boletas ya impresas no podrán verificarse.
+
+### De D-06 (reimpresión con marca)
+
+- La reimpresión es un trabajo nuevo, con `tipo = REIMPRESION`, motivo y usuario.
+- **[APROBADA 2026-12-19]** La marca dice "**REIMPRESIÓN n.º 1**" (o el número que corresponda), y ese número de copia **va dentro de la firma del QR**. Si salen de la urna dos papeles con el mismo número, Tiqueo indica cuál es la copia válida (la más reciente).
+- **[APROBADA 2026-12-19]** Antes de reimprimir, el operador confirma que la boleta dañada se retiró o se destruyó.
+
+### De D-07 (administrador y operadores)
+
+- **[APROBADA 2026-12-19]** Reparto de permisos:
+
+| Acción | Operador | Administrador |
+|---|---|---|
+| Generar boletas, buscar y registrar clientes | ✔ | ✔ |
+| Reintentar trabajos fallidos | ✔ | ✔ |
+| Reimprimir una boleta (D-06) | ✔ con motivo | ✔ |
+| Anular boletas | ✗ | ✔ |
+| Crear y editar rifas y premios | ✗ | ✔ |
+| Importar Excel y editar clientes existentes | ✗ | ✔ |
+| Registrar ganador | ✗ | ✔ |
+| Reportes | Solo los suyos | ✔ |
+| Usuarios y configuración | ✗ | ✔ |
+
+### De D-08 (USB)
+
+- Se imprime a través de la **cola de Windows en modo RAW**.
+- **Limitación aceptada:** no hay confirmación física de que el papel salió. El agente informa lo que reporta la cola de Windows (por ejemplo, impresora sin conexión o trabajo con error).
+- **[APROBADA 2026-12-19]** Después de cada lote, la pantalla Generar muestra "**¿Salieron bien las N boletas?** [Sí] [Reimprimir alguna]". Con Enter se acepta "Sí", así que no frena la atención.
+
+### De D-10 (solo cédula)
+
+- **[APROBADA 2026-12-19]** Validación: solo dígitos, **entre 4 y 10 cifras**, sin puntos (se quitan automáticamente si se pegan). Sin campo `tipo_documento`.
+
+---
+
+### De D-30 (instalación nativa en el negocio)
+
+- **En producción no se usa Nginx.** Spring Boot sirve los archivos compilados de Angular y la API `/api` desde el mismo origen (`http://localhost`), así que **sigue sin hacer falta CORS**.
+- ~~Tiqueo escucha solo en `127.0.0.1`.~~ **Modificado por D-36:** Tiqueo acepta conexiones de la red local. PostgreSQL y el agente siguen siendo solo locales.
+- Se empaqueta con su propio JRE (`jpackage`/`jlink`), así que el equipo del negocio **no necesita tener Java instalado**.
+- Copias de seguridad (D-27): una tarea programada de Windows ejecuta `pg_dump`.
+- **En desarrollo:** `docker compose` levanta PostgreSQL y opcionalmente Nginx. Así el `compose` queda listo para un futuro servidor.
+- **[RIESGO]** Hay que probar el instalador en un Windows limpio y documentar el procedimiento de actualización (detener el servicio, migrar con Flyway y arrancar).
+
+### De D-36 (responsiva y acceso desde tablet o celular)
+
+- **Lo que no cambia:** PostgreSQL y el agente siguen siendo solo locales. La impresora sigue en el PC: un celular puede generar boletas y **se imprimen en la Xprinter del PC**, porque la cola está en la base de datos (modelo "pull").
+- **[APROBADA D-37] Solo se expone el puerto de Tiqueo**, con una regla del Firewall de Windows limitada al **perfil de red privada**. En redes públicas, como un Wi-Fi de un centro comercial, queda bloqueado.
+- **[APROBADA D-37] HTTPS en la red local.** Sin HTTPS, las contraseñas viajarían sin cifrar por el Wi-Fi, y el navegador del celular **no permite usar la cámara** para escanear el QR. El instalador crea una **autoridad de certificación propia de Tiqueo**. Cada celular o tablet la instala una vez escaneando un QR que aparece en Configuración. El PC sigue entrando por `http://localhost:8080`.
+- **[APROBADA D-37] Interruptor "Permitir acceso desde otros dispositivos"** en Configuración, **apagado por defecto**. Muestra la dirección para entrar (por ejemplo, `https://tiqueo.local:8443` o la IP del PC) y un QR para abrirla desde el celular.
+- **[APROBADA D-37] IP fija o reservada** para el PC en el router, o un nombre `tiqueo.local` (mDNS). Si la IP cambia, los celulares dejan de encontrarlo.
+- **[APROBADA D-37] La cámara del celular escanea el QR** en Sorteo y en Verificar boleta, además del lector USB.
+- **Diseño responsivo:** en el PC, la barra superior actual; en tablet, la misma barra compacta; en celular, una **barra de navegación inferior** con 5 destinos. Así se mantiene la regla de **no usar menú lateral**. En celular, las tablas pasan a tarjetas o se desplazan horizontalmente.
+- **[RIESGO]** Cualquiera en la misma red puede ver la pantalla de login. Lo mitigan el bloqueo tras 5 intentos fallidos, HTTPS y el interruptor apagado por defecto.
+
+## Preguntas que siguen abiertas
+
+| ID | Pregunta | Impacto |
+|---|---|---|
+| P-21 | Nombre visible: "Tiqueo", "Tiqueo · Rifas y sorteos" o el nombre del negocio. **Se decide más adelante.** Mientras tanto se diseña como texto configurable. | Bajo |
+| P-25 | **Licencia de PrimeNG.** Desde la versión 22, PrimeNG ya no es MIT: exige una clave de licencia (gratuita, la *Community License*, para negocios con menos de 1 millón de dólares de ingresos, menos de 10 empleados y menos de 5 desarrolladores; se renueva cada año). Sin clave muestra el aviso "Invalid PrimeUI License". Opciones: pedir la clave gratuita, bajar a Angular 21 + PrimeNG 21 (MIT) o cambiar de biblioteca. | Alto: afecta la base visual de todas las pantallas |
+| P-16 | Un **Excel de clientes con datos ficticios** y la misma estructura del real | Medio |

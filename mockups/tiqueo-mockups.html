@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiqueo · Mockups v1.1</title>
+<style>
+:root{
+  --noche-900:#0B1428; --noche-800:#0F1B33; --noche-700:#16264A; --noche-600:#1F3563; --noche-500:#2C4A86;
+  --azul:#2F6FED; --azul-600:#2459C8; --azul-50:#EEF3FE;
+  --fondo:#F4F6FA; --sup:#FFFFFF; --borde:#E3E8F0; --borde-2:#D3DBE7;
+  --txt:#0F1B33; --txt-2:#4A5873; --txt-3:#7C889E;
+  --ok:#14804A; --ok-bg:#E7F6EE; --pend:#A15C07; --pend-bg:#FDF3E1; --err:#C0352B; --err-bg:#FDECEA; --info-bg:#EEF3FE;
+  --r:10px; --r-sm:7px; --sombra:0 1px 2px rgba(15,27,51,.06),0 2px 8px rgba(15,27,51,.05);
+  --sombra-2:0 8px 32px rgba(11,20,40,.22);
+  --mono:"JetBrains Mono","Cascadia Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;font-size:14px;color:var(--txt);background:var(--fondo);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.ico{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ico.sm{width:15px;height:15px}.ico.lg{width:22px;height:22px}
+.tab-num{font-variant-numeric:tabular-nums}
+
+/* ───── Barra superior ───── */
+.top{position:sticky;top:0;z-index:20;background:var(--noche-800);color:#fff;height:60px;display:flex;align-items:center;gap:18px;padding:0 20px;box-shadow:0 1px 0 rgba(255,255,255,.04)}
+.marca{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;letter-spacing:-.2px;cursor:pointer}
+.marca .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#3B7BFF,#1F3563);display:grid;place-items:center}
+.rifa-sel{display:flex;align-items:center;gap:10px;background:var(--noche-700);border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:6px 10px 6px 12px;cursor:pointer;min-width:250px}
+.rifa-sel:hover{background:var(--noche-600)}
+.rifa-sel .t{font-weight:600;font-size:13.5px;line-height:1.15}
+.rifa-sel .s{font-size:11.5px;color:#AEBBD6;line-height:1.2}
+.rifa-sel .estado{width:8px;height:8px;border-radius:50%;background:#34D17A;box-shadow:0 0 0 3px rgba(52,209,122,.18)}
+.nav{display:flex;gap:2px;margin-left:6px}
+.nav a{color:#C3CDE2;text-decoration:none;padding:8px 13px;border-radius:8px;font-weight:500;display:flex;align-items:center;gap:7px;font-size:13.5px}
+.nav a:hover{color:#fff;background:rgba(255,255,255,.06)}
+.nav a.act{color:#fff;background:rgba(255,255,255,.1)}
+.nav a.prim.act{background:var(--azul)}
+.der{margin-left:auto;display:flex;align-items:center;gap:8px}
+.busca{display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;background:var(--noche-700);border:1px solid rgba(255,255,255,.08);color:#AEBBD6;border-radius:9px;padding:7px 10px;width:230px;cursor:pointer;font-size:13px}
+.kbd{white-space:nowrap;font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:5px;border:1px solid rgba(255,255,255,.18);color:#C3CDE2;margin-left:auto}
+.kbd.cl{border-color:var(--borde-2);color:var(--txt-3);background:#fff}
+.btn-ico{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:#C3CDE2;cursor:pointer;position:relative;border:0;background:transparent}
+.btn-ico:hover{background:rgba(255,255,255,.08);color:#fff}
+.btn-ico.act{background:rgba(255,255,255,.1);color:#fff}
+.prn{display:flex;align-items:center;gap:7px;padding:6px 10px;border-radius:9px;font-size:12.5px;color:#C3CDE2;cursor:pointer}
+.prn:hover{background:rgba(255,255,255,.06)}
+.punto{width:8px;height:8px;border-radius:50%;background:#34D17A}
+.punto.pend{background:#F5A524}.punto.err{background:#F0564A}
+.avatar{width:32px;height:32px;border-radius:50%;background:#2C4A86;display:grid;place-items:center;font-weight:600;font-size:12.5px;margin-left:4px}
+
+/* ───── Página ───── */
+main{max-width:1360px;margin:0 auto;padding:22px 24px 90px}
+.vista{display:none}.vista.act{display:block}
+.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
+.cab h1{font-size:22px;letter-spacing:-.3px;margin:0 0 3px}
+.cab p{margin:0;color:var(--txt-2)}
+.tarj{background:var(--sup);border:1px solid var(--borde);border-radius:var(--r);box-shadow:var(--sombra)}
+.tarj .hd{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--borde)}
+.tarj .hd h3{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--txt-2);font-weight:600}
+.tarj .bd{padding:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:8px;padding:9px 14px;border:1px solid var(--borde-2);background:#fff;font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#F7F9FC}
+.btn.p{background:var(--azul);color:#fff;border-color:var(--azul)}
+.btn.p:hover{background:var(--azul-600)}
+.btn.n{background:var(--noche-800);color:#fff;border-color:var(--noche-800)}
+.btn.g{border-color:transparent;background:transparent;color:var(--txt-2)}
+.btn.g:hover{background:#EEF1F6}
+.btn.d{color:var(--err);border-color:#F2C5C0}
+.btn.sm{padding:6px 10px;font-size:12.5px}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.b-ok{color:var(--ok);background:var(--ok-bg)}.b-pend{color:var(--pend);background:var(--pend-bg)}.b-err{color:var(--err);background:var(--err-bg)}
+.b-info{color:var(--azul-600);background:var(--info-bg)}.b-gris{color:var(--txt-2);background:#EEF1F6}
+.campo label{display:block;font-size:12px;font-weight:600;color:var(--txt-2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+.inp{width:100%;border:1px solid var(--borde-2);border-radius:8px;padding:10px 12px;background:#fff;outline:none}
+.inp:focus{border-color:var(--azul);box-shadow:0 0 0 3px rgba(47,111,237,.15)}
+.ayuda{font-size:12px;color:var(--txt-3);margin-top:5px}
+.subtabs{display:flex;gap:4px;border-bottom:1px solid var(--borde);margin-bottom:16px}
+.subtabs a{padding:10px 14px;color:var(--txt-2);text-decoration:none;font-weight:600;font-size:13.5px;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
+.subtabs a.act{color:var(--txt);border-color:var(--azul)}
+table.t{width:100%;border-collapse:collapse}
+.t th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--txt-3);font-weight:600;padding:10px 14px;border-bottom:1px solid var(--borde);background:#FAFBFD}
+.t td{padding:11px 14px;border-bottom:1px solid #EEF1F6;vertical-align:middle}
+.t tr:hover td{background:#FAFBFE}
+.t tr:last-child td{border-bottom:0}
+.num{font-family:var(--mono);font-weight:600;letter-spacing:.02em}
+.tachado{text-decoration:line-through;color:var(--txt-3)}
+.filtros{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 18px;border-bottom:1px solid var(--borde)}
+.filtros .inp{width:auto;padding:8px 11px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--borde-2);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;color:var(--txt-2);background:#fff;cursor:pointer}
+.chip.act{background:var(--noche-800);border-color:var(--noche-800);color:#fff}
+.chip .c{font-family:var(--mono);opacity:.75}
+.pag{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;color:var(--txt-3);font-size:12.5px;border-top:1px solid var(--borde)}
+.grid{display:grid;gap:18px}
+
+/* ───── Generar ───── */
+.gen{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px}
+.cedula-box{position:relative}
+.cedula-box .inp{font-size:30px;font-weight:600;letter-spacing:.04em;padding:16px 60px 16px 18px;border-width:2px;font-family:var(--mono)}
+.cedula-box .enter{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:12px;color:var(--txt-3);border:1px solid var(--borde-2);border-radius:6px;padding:3px 7px}
+.cliente{display:flex;align-items:center;gap:14px;border:1px solid var(--borde);border-radius:var(--r);padding:14px 16px;margin-top:14px;background:linear-gradient(0deg,#FBFCFE,#fff)}
+.cliente .av{width:46px;height:46px;border-radius:12px;background:var(--azul-50);color:var(--azul-600);display:grid;place-items:center;font-weight:700;font-size:16px}
+.cliente .n{font-size:17px;font-weight:700}
+.cliente .m{color:var(--txt-2);font-size:13px;margin-top:2px;display:flex;gap:14px}
+.cliente .cont{margin-left:auto;text-align:right}
+.cliente .cont b{font-size:22px;display:block;line-height:1}
+.cliente .cont span{font-size:12px;color:var(--txt-3)}
+.premios{display:flex;gap:8px;flex-wrap:wrap}
+.premio{flex:1;min-width:150px;border:1.5px solid var(--borde-2);border-radius:var(--r);padding:11px 13px;cursor:pointer;display:flex;gap:10px;align-items:center;background:#fff}
+.premio .k{font-family:var(--mono);font-size:11px;color:var(--txt-3);border:1px solid var(--borde-2);border-radius:5px;padding:1px 5px}
+.premio .tt{font-weight:600}
+.premio.act{border-color:var(--azul);background:var(--azul-50);box-shadow:0 0 0 3px rgba(47,111,237,.12)}
+.cant{display:flex;gap:8px;align-items:center}
+.cant .q{width:52px;height:46px;border-radius:9px;border:1.5px solid var(--borde-2);background:#fff;font-weight:700;font-size:16px;cursor:pointer}
+.cant .q:hover{border-color:var(--azul)}
+.cant .inp{width:110px;height:46px;font-size:22px;font-weight:700;text-align:center;border-width:2px;font-family:var(--mono)}
+.btn-gen{width:100%;justify-content:center;padding:17px;font-size:16px;border-radius:11px;margin-top:22px;box-shadow:0 6px 18px rgba(47,111,237,.28)}
+.btn-gen .kbd{border-color:rgba(255,255,255,.35);color:#fff;margin-left:10px}
+.sep{height:1px;background:var(--borde);margin:20px 0}
+.lote li{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px dashed #E8ECF3}
+.lote{list-style:none;margin:0;padding:0}
+.lote li:last-child{border-bottom:0}
+.lote .num{font-size:16px}
+.lote .est{margin-left:auto}
+.spin{width:14px;height:14px;border:2px solid #F5C77E;border-top-color:var(--pend);border-radius:50%;animation:g 0.9s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+.prog{height:6px;background:#EEF1F6;border-radius:9px;overflow:hidden;margin:10px 0 4px}
+.prog i{display:block;height:100%;background:var(--azul);border-radius:9px}
+.asignados{background:var(--noche-800);color:#fff;border-radius:var(--r);padding:16px 18px;margin-bottom:14px}
+.asignados small{color:#AEBBD6;text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-weight:600}
+.asignados .rng{font-family:var(--mono);font-size:24px;font-weight:700;margin-top:4px;letter-spacing:.03em}
+.ult li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #EEF1F6;font-size:13px}
+.ult{list-style:none;margin:0;padding:0}
+.ult .h{font-family:var(--mono);color:var(--txt-3);font-size:12px;width:40px}
+.form-nuevo{border:1.5px dashed var(--azul);background:#F8FAFF;border-radius:var(--r);padding:16px;margin-top:14px}
+.form-nuevo .fila{display:grid;grid-template-columns:1fr 1fr 170px;gap:12px}
+.check{display:flex;gap:9px;align-items:center;margin-top:12px;font-size:13.5px}
+.check input{width:17px;height:17px;accent-color:var(--azul)}
+.salieron{border:1.5px solid var(--ok);background:var(--ok-bg);border-radius:var(--r);padding:16px;margin-top:14px}
+.salieron b{font-size:15px}
+
+/* ───── Escenarios del mockup ───── */
+.escenarios{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:30;background:#fff;border:1px solid var(--borde-2);border-radius:12px;box-shadow:var(--sombra-2);padding:7px;display:none;gap:4px;align-items:center}
+.escenarios.vis{display:flex}
+.escenarios span{font-size:11.5px;color:var(--txt-3);padding:0 8px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.escenarios button{white-space:nowrap;border:0;background:transparent;padding:7px 11px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--txt-2);cursor:pointer}
+.escenarios button.act{background:var(--noche-800);color:#fff}
+
+/* ───── Overlays ───── */
+.velo{position:fixed;inset:0;background:rgba(11,20,40,.45);z-index:50;display:none;align-items:flex-start;justify-content:center;padding-top:110px;backdrop-filter:blur(2px)}
+.velo.vis{display:flex}
+.dlg{background:#fff;border-radius:14px;box-shadow:var(--sombra-2);width:480px;overflow:hidden}
+.dlg .bd{padding:22px}
+.dlg .ft{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px;background:#FAFBFD;border-top:1px solid var(--borde)}
+.paleta{width:620px}
+.paleta .in{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--borde)}
+.paleta .in input{border:0;outline:none;font-size:17px;flex:1}
+.paleta .grp{padding:8px}
+.paleta .gt{font-size:11px;color:var(--txt-3);text-transform:uppercase;letter-spacing:.06em;font-weight:600;padding:8px 10px 4px}
+.paleta .it{display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px;cursor:pointer}
+.paleta .it.act,.paleta .it:hover{background:var(--azul-50)}
+.paleta .it .sub{color:var(--txt-3);font-size:12.5px}
+.paleta .it .ir{margin-left:auto;color:var(--txt-3);font-size:12px}
+
+/* ───── Rifas ───── */
+.rifas-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.rifa{padding:18px;cursor:pointer;transition:border-color .15s}
+.rifa:hover{border-color:var(--borde-2)}
+.rifa.sel{border-color:var(--azul);box-shadow:0 0 0 3px rgba(47,111,237,.12)}
+.rifa h4{margin:10px 0 4px;font-size:16px}
+.rifa .meta{color:var(--txt-2);font-size:13px}
+.rifa .kpis{display:flex;gap:22px;margin-top:16px}
+.rifa .kpis b{display:block;font-size:20px}
+.rifa .kpis span{font-size:12px;color:var(--txt-3)}
+
+/* ───── Sorteo ───── */
+.sorteo{display:grid;grid-template-columns:340px 1fr;gap:20px}
+.scan{border:2px dashed var(--borde-2);border-radius:14px;padding:28px;text-align:center;background:#FBFCFE}
+.scan .ico{width:44px;height:44px;color:var(--azul)}
+.res{border-radius:14px;padding:22px;display:flex;gap:18px;align-items:flex-start}
+.res.ok{background:var(--ok-bg);border:1.5px solid #9AD5B4}
+.res.dev{background:var(--pend-bg);border:1.5px solid #F1C98A}
+.res .gran{font-family:var(--mono);font-size:44px;font-weight:700;line-height:1}
+
+/* ───── Importación ───── */
+.pasos{display:flex;gap:0;margin-bottom:18px}
+.paso{flex:1;display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border:1px solid var(--borde);font-weight:600;color:var(--txt-3)}
+.paso:first-child{border-radius:10px 0 0 10px}.paso:last-child{border-radius:0 10px 10px 0}
+.paso i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;background:#EEF1F6}
+.paso.ok{color:var(--txt-2)}.paso.ok i{background:var(--ok);color:#fff}
+.paso.act{color:var(--txt);background:var(--azul-50);border-color:#C7D7FB}.paso.act i{background:var(--azul);color:#fff}
+.cambio{font-size:12.5px}.cambio s{color:var(--txt-3)}.cambio b{color:var(--azul-600)}
+
+/* ───── Reportes ───── */
+.kpis4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
+.kpi{padding:16px 18px}
+.kpi span{font-size:12px;color:var(--txt-3);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.kpi b{display:block;font-size:28px;margin-top:6px;letter-spacing:-.5px}
+.kpi small{color:var(--ok);font-weight:600}
+.barras{display:flex;align-items:flex-end;gap:10px;height:150px;padding:10px 4px 0}
+.barras div{flex:1;background:linear-gradient(180deg,#5A8DF3,var(--azul));border-radius:6px 6px 2px 2px;position:relative}
+.barras div span{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--txt-3)}
+.rep-lista .it{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid #EEF1F6}
+.rep-lista .it:last-child{border-bottom:0}
+.rep-lista .ic{width:38px;height:38px;border-radius:10px;background:var(--azul-50);color:var(--azul-600);display:grid;place-items:center}
+.rep-lista .tt{font-weight:600}.rep-lista .ds{font-size:12.5px;color:var(--txt-3)}
+.rep-lista .ac{margin-left:auto;display:flex;gap:6px}
+
+/* ───── Configuración y boleta ───── */
+.cfg{display:grid;grid-template-columns:1fr 360px;gap:20px}
+.ticket-wrap{background:#E9EDF3;border-radius:14px;padding:22px;display:flex;justify-content:center}
+.ticket{width:302px;background:#fff;padding:18px 16px 26px;font-family:var(--mono);font-size:11.5px;color:#111;box-shadow:0 4px 14px rgba(0,0,0,.12);position:relative;line-height:1.45}
+.ticket:after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:linear-gradient(-45deg,transparent 4px,#fff 0),linear-gradient(45deg,transparent 4px,#fff 0);background-size:8px 8px}
+.ticket .c{text-align:center}
+.ticket .lg{width:64px;height:64px;margin:0 auto 6px;border-radius:10px;background:#111;color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px;font-family:Inter,sans-serif}
+.ticket .hr{border-top:1px dashed #555;margin:8px 0}
+.ticket .rifa-t{font-size:14px;font-weight:800;font-family:Inter,sans-serif;letter-spacing:.02em}
+.ticket .numero{font-size:40px;font-weight:800;letter-spacing:.06em;margin:4px 0}
+.ticket .reimp{border:2px solid #111;font-weight:800;padding:2px 6px;display:inline-block;margin-bottom:6px}
+.qr{width:118px;height:118px;margin:8px auto 4px;display:grid;grid-template-columns:repeat(25,1fr)}
+.qr i{background:#fff}.qr i.n{background:#111}
+.ticket .grac{font-family:Inter,sans-serif;font-weight:700;font-size:13px;margin-top:6px}
+.form2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.logo-drop{display:flex;align-items:center;gap:14px;border:1.5px dashed var(--borde-2);border-radius:10px;padding:14px}
+.logo-drop .lg{width:52px;height:52px;border-radius:10px;background:#111;color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+
+.nota{position:fixed;right:16px;bottom:16px;font-size:11.5px;color:var(--txt-3);background:#fff;border:1px solid var(--borde);border-radius:8px;padding:6px 10px;z-index:10}
+
+/* ───── Barra inferior (solo celular y tablet vertical) ───── */
+.navbot{display:none;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--borde);box-shadow:0 -4px 16px rgba(15,27,51,.06);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.navbot a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:11px;font-weight:600;color:var(--txt-3);text-decoration:none;border-radius:10px;min-height:48px;justify-content:center}
+.navbot a.act{color:var(--azul-600);background:var(--azul-50)}
+.navbot a.prim.act{color:#fff;background:var(--azul)}
+.solo-movil{display:none}
+
+/* ───── Responsivo (D-36) ───── */
+@media (max-width:1180px){
+  .busca{width:44px;padding:9px 13px}.busca .txt,.busca .kbd{display:none}
+  .gen{grid-template-columns:1fr}
+  .rifas-grid{grid-template-columns:repeat(2,1fr)}
+  .kpis4{grid-template-columns:repeat(2,1fr)}
+  .cfg,.sorteo{grid-template-columns:1fr}
+  .tarj{overflow-x:auto}
+  table.t{min-width:720px}
+}
+@media (max-width:960px){
+  .nav{display:none}
+  .navbot{display:flex}
+  main{padding:16px 14px 150px}
+  .escenarios{bottom:78px;max-width:94vw;overflow-x:auto}
+  .nota{display:none}
+  .rifa-sel{min-width:0}
+}
+@media (max-width:640px){
+  .top{height:56px;gap:8px;padding:0 10px}
+  .marca .nom{display:none}
+  .rifa-sel{flex:1;padding:5px 8px}
+  .rifa-sel .s{display:none}
+  .rifa-sel .t{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+  .prn span:not(.punto){display:none}
+  .der{gap:2px}
+  .btn-ico[data-ir=configuracion]{display:none}
+  .avatar{width:30px;height:30px}
+  .cab{flex-direction:column;align-items:stretch}
+  .cab h1{font-size:19px}
+  .cedula-box .inp{font-size:24px;padding:13px 14px}
+  .cedula-box .enter{display:none}
+  .cliente{flex-wrap:wrap}
+  .cliente .cont{margin-left:0;text-align:left;width:100%;display:flex;gap:8px;align-items:baseline;border-top:1px dashed var(--borde);padding-top:10px}
+  .cliente .cont b{display:inline;font-size:18px}
+  .premios{flex-direction:column}
+  .cant{flex-wrap:wrap}
+  .cant .q{flex:1;min-width:0}
+  .cant .inp{flex:1 1 100%;width:100%;margin-top:4px}
+  .cant .ayuda,.cant>span{display:none}
+  .btn-gen{font-size:15px;padding:16px}.btn-gen .kbd{display:none}
+  .atajos{display:none!important}
+  .form-nuevo .fila{grid-template-columns:1fr}
+  .rifas-grid,.kpis4{grid-template-columns:1fr}
+  .pasos .paso span{display:none}
+  .filtros{padding:12px}
+  .filtros .inp,.filtros>div{width:100%!important}
+  .rep-lista .it{flex-wrap:wrap}.rep-lista .ac{margin-left:52px}
+  .res{flex-direction:column}
+  .dlg,.paleta{width:94vw}
+  .velo{padding-top:70px}
+  .ticket-wrap{padding:12px}
+  .solo-movil{display:inline}
+  .cliente .av{display:none}
+  .cliente .m{flex-wrap:wrap;gap:4px 12px}.cliente .m span{white-space:nowrap}
+  .premio{padding:9px 12px}
+  .campo label .kbd{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ BARRA SUPERIOR (híbrido F + A + C, D-09) ═══════════ -->
+<header class="top">
+  <div class="marca" data-ir="generar"><div class="logo"><svg class="ico sm" data-i="ticket"></svg></div><span class="nom">Tiqueo</span></div>
+  <div class="rifa-sel" title="Rifa activa de trabajo">
+    <span class="estado"></span>
+    <div><div class="t">Rifa Navideña 2026</div><div class="s">ACTIVA · 1.245 boletas · sorteo 30/01/2027</div></div>
+    <svg class="ico sm" data-i="chev" style="margin-left:auto;color:#AEBBD6"></svg>
+  </div>
+  <nav class="nav">
+    <a class="prim" data-ir="generar"><svg class="ico sm" data-i="ticket"></svg>Generar</a>
+    <a data-ir="historial"><svg class="ico sm" data-i="clock"></svg>Historial</a>
+    <a data-ir="rifas"><svg class="ico sm" data-i="gift"></svg>Rifas</a>
+    <a data-ir="clientes"><svg class="ico sm" data-i="users"></svg>Clientes</a>
+    <a data-ir="reportes"><svg class="ico sm" data-i="chart"></svg>Reportes</a>
+  </nav>
+  <div class="der">
+    <div class="busca" id="abrirPaleta"><svg class="ico sm" data-i="search"></svg><span class="txt">Cédula, boleta o acción…</span><span class="kbd">Ctrl K</span></div>
+    <div class="prn" title="Estado de la impresora" data-ir="historial-impresion"><svg class="ico sm" data-i="printer"></svg><span class="punto" id="puntoPrn"></span><span id="txtPrn">Lista</span></div>
+    <button class="btn-ico" data-ir="configuracion" title="Configuración"><svg class="ico" data-i="sliders"></svg></button>
+    <div class="avatar" title="Admin · ADM">AD</div>
+  </div>
+</header>
+
+<main>
+
+<!-- ═══════════ 1 · GENERAR (inicio) ═══════════ -->
+<section class="vista" id="v-generar">
+  <div class="gen">
+    <div>
+      <div class="tarj">
+        <div class="bd" style="padding:22px">
+          <div class="campo cedula-box">
+            <label>Cédula del participante <span class="kbd cl" style="margin-left:6px">F2</span></label>
+            <input class="inp" id="cedula" value="1098765432" inputmode="numeric">
+            <span class="enter">⏎ Enter</span>
+          </div>
+
+          <!-- Escenario: existente -->
+          <div data-esc="existente">
+            <div class="cliente">
+              <div class="av">JP</div>
+              <div>
+                <div class="n">Juan Pérez Rojas</div>
+                <div class="m"><span>CC 1.098.765.432</span><span>☎ 300 123 4567</span><span class="badge b-ok" style="padding:1px 8px">Activo</span></div>
+              </div>
+              <div class="cont"><b class="tab-num">12</b><span>en esta rifa · 31 en total</span></div>
+            </div>
+          </div>
+
+          <!-- Escenario: nuevo -->
+          <div data-esc="nuevo">
+            <div class="form-nuevo">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-weight:600;color:var(--azul-600)"><svg class="ico sm" data-i="userplus"></svg>Cédula no registrada · registrar participante</div>
+              <div class="fila">
+                <div class="campo"><label>Nombres</label><input class="inp" value="Laura Marcela"></div>
+                <div class="campo"><label>Apellidos</label><input class="inp" placeholder="Apellidos"></div>
+                <div class="campo"><label>Teléfono</label><input class="inp" placeholder="7 a 10 dígitos"></div>
+              </div>
+              <label class="check"><input type="checkbox" checked> El participante autoriza el tratamiento de sus datos personales (Ley 1581 de 2012)</label>
+              <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn p">Registrar y continuar <span class="kbd" style="border-color:rgba(255,255,255,.35);color:#fff">⏎</span></button></div>
+            </div>
+          </div>
+
+          <div data-esc="existente imprimiendo confirmar nuevo inactivo">
+            <div class="sep"></div>
+            <div class="campo"><label>Premio</label>
+              <div class="premios">
+                <div class="premio act"><span class="k">1</span><div><div class="tt">Televisor 55"</div><div class="ayuda" style="margin:0">812 boletas</div></div></div>
+                <div class="premio"><span class="k">2</span><div><div class="tt">Celular gama alta</div><div class="ayuda" style="margin:0">301 boletas</div></div></div>
+                <div class="premio"><span class="k">3</span><div><div class="tt">Bono $500.000</div><div class="ayuda" style="margin:0">132 boletas</div></div></div>
+              </div>
+            </div>
+            <div class="campo" style="margin-top:18px"><label>Cantidad de boletas</label>
+              <div class="cant">
+                <button class="q">1</button><button class="q">2</button><button class="q">5</button><button class="q">10</button>
+                <span style="color:var(--txt-3);margin:0 6px">o</span>
+                <input class="inp" value="5">
+                <span class="ayuda" style="margin:0 0 0 10px">Numeración consecutiva · siguiente: <b class="num" style="color:var(--txt)">001246</b></span>
+              </div>
+            </div>
+            <button class="btn p btn-gen"><svg class="ico" data-i="printer"></svg>Generar e imprimir 5 boletas<span class="kbd">F9</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="ayuda atajos" style="margin-top:10px;display:flex;gap:16px"><span><span class="kbd cl">F2</span> cédula</span><span><span class="kbd cl">F9</span> generar</span><span><span class="kbd cl">Esc</span> cancelar</span><span><span class="kbd cl">Alt R</span> reimprimir última fallida</span><span><span class="kbd cl">1-3</span> premio</span></div>
+    </div>
+
+    <!-- Columna derecha -->
+    <div class="grid" style="align-content:start">
+      <div data-esc="imprimiendo confirmar">
+        <div class="asignados">
+          <small>Números asignados · Juan Pérez · Televisor 55"</small>
+          <div class="rng">001241 – 001245</div>
+        </div>
+      </div>
+      <div class="tarj">
+        <div class="hd"><h3>Impresión en curso</h3><span class="badge b-pend" data-esc="imprimiendo">2 de 5</span><span class="badge b-ok" data-esc="confirmar">5 de 5</span><span class="badge b-gris" data-esc="existente nuevo inactivo">Sin lote activo</span></div>
+        <div class="bd" style="padding:8px 18px 14px">
+          <div data-esc="existente nuevo inactivo" style="color:var(--txt-3);padding:22px 0;text-align:center">
+            <svg class="ico lg" data-i="printer" style="opacity:.5"></svg><div style="margin-top:6px">Las boletas aparecerán aquí al generarlas</div>
+          </div>
+          <div data-esc="imprimiendo">
+            <div class="prog"><i style="width:40%"></i></div>
+            <ul class="lote">
+              <li><span class="num">001241</span><span class="est badge b-ok"><svg class="ico sm" data-i="check"></svg>Impresa</span></li>
+              <li><span class="num">001242</span><span class="est badge b-ok"><svg class="ico sm" data-i="check"></svg>Impresa</span></li>
+              <li><span class="num">001243</span><span class="est badge b-pend"><span class="spin"></span>Imprimiendo</span></li>
+              <li><span class="num">001244</span><span class="est badge b-gris">En cola</span></li>
+              <li><span class="num">001245</span><span class="est badge b-gris">En cola</span></li>
+            </ul>
+          </div>
+          <div data-esc="confirmar">
+            <ul class="lote">
+              <li><span class="num">001241</span><span class="est badge b-ok"><svg class="ico sm" data-i="check"></svg>Impresa</span></li>
+              <li><span class="num">001242</span><span class="est badge b-ok"><svg class="ico sm" data-i="check"></svg>Impresa</span></li>
+              <li><span class="num">001243</span><span class="est badge b-ok"><svg class="ico sm" data-i="check"></svg>Impresa</span></li>
+              <li><span class="num">001244</span><span class="est badge b-ok"><svg class="ico sm" data-i="check"></svg>Impresa</span></li>
+              <li><span class="num">001245</span><span class="est badge b-ok"><svg class="ico sm" data-i="check"></svg>Impresa</span></li>
+            </ul>
+            <div class="salieron">
+              <b>¿Salieron bien las 5 boletas?</b>
+              <div class="ayuda" style="color:var(--txt-2)">Revíselas antes de depositarlas en la urna.</div>
+              <div style="display:flex;gap:8px;margin-top:12px"><button class="btn p" style="background:var(--ok);border-color:var(--ok)"><svg class="ico sm" data-i="check"></svg>Sí, todas bien <span class="kbd" style="border-color:rgba(255,255,255,.4);color:#fff">⏎</span></button><button class="btn"><svg class="ico sm" data-i="refresh"></svg>Reimprimir alguna</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tarj">
+        <div class="hd"><h3>Últimas entregas</h3><a class="btn g sm" data-ir="historial">Ver todo</a></div>
+        <div class="bd" style="padding:4px 18px 8px">
+          <ul class="ult">
+            <li><span class="h">14:29</span><div><b>María Gómez</b><div class="ayuda" style="margin:0"><span class="num">001239–001240</span> · Celular</div></div><span class="badge b-err" style="margin-left:auto">1 fallida</span><button class="btn sm">Reintentar</button></li>
+            <li><span class="h">14:25</span><div><b>Luis Ruiz</b><div class="ayuda" style="margin:0"><span class="num">001238</span> · Televisor</div></div><span class="badge b-ok" style="margin-left:auto">Impresa</span></li>
+            <li><span class="h">14:21</span><div><b>Ana Torres</b><div class="ayuda" style="margin:0"><span class="num">001228–001237</span> · Bono</div></div><span class="badge b-ok" style="margin-left:auto">10 impresas</span></li>
+            <li><span class="h">14:12</span><div><b>Carlos Díaz</b><div class="ayuda" style="margin:0"><span class="num">001226–001227</span> · Televisor</div></div><span class="badge b-ok" style="margin-left:auto">Impresas</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 2 · HISTORIAL ═══════════ -->
+<section class="vista" id="v-historial">
+  <div class="cab"><div><h1>Historial</h1><p>Boletas, entregas e impresión de la rifa activa.</p></div>
+    <div style="display:flex;gap:8px"><button class="btn"><svg class="ico sm" data-i="download"></svg>Exportar</button></div></div>
+  <div class="subtabs" id="histTabs"><a class="act" data-h="boletas">Boletas</a><a data-h="entregas">Entregas</a><a data-h="impresion">Cola de impresión <span class="badge b-err" style="margin-left:4px">1</span></a></div>
+  <div class="tarj" id="h-boletas">
+    <div class="filtros">
+      <div style="position:relative"><input class="inp" placeholder="Número o cédula" style="width:220px;padding-left:32px"><svg class="ico sm" data-i="search" style="position:absolute;left:10px;top:10px;color:var(--txt-3)"></svg></div>
+      <select class="inp"><option>Todos los premios</option></select>
+      <select class="inp"><option>Hoy</option></select>
+      <select class="inp"><option>Todos los operadores</option></select>
+      <span class="chip act">Todas <span class="c">1.245</span></span><span class="chip">Emitidas <span class="c">1.241</span></span><span class="chip">Anuladas <span class="c">4</span></span><span class="chip">Reimpresas <span class="c">9</span></span>
+    </div>
+    <table class="t">
+      <thead><tr><th>Número</th><th>Participante</th><th>Cédula</th><th>Premio</th><th>Entregada</th><th>Operador</th><th>Copia</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+        <tr><td class="num">001245</td><td>Juan Pérez Rojas</td><td class="tab-num">1098765432</td><td>Televisor 55"</td><td class="tab-num">19/12 14:32</td><td>Sandra</td><td>1</td><td><span class="badge b-ok">Emitida</span></td><td><button class="btn g sm">Reimprimir</button><button class="btn g sm">⋯</button></td></tr>
+        <tr><td class="num">001240</td><td>María Gómez</td><td class="tab-num">52876410</td><td>Celular gama alta</td><td class="tab-num">19/12 14:29</td><td>Sandra</td><td>1</td><td><span class="badge b-err">Impresión fallida</span></td><td><button class="btn sm">Reintentar</button></td></tr>
+        <tr><td class="num">001233</td><td>Ana Torres</td><td class="tab-num">1020304050</td><td>Bono $500.000</td><td class="tab-num">19/12 14:21</td><td>Sandra</td><td><span class="badge b-info">Copia 2</span></td><td><span class="badge b-ok">Emitida</span></td><td><button class="btn g sm">Reimprimir</button><button class="btn g sm">⋯</button></td></tr>
+        <tr><td class="num tachado">001198</td><td class="tachado">Pedro Castro</td><td class="tab-num tachado">79555123</td><td class="tachado">Televisor 55"</td><td class="tab-num">19/12 11:04</td><td>Admin</td><td>1</td><td><span class="badge b-gris"><svg class="ico sm" data-i="ban"></svg>Anulada</span></td><td><button class="btn g sm">Ver motivo</button></td></tr>
+        <tr><td class="num">001197</td><td>Diana Morales</td><td class="tab-num">1144567890</td><td>Celular gama alta</td><td class="tab-num">19/12 10:58</td><td>Sandra</td><td>1</td><td><span class="badge b-ok">Emitida</span></td><td><button class="btn g sm">Reimprimir</button><button class="btn g sm">⋯</button></td></tr>
+        <tr><td class="num">001196</td><td>Jorge Herrera</td><td class="tab-num">80123456</td><td>Televisor 55"</td><td class="tab-num">19/12 10:51</td><td>Andrés</td><td>1</td><td><span class="badge b-ok">Emitida</span></td><td><button class="btn g sm">Reimprimir</button><button class="btn g sm">⋯</button></td></tr>
+      </tbody>
+    </table>
+    <div class="pag"><span>Mostrando 1–6 de 1.245</span><span>‹ 1 2 3 … 208 ›</span></div>
+  </div>
+  <div class="tarj" id="h-entregas" style="display:none">
+    <table class="t">
+      <thead><tr><th>Hora</th><th>Participante</th><th>Premio</th><th>Números</th><th>Cant.</th><th>Operador</th><th>Impresión</th></tr></thead>
+      <tbody>
+        <tr><td class="tab-num">14:32</td><td>Juan Pérez Rojas</td><td>Televisor 55"</td><td class="num">001241–001245</td><td>5</td><td>Sandra</td><td><span class="badge b-ok">5/5 impresas</span></td></tr>
+        <tr><td class="tab-num">14:29</td><td>María Gómez</td><td>Celular gama alta</td><td class="num">001239–001240</td><td>2</td><td>Sandra</td><td><span class="badge b-err">1 fallida</span></td></tr>
+        <tr><td class="tab-num">14:25</td><td>Luis Ruiz</td><td>Televisor 55"</td><td class="num">001238</td><td>1</td><td>Andrés</td><td><span class="badge b-ok">1/1</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tarj" id="h-impresion" style="display:none">
+    <div class="filtros"><span class="chip act">Pendientes y fallidos <span class="c">1</span></span><span class="chip">Impresos hoy <span class="c">212</span></span><span class="chip">Reimpresiones <span class="c">9</span></span><span style="margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--txt-2);font-size:13px"><span class="punto"></span>Agente conectado · último contacto hace 1 s · Xprinter XP-N160II</span></div>
+    <table class="t">
+      <thead><tr><th>Trabajo</th><th>Boleta</th><th>Tipo</th><th>Estado</th><th>Intentos</th><th>Detalle</th><th></th></tr></thead>
+      <tbody>
+        <tr><td class="tab-num">#5530</td><td class="num">001240</td><td>Original</td><td><span class="badge b-err">Fallido</span></td><td>1</td><td style="color:var(--err)">La impresora no acepta trabajos (¿sin papel o tapa abierta?)</td><td><button class="btn p sm"><svg class="ico sm" data-i="refresh"></svg>Reintentar</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════ 3 · RIFAS Y PREMIOS ═══════════ -->
+<section class="vista" id="v-rifas">
+  <div class="cab"><div><h1>Rifas y premios</h1><p>Rifas promocionales gratuitas. Numeración consecutiva única por rifa.</p></div>
+    <button class="btn p"><svg class="ico sm" data-i="plus"></svg>Nueva rifa</button></div>
+  <div class="rifas-grid">
+    <div class="tarj rifa sel"><span class="badge b-ok">● Activa</span><h4>Rifa Navideña 2026</h4><div class="meta">Sorteo 30/01/2027 · 3 premios · Aut. 2026-0451</div>
+      <div class="kpis"><div><b class="tab-num">1.245</b><span>boletas</span></div><div><b class="tab-num">388</b><span>participantes</span></div><div><b class="tab-num">4</b><span>anuladas</span></div></div></div>
+    <div class="tarj rifa"><span class="badge b-pend">Cerrada</span><h4>Aniversario 10 años</h4><div class="meta">Sorteo 21/12/2026 · 2 premios</div>
+      <div class="kpis"><div><b class="tab-num">642</b><span>boletas</span></div><div><b class="tab-num">215</b><span>participantes</span></div><div><b>—</b><span>ganador</span></div></div></div>
+    <div class="tarj rifa"><span class="badge b-gris">Borrador</span><h4>Día de la Madre 2027</h4><div class="meta">Sorteo 09/05/2027 · sin premios</div>
+      <div class="kpis"><div><b>0</b><span>boletas</span></div><div><b>0</b><span>participantes</span></div><div><b>—</b><span></span></div></div></div>
+  </div>
+  <div class="tarj" style="margin-top:20px">
+    <div class="hd"><h3>Rifa Navideña 2026 · premios</h3>
+      <div style="display:flex;gap:8px"><button class="btn sm">Editar rifa</button><button class="btn sm"><svg class="ico sm" data-i="plus"></svg>Agregar premio</button><button class="btn sm">Cerrar rifa</button><button class="btn n sm" data-ir="sorteo"><svg class="ico sm" data-i="trophy"></svg>Ir al sorteo</button></div></div>
+    <table class="t">
+      <thead><tr><th>Orden</th><th>Premio</th><th>Descripción</th><th>Boletas</th><th>Participantes</th><th>Ganador</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><b>Televisor 55"</b></td><td>Smart TV 4K</td><td class="tab-num">812</td><td class="tab-num">260</td><td><span class="badge b-gris">Pendiente</span></td><td><button class="btn g sm">Editar</button></td></tr>
+        <tr><td>2</td><td><b>Celular gama alta</b></td><td>256 GB, liberado</td><td class="tab-num">301</td><td class="tab-num">142</td><td><span class="badge b-gris">Pendiente</span></td><td><button class="btn g sm">Editar</button></td></tr>
+        <tr><td>3</td><td><b>Bono $500.000</b></td><td>Bono de compra en el almacén</td><td class="tab-num">132</td><td class="tab-num">77</td><td><span class="badge b-gris">Pendiente</span></td><td><button class="btn g sm">Editar</button></td></tr>
+      </tbody>
+    </table>
+    <div class="pag"><span>Los premios con boletas no se pueden eliminar; solo renombrar (RN-RIF-04).</span><span></span></div>
+  </div>
+</section>
+
+<!-- ═══════════ 3b · SORTEO ═══════════ -->
+<section class="vista" id="v-sorteo">
+  <div class="cab"><div><h1>Sorteo · Aniversario 10 años</h1><p>Rifa cerrada · 642 boletas en la urna · registro de ganadores</p></div>
+    <button class="btn"><svg class="ico sm" data-i="download"></svg>Acta PDF</button></div>
+  <div class="sorteo">
+    <div class="grid" style="align-content:start">
+      <div class="tarj"><div class="hd"><h3>Premio que se sortea</h3></div>
+        <div class="bd"><div class="premios" style="flex-direction:column">
+          <div class="premio act"><span class="k">1</span><div><div class="tt">Moto 125 cc</div><div class="ayuda" style="margin:0">488 boletas · sin ganador</div></div></div>
+          <div class="premio"><span class="k">2</span><div><div class="tt">Bono $200.000</div><div class="ayuda" style="margin:0">154 boletas · sin ganador</div></div></div>
+        </div></div></div>
+      <div class="scan">
+        <svg class="ico" data-i="qr"></svg>
+        <div style="font-weight:700;font-size:16px;margin-top:10px">Escanee la boleta sacada de la urna</div>
+        <div class="ayuda">o digite el número (sin verificación de firma)</div>
+        <button class="btn" style="margin-top:12px"><svg class="ico sm" data-i="qr"></svg>Usar la cámara</button>
+        <input class="inp num" placeholder="000000" style="margin-top:14px;text-align:center;font-size:20px">
+      </div>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="ayuda" style="margin:0;text-transform:uppercase;letter-spacing:.06em;font-weight:600">Ejemplos de resultado al escanear</div>
+      <div class="res dev">
+        <svg class="ico lg" data-i="undo" style="color:var(--pend);margin-top:4px"></svg>
+        <div><div style="font-weight:700;font-size:16px;color:var(--pend)">Esta boleta es de otro premio: devuélvala a la urna</div>
+        <div style="color:var(--txt-2);margin-top:4px">Boleta <span class="num">000317</span> · premio «Bono $200.000» · copia válida · firma correcta</div>
+        <div class="ayuda">14:02:11 · quedó registrada para el acta</div></div>
+      </div>
+      <div class="res ok">
+        <div style="text-align:center;min-width:150px"><div class="ayuda" style="margin:0 0 6px">BOLETA</div><div class="gran">000482</div><span class="badge b-ok" style="margin-top:10px"><svg class="ico sm" data-i="shield"></svg>Firma verificada</span></div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:20px">Diana Morales Peña</div>
+          <div style="color:var(--txt-2);margin-top:2px">CC 1.144.567.890 · ☎ 311 456 7788</div>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><span class="badge b-info">Premio: Moto 125 cc</span><span class="badge b-gris">Copia 1 de 1 (vigente)</span><span class="badge b-gris">Entregada 02/12 16:40</span></div>
+          <div style="display:flex;gap:8px;margin-top:16px"><button class="btn p" style="background:var(--ok);border-color:var(--ok)"><svg class="ico sm" data-i="trophy"></svg>Confirmar ganador</button><button class="btn">Cancelar</button></div>
+        </div>
+      </div>
+      <div class="tarj"><div class="hd"><h3>Registro del sorteo</h3></div>
+        <table class="t"><tbody>
+          <tr><td class="tab-num" style="width:80px">14:02:11</td><td class="num">000317</td><td><span class="badge b-pend">Devuelta a la urna</span></td><td style="color:var(--txt-2)">Premio distinto</td></tr>
+          <tr><td class="tab-num">14:01:40</td><td class="num">000105</td><td><span class="badge b-err">Rechazada</span></td><td style="color:var(--txt-2)">Copia superada (la válida es la copia 2)</td></tr>
+        </tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 4 · CLIENTES ═══════════ -->
+<section class="vista" id="v-clientes">
+  <div class="cab"><div><h1>Clientes</h1><p>4.210 participantes registrados</p></div>
+    <div style="display:flex;gap:8px"><button class="btn" data-ir="importacion"><svg class="ico sm" data-i="upload"></svg>Importar Excel</button><button class="btn p"><svg class="ico sm" data-i="userplus"></svg>Nuevo cliente</button></div></div>
+  <div class="tarj">
+    <div class="filtros">
+      <div style="position:relative"><input class="inp" placeholder="Cédula, nombre o apellido" style="width:300px;padding-left:32px"><svg class="ico sm" data-i="search" style="position:absolute;left:10px;top:10px;color:var(--txt-3)"></svg></div>
+      <span class="chip act">Activos <span class="c">4.188</span></span><span class="chip">Inactivos <span class="c">22</span></span><span class="chip">Sin autorización de datos <span class="c">135</span></span>
+    </div>
+    <table class="t">
+      <thead><tr><th>Cédula</th><th>Nombre</th><th>Teléfono</th><th>Boletas (rifa activa)</th><th>Boletas (total)</th><th>Autorización</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+        <tr><td class="tab-num">1098765432</td><td><b>Juan Pérez Rojas</b></td><td class="tab-num">300 123 4567</td><td class="tab-num">12</td><td class="tab-num">31</td><td><span class="badge b-ok">12/11/2026</span></td><td><span class="badge b-ok">Activo</span></td><td><button class="btn g sm">Ver ficha</button></td></tr>
+        <tr><td class="tab-num">52876410</td><td><b>María Gómez Salazar</b></td><td class="tab-num">315 987 6543</td><td class="tab-num">6</td><td class="tab-num">6</td><td><span class="badge b-ok">19/12/2026</span></td><td><span class="badge b-ok">Activo</span></td><td><button class="btn g sm">Ver ficha</button></td></tr>
+        <tr><td class="tab-num">1020304050</td><td><b>Ana Torres Vélez</b></td><td class="tab-num">320 555 1122</td><td class="tab-num">10</td><td class="tab-num">18</td><td><span class="badge b-pend">Pendiente</span></td><td><span class="badge b-ok">Activo</span></td><td><button class="btn g sm">Ver ficha</button></td></tr>
+        <tr><td class="tab-num">79555123</td><td><b>Pedro Castro Ríos</b></td><td class="tab-num">310 444 9090</td><td class="tab-num">0</td><td class="tab-num">3</td><td><span class="badge b-ok">03/08/2026</span></td><td><span class="badge b-gris">Inactivo</span></td><td><button class="btn g sm">Ver ficha</button></td></tr>
+      </tbody>
+    </table>
+    <div class="pag"><span>Mostrando 1–4 de 4.188</span><span>‹ 1 2 3 … 419 ›</span></div>
+  </div>
+</section>
+
+<!-- ═══════════ 5 · IMPORTACIÓN EXCEL ═══════════ -->
+<section class="vista" id="v-importacion">
+  <div class="cab"><div><h1>Importar clientes desde Excel</h1><p>clientes_tienda.xlsx · hoja «Clientes» · 286 filas</p></div><button class="btn g" data-ir="clientes">Cancelar</button></div>
+  <div class="pasos"><div class="paso ok"><i>✓</i><span>Archivo</span></div><div class="paso ok"><i>✓</i><span>Columnas</span></div><div class="paso act"><i>3</i>Vista previa</div><div class="paso"><i>4</i><span>Resultado</span></div></div>
+  <div class="tarj">
+    <div class="filtros">
+      <span class="chip">Nuevas <span class="c">231</span></span><span class="chip">Iguales <span class="c">22</span></span><span class="chip act">Con cambios <span class="c">18</span></span><span class="chip">Duplicadas <span class="c">6</span></span><span class="chip">Incompletas <span class="c">7</span></span><span class="chip">Inválidas <span class="c">2</span></span>
+      <span style="margin-left:auto;display:flex;gap:8px"><button class="btn sm">Omitir todas</button><button class="btn sm">Actualizar todas</button></span>
+    </div>
+    <table class="t">
+      <thead><tr><th>Fila</th><th>Cédula</th><th>Cambios detectados (actual → nuevo)</th><th>Decisión</th></tr></thead>
+      <tbody>
+        <tr><td>14</td><td class="tab-num">1098765432</td><td class="cambio">Teléfono: <s>300 123 4567</s> → <b>301 222 3344</b></td><td><span class="chip">Actualizar</span> <span class="chip act">Omitir</span></td></tr>
+        <tr><td>37</td><td class="tab-num">52876410</td><td class="cambio">Apellidos: <s>Gómez Salazar</s> → <b>Gómez Salazar de Ríos</b></td><td><span class="chip act">Actualizar</span> <span class="chip">Omitir</span></td></tr>
+        <tr><td>58</td><td class="tab-num">1020304050</td><td class="cambio">Nombres: <s>Ana</s> → <b>Ana María</b> · Teléfono: <s>320 555 1122</s> → <b>320 555 1123</b></td><td><span class="chip">Actualizar</span> <span class="chip act">Omitir</span></td></tr>
+      </tbody>
+    </table>
+    <div class="pag"><span>Por defecto se omiten los cambios: nada se sobrescribe sin su decisión.</span><span style="display:flex;gap:8px"><button class="btn">Atrás</button><button class="btn p">Importar 231 nuevas y 1 actualización</button></span></div>
+  </div>
+</section>
+
+<!-- ═══════════ 6 · REPORTES ═══════════ -->
+<section class="vista" id="v-reportes">
+  <div class="cab"><div><h1>Reportes</h1><p>Rifa Navideña 2026 · del 01/12/2026 al 19/12/2026</p></div>
+    <div style="display:flex;gap:8px"><select class="inp" style="width:auto"><option>Rifa Navideña 2026</option></select><select class="inp" style="width:auto"><option>Este mes</option></select></div></div>
+  <div class="kpis4">
+    <div class="tarj kpi"><span>Boletas entregadas</span><b class="tab-num">1.245</b><small>+212 hoy</small></div>
+    <div class="tarj kpi"><span>Participantes</span><b class="tab-num">388</b><small>+41 hoy</small></div>
+    <div class="tarj kpi"><span>Promedio por persona</span><b class="tab-num">3,2</b><small style="color:var(--txt-3)">máx. 31</small></div>
+    <div class="tarj kpi"><span>Anuladas · reimpresas</span><b class="tab-num">4 · 9</b><small style="color:var(--txt-3)">0,3 % · 0,7 %</small></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1.25fr;gap:18px">
+    <div class="tarj"><div class="hd"><h3>Boletas por día</h3></div><div class="bd" style="padding-bottom:30px">
+      <div class="barras"><div style="height:35%"><span>13</span></div><div style="height:48%"><span>14</span></div><div style="height:30%"><span>15</span></div><div style="height:62%"><span>16</span></div><div style="height:55%"><span>17</span></div><div style="height:78%"><span>18</span></div><div style="height:100%"><span>19</span></div></div>
+    </div></div>
+    <div class="tarj rep-lista"><div class="hd"><h3>Exportar</h3></div>
+      <div class="it"><div class="ic"><svg class="ico" data-i="ticket"></svg></div><div><div class="tt">Boletas por rifa y premio</div><div class="ds">Número, participante, premio, fecha, estado</div></div><div class="ac"><button class="btn sm">Excel</button><button class="btn sm">PDF</button></div></div>
+      <div class="it"><div class="ic"><svg class="ico" data-i="users"></svg></div><div><div class="tt">Participantes y boletas por persona</div><div class="ds">Ranking por cantidad recibida (D-22)</div></div><div class="ac"><button class="btn sm">Excel</button><button class="btn sm">PDF</button></div></div>
+      <div class="it"><div class="ic"><svg class="ico" data-i="clock"></svg></div><div><div class="tt">Entregas por día y operador</div><div class="ds">Cierre del día</div></div><div class="ac"><button class="btn sm">Excel</button><button class="btn sm">PDF</button></div></div>
+      <div class="it"><div class="ic"><svg class="ico" data-i="ban"></svg></div><div><div class="tt">Anuladas y reimpresiones</div><div class="ds">Con motivo y usuario</div></div><div class="ac"><button class="btn sm">Excel</button><button class="btn sm">PDF</button></div></div>
+      <div class="it"><div class="ic"><svg class="ico" data-i="trophy"></svg></div><div><div class="tt">Ganadores y acta del sorteo</div><div class="ds">Incluye boletas devueltas a la urna</div></div><div class="ac"><button class="btn sm">PDF</button></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 7 · CONFIGURACIÓN ═══════════ -->
+<section class="vista" id="v-configuracion">
+  <div class="cab"><div><h1>Configuración</h1><p>Solo administradores.</p></div></div>
+  <div class="subtabs"><a class="act">Boleta</a><a>General</a><a>Impresora</a><a>Usuarios</a><a>Respaldos</a><a>Auditoría</a></div>
+  <div class="cfg">
+    <div class="grid" style="align-content:start">
+      <div class="tarj"><div class="hd"><h3>Contenido de la boleta</h3></div><div class="bd grid">
+        <div class="logo-drop"><div class="lg">T</div><div><b>logo_tienda.png</b><div class="ayuda" style="margin:0">Convertido a blanco y negro · 576 px de ancho máximo</div></div><button class="btn sm" style="margin-left:auto">Cambiar</button></div>
+        <div class="form2">
+          <div class="campo"><label>Nombre visible</label><input class="inp" value="Tiqueo"><div class="ayuda">Por decidir (P-21): Tiqueo, subtítulo o nombre del negocio</div></div>
+          <div class="campo"><label>Mensaje de agradecimiento</label><input class="inp" value="¡Gracias por participar!"></div>
+        </div>
+        <div class="ayuda">La autorización se configura en cada rifa. El QR se firma automáticamente.</div>
+      </div></div>
+      <div class="tarj"><div class="hd"><h3>Impresora</h3><span class="badge b-ok"><span class="punto"></span>Agente conectado</span></div><div class="bd" style="display:flex;gap:12px;align-items:center">
+        <select class="inp" style="max-width:320px"><option>XP-N160II (USB001)</option></select>
+        <button class="btn"><svg class="ico sm" data-i="printer"></svg>Prueba de impresora</button>
+        <span class="ayuda" style="margin:0">Imprime una boleta de muestra sin consumir números.</span>
+      </div></div>
+      <div class="tarj"><div class="hd"><h3>Respaldos</h3><button class="btn sm"><svg class="ico sm" data-i="database"></svg>Respaldar ahora</button></div>
+        <table class="t"><tbody>
+          <tr><td class="tab-num">19/12/2026 08:00</td><td>tiqueo_20261219_0800.dump · 3,2 MB</td><td><span class="badge b-ok">Correcto</span></td><td><button class="btn g sm">Copiar a USB</button><button class="btn g sm">Restaurar</button></td></tr>
+          <tr><td class="tab-num">18/12/2026 08:00</td><td>tiqueo_20261218_0800.dump · 3,1 MB</td><td><span class="badge b-ok">Correcto</span></td><td><button class="btn g sm">Copiar a USB</button><button class="btn g sm">Restaurar</button></td></tr>
+        </tbody></table></div>
+    </div>
+    <div>
+      <div class="ayuda" style="text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:8px">Vista previa · papel de 80 mm</div>
+      <div class="ticket-wrap"><div class="ticket">
+        <div class="c"><div class="lg">T</div><b style="font-family:Inter,sans-serif">TIQUEO</b></div>
+        <div class="hr"></div>
+        <div class="c rifa-t">RIFA NAVIDEÑA 2026</div>
+        <div class="c">Premio: Televisor 55"</div>
+        <div class="c">Sorteo: 30 de enero de 2027</div>
+        <div class="hr"></div>
+        <div class="c" style="font-size:10px;letter-spacing:.2em">NÚMERO</div>
+        <div class="c numero">001245</div>
+        <div class="hr"></div>
+        <div>Participante: JUAN PÉREZ ROJAS</div>
+        <div>Cédula: 1098765432</div>
+        <div>Entregada: 19/12/2026 14:32</div>
+        <div>Autorización: 2026-0451</div>
+        <div class="qr" id="qr"></div>
+        <div class="c" style="font-size:9.5px">Código verificable · copia 1</div>
+        <div class="c grac">¡Gracias por participar!</div>
+      </div></div>
+      <div class="ayuda" style="text-align:center;margin-top:10px">Una reimpresión añade el recuadro <b>REIMPRESIÓN N.º 2</b> sobre el número.</div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ═══════════ Navegación inferior (celular / tablet) ═══════════ -->
+<nav class="navbot">
+  <a class="prim" data-ir="generar"><svg class="ico" data-i="ticket"></svg>Generar</a>
+  <a data-ir="historial"><svg class="ico" data-i="clock"></svg>Historial</a>
+  <a data-ir="rifas"><svg class="ico" data-i="gift"></svg>Rifas</a>
+  <a data-ir="clientes"><svg class="ico" data-i="users"></svg>Clientes</a>
+  <a data-ir="reportes"><svg class="ico" data-i="chart"></svg>Reportes</a>
+</nav>
+
+<!-- ═══════════ Escenarios de Generar ═══════════ -->
+<div class="escenarios" id="escenarios">
+  <span>Escenario</span>
+  <button data-e="existente" class="act">Cliente existente</button>
+  <button data-e="nuevo">Cliente nuevo</button>
+  <button data-e="inactivo">Cliente inactivo</button>
+  <button data-e="imprimiendo">Imprimiendo</button>
+  <button data-e="confirmar">¿Salieron bien?</button>
+  <button data-e="error">Impresora con error</button>
+</div>
+
+<!-- Diálogo: cliente inactivo -->
+<div class="velo" id="dlgInactivo"><div class="dlg">
+  <div class="bd">
+    <div style="display:flex;gap:14px"><div style="width:42px;height:42px;border-radius:11px;background:var(--pend-bg);color:var(--pend);display:grid;place-items:center;flex:none"><svg class="ico" data-i="alert"></svg></div>
+    <div><div style="font-weight:700;font-size:17px">El cliente está inactivo</div><div style="color:var(--txt-2);margin-top:4px"><b>Pedro Castro Ríos</b> · CC 79555123<br>¿Desea activarlo para entregarle boletas?</div></div></div>
+  </div>
+  <div class="ft"><button class="btn" data-cerrar>Cancelar</button><button class="btn p" data-cerrar>Activar y continuar <span class="kbd" style="border-color:rgba(255,255,255,.35);color:#fff">⏎</span></button></div>
+</div></div>
+
+<!-- Paleta Ctrl+K -->
+<div class="velo" id="paleta"><div class="dlg paleta">
+  <div class="in"><svg class="ico" data-i="search" style="color:var(--txt-3)"></svg><input value="10987" id="paletaIn"><span class="kbd cl">Esc</span></div>
+  <div class="grp">
+    <div class="gt">Participantes</div>
+    <div class="it act"><svg class="ico" data-i="users"></svg><div><b>Juan Pérez Rojas</b><div class="sub">CC 1098765432 · 12 boletas en la rifa activa</div></div><span class="ir">Generar boletas ⏎</span></div>
+    <div class="gt">Boletas</div>
+    <div class="it"><svg class="ico" data-i="ticket"></svg><div><b class="num">010987</b><div class="sub">Rifa Navideña 2026 · Celular gama alta</div></div><span class="ir">Ver boleta</span></div>
+    <div class="gt">Acciones</div>
+    <div class="it"><svg class="ico" data-i="qr"></svg><div><b>Verificar boleta</b><div class="sub">Escanear un QR</div></div></div>
+    <div class="it"><svg class="ico" data-i="upload"></svg><div><b>Importar clientes desde Excel</b></div></div>
+  </div>
+</div></div>
+
+<div class="nota">Mockup v1.1 · datos ficticios · Ctrl+K abre la búsqueda</div>
+
+<script>
+const I={
+ ticket:'<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/>',
+ search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+ printer:'<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+ sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+ users:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 3.1a4 4 0 0 1 0 7.8M22 21a7 7 0 0 0-4-6.3"/>',
+ userplus:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M22 11h-6"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ alert:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>',
+ refresh:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>',
+ trophy:'<path d="M6 9H4a2 2 0 0 1 0-4h2M18 9h2a2 2 0 0 0 0-4h-2M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2C7.8 18.8 7 20.2 7 22M14 14.7V17c0 .6.5 1 1 1.2 1.2.6 2 2 2 2.8M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+ upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+ download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+ chart:'<path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/>',
+ qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21h.01M17 21h4v-4"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ chev:'<path d="m6 9 6 6 6-6"/>',
+ gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+ clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+ ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+ undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+ database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/>',
+ shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>'
+};
+document.querySelectorAll('svg[data-i]').forEach(s=>{s.setAttribute('viewBox','0 0 24 24');s.innerHTML=I[s.dataset.i]||''});
+
+/* Navegación */
+const mapa={generar:'generar',historial:'historial','historial-impresion':'historial',rifas:'rifas',sorteo:'sorteo',clientes:'clientes',importacion:'importacion',reportes:'reportes',configuracion:'configuracion'};
+const navDe={sorteo:'rifas',importacion:'clientes'};
+function ir(r){
+  const v=mapa[r]||'generar';
+  document.querySelectorAll('.vista').forEach(x=>x.classList.toggle('act',x.id==='v-'+v));
+  const n=navDe[v]||v;
+  document.querySelectorAll('.nav a,.navbot a').forEach(a=>a.classList.toggle('act',a.dataset.ir===n));
+  document.querySelector('.btn-ico[data-ir=configuracion]').classList.toggle('act',v==='configuracion');
+  document.getElementById('escenarios').classList.toggle('vis',v==='generar');
+  if(r==='historial-impresion') hist('impresion');
+  location.hash=r; window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ir]'); if(t){e.preventDefault();ir(t.dataset.ir)}});
+
+/* Historial: pestañas */
+function hist(k){document.querySelectorAll('#histTabs a').forEach(a=>a.classList.toggle('act',a.dataset.h===k));['boletas','entregas','impresion'].forEach(x=>document.getElementById('h-'+x).style.display=x===k?'':'none')}
+document.querySelectorAll('#histTabs a').forEach(a=>a.onclick=()=>hist(a.dataset.h));
+
+/* Escenarios de Generar */
+function esc(e){
+  document.querySelectorAll('#escenarios button').forEach(b=>b.classList.toggle('act',b.dataset.e===e));
+  const base=e==='error'?'imprimiendo':e;
+  document.querySelectorAll('[data-esc]').forEach(x=>x.style.display=x.dataset.esc.split(' ').includes(base)?'':'none');
+  const ced=document.getElementById('cedula');ced.placeholder='Digite o escanee la cédula';ced.value=e==='nuevo'?'1032456789':e==='inactivo'?'79555123':e==='existente'?'1098765432':'';
+  document.getElementById('dlgInactivo').classList.toggle('vis',e==='inactivo');
+  const p=document.getElementById('puntoPrn'),t=document.getElementById('txtPrn');
+  p.className='punto'+(e==='imprimiendo'?' pend':e==='error'?' err':'');
+  t.textContent=e==='imprimiendo'?'Imprimiendo 3/5':e==='error'?'Error: sin papel':'Lista';
+  const lote=document.querySelector('[data-esc=imprimiendo] .lote');
+  if(!lote.dataset.orig) lote.dataset.orig=lote.innerHTML; else lote.innerHTML=lote.dataset.orig;
+  if(e==='error'){
+    const lis=lote.querySelectorAll('li');
+    lis[2].querySelector('.est').outerHTML='<span class="est badge b-err">Falló: la impresora no responde</span><button class="btn sm" style="margin-left:6px">Reintentar</button>';
+  }
+}
+document.querySelectorAll('#escenarios button').forEach(b=>b.onclick=()=>esc(b.dataset.e));
+document.querySelectorAll('[data-cerrar]').forEach(b=>b.onclick=()=>b.closest('.velo').classList.remove('vis'));
+
+/* Paleta Ctrl+K */
+const pal=document.getElementById('paleta');
+document.getElementById('abrirPaleta').onclick=()=>{pal.classList.add('vis');document.getElementById('paletaIn').focus()};
+pal.onclick=e=>{if(e.target===pal)pal.classList.remove('vis')};
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey&&e.key.toLowerCase()==='k'){e.preventDefault();pal.classList.add('vis');document.getElementById('paletaIn').focus()}
+  if(e.key==='Escape')document.querySelectorAll('.velo').forEach(v=>v.classList.remove('vis'));
+  if(e.key==='F2'){e.preventDefault();ir('generar');document.getElementById('cedula').focus()}
+});
+
+/* QR decorativo (determinista) */
+(function(){const q=document.getElementById('qr');let s=7;const n=25,h=[];
+ const finder=(r,c)=>{for(const[a,b]of[[0,0],[0,n-7],[n-7,0]]){if(r>=a&&r<a+7&&c>=b&&c<b+7){const y=r-a,x=c-b;return(y===0||y===6||x===0||x===6||(y>=2&&y<=4&&x>=2&&x<=4))?1:0}}return null};
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++){let f=finder(r,c);if(f===null){s=(s*9301+49297)%233280;f=s/233280>.52?1:0}h.push('<i'+(f?' class="n"':'')+'></i>')}
+ q.innerHTML=h.join('')})();
+
+esc('existente');
+ir((location.hash||'#generar').slice(1));
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "tiqueo-backend",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "C:\\Users\\THINKPAD\\Documents\\worskspace_sb\\Tiqueo\\mvnw.cmd",
+        "-q",
+        "-f",
+        "C:\\Users\\THINKPAD\\Documents\\worskspace_sb\\Tiqueo\\pom.xml",
+        "-pl",
+        "backend",
+        "spring-boot:run"
+      ],
+      "port": 8090
+    },
+    {
+      "name": "tiqueo-frontend",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "npm",
+        "--prefix",
+        "C:\\Users\\THINKPAD\\Documents\\worskspace_sb\\Tiqueo\\frontend",
+        "start"
+      ],
+      "port": 4200
+    }
+  ]
+}
