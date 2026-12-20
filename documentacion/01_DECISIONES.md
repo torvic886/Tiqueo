@@ -53,6 +53,7 @@ Estados posibles: **APROBADA** (la decidiste tú), **PROPUESTA** (consecuencia q
 | D-37 | Se aprueban las propuestas de acceso en red de D-36: solo se expone el puerto de Tiqueo, con firewall limitado a redes privadas; HTTPS en la red local con una autoridad de certificación propia de Tiqueo; interruptor "Permitir acceso desde otros dispositivos" apagado por defecto; IP fija o reservada (o `tiqueo.local`); escaneo con la cámara en Sorteo y Verificar. | D-36 | 2026-12-19 |
 | D-38 | Se aprueba el [plan de implementación](07_PLAN_IMPLEMENTACION.md): fases F1 a F13 en ese orden (F1 en cuanto la impresora esté conectada; Clientes antes que Rifas), definición de "terminado", motor PDF elegido en F10 y piloto de una jornada antes de producción. | 07 | 2026-12-19 |
 | D-39 | Se aprueba el [plan de pruebas](08_PLAN_PRUEBAS.md): Testcontainers con PostgreSQL real, Playwright desde F5, reglas críticas C-01 a C-23 como mínimo y protocolos manuales de impresora, dispositivos e instalación. | 08 | 2026-12-19 |
+| D-40 | **Angular 21 + PrimeNG 21.1.10 (MIT)** en lugar de Angular 22 + PrimeNG 22. Desde la versión 22, PrimeNG exige una clave de licencia que se renueva cada año y, sin ella, muestra un aviso en pantalla. Con la 21 no hay clave ni aviso. Paquetes de temas `@primeuix/*` 2.x, también MIT. Angular 21 recibe parches de seguridad (LTS) hasta mayo de 2027; antes de esa fecha se decide cómo seguir (ver consecuencias). | P-25 | 2026-12-19 |
 
 ---
 
@@ -146,10 +147,16 @@ Cambia la sección 7 del análisis:
 - **Diseño responsivo:** en el PC, la barra superior actual; en tablet, la misma barra compacta; en celular, una **barra de navegación inferior** con 5 destinos. Así se mantiene la regla de **no usar menú lateral**. En celular, las tablas pasan a tarjetas o se desplazan horizontalmente.
 - **[RIESGO]** Cualquiera en la misma red puede ver la pantalla de login. Lo mitigan el bloqueo tras 5 intentos fallidos, HTTPS y el interruptor apagado por defecto.
 
+### Consecuencias de D-40 (Angular 21 + PrimeNG 21)
+
+- El frontend queda en **Angular 21.2** con **TypeScript 5.9** y **Vitest 4**. El código no cambió: solo las versiones.
+- **Soporte:** Angular 21 tiene parches de seguridad hasta **mayo de 2027**. Tiqueo funciona en red local y sin internet, así que el riesgo después de esa fecha es bajo, pero antes hay que elegir: seguir en la 21, pedir entonces la clave gratuita de PrimeNG y subir de versión, o cambiar de biblioteca visual.
+- **npm:** la npm 11.3.0 instalada en el equipo de desarrollo falla al instalar Angular 21 (error `edgesOut` de npm). El proyecto fija `npm@11.21.3` en `packageManager`; se instala con `npx npm@11.21.3 install` o actualizando npm.
+- Los botones de enviar ya no se deshabilitan mientras el formulario es inválido: así un Enter rápido nunca se pierde. Si falta un dato, se marcan los campos.
+
 ## Preguntas que siguen abiertas
 
 | ID | Pregunta | Impacto |
 |---|---|---|
 | P-21 | Nombre visible: "Tiqueo", "Tiqueo · Rifas y sorteos" o el nombre del negocio. **Se decide más adelante.** Mientras tanto se diseña como texto configurable. | Bajo |
-| P-25 | **Licencia de PrimeNG.** Desde la versión 22, PrimeNG ya no es MIT: exige una clave de licencia (gratuita, la *Community License*, para negocios con menos de 1 millón de dólares de ingresos, menos de 10 empleados y menos de 5 desarrolladores; se renueva cada año). Sin clave muestra el aviso "Invalid PrimeUI License". Opciones: pedir la clave gratuita, bajar a Angular 21 + PrimeNG 21 (MIT) o cambiar de biblioteca. | Alto: afecta la base visual de todas las pantallas |
 | P-16 | Un **Excel de clientes con datos ficticios** y la misma estructura del real | Medio |

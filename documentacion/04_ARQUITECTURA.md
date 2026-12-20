@@ -62,7 +62,7 @@ Tiqueo/
 ├── pom.xml                 POM padre (versiones de Java y dependencias)
 ├── backend/                Spring Boot (módulo Maven)
 ├── agente/                 Agente de impresión (módulo Maven, sin Spring)
-├── frontend/               Angular 22 (npm)
+├── frontend/               Angular 21 (npm)
 ├── deploy-dev/             compose.yml de PostgreSQL para desarrollo
 ├── instalador/             Scripts de Inno Setup, WinSW e instalación de PostgreSQL
 └── documentacion/

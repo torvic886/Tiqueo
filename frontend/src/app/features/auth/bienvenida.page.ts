@@ -51,8 +51,7 @@ import { coinciden, PASSWORD_MINIMA, PATRON_USUARIO } from './validadores';
         @if (error(); as mensaje) {
           <p-message severity="error">{{ mensaje }}</p-message>
         }
-        <p-button type="submit" label="Crear administrador" [fluid]="true" [loading]="enviando()"
-                  [disabled]="formulario.invalid" />
+        <p-button type="submit" label="Crear administrador" [fluid]="true" [loading]="enviando()" />
       </form>
     </tq-acceso-layout>
   `,
@@ -75,7 +74,11 @@ export class BienvenidaPage {
   protected readonly error = signal<string | null>(null);
 
   protected async crear(): Promise<void> {
-    if (this.formulario.invalid || this.enviando()) {
+    if (this.enviando()) {
+      return;
+    }
+    if (this.formulario.invalid) {
+      this.formulario.markAllAsTouched();
       return;
     }
     this.enviando.set(true);

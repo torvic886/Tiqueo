@@ -29,6 +29,7 @@ public abstract class PruebaIntegracion {
 
     public static final Instant INICIO = Instant.parse("2026-12-19T15:00:00Z");
 
+    @SuppressWarnings("resource") // Contenedor compartido; Testcontainers (Ryuk) lo elimina al terminar
     static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17.12-bookworm")
         .withInitScript("roles-test.sql");
 

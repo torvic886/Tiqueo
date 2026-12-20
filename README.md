@@ -8,13 +8,15 @@ Rifas promocionales gratuitas: clientes, boletas numeradas, impresión térmica 
 |---|---|
 | `backend/` | Spring Boot 4.2 · Java 21. Paquete base `com.tiqueo`, un paquete por módulo (`api`, `dominio`, `infra`). |
 | `agente/` | Agente de impresión ESC/POS (fase F6). |
-| `frontend/` | Angular 22 · PrimeNG · Tailwind. `core/` (sesión, HTTP, estructura), `features/` (pantallas), `shared/`. |
+| `frontend/` | Angular 21 · PrimeNG 21 · Tailwind 4. `core/` (sesión, HTTP, estructura), `features/` (pantallas), `shared/`. |
 | `deploy-dev/` | PostgreSQL 17 en Docker para desarrollo. |
 | `documentacion/`, `mockups/` | Diseño aprobado. |
 
 ## Desarrollo
 
-Requisitos: JDK 21 registrado en `~/.m2/toolchains.xml`, Node 24 y Docker.
+Requisitos: JDK 21 registrado en `~/.m2/toolchains.xml`, Node 24, npm 11.21.3 o superior y Docker.
+
+Para instalar las dependencias del frontend: `npm --prefix frontend install` (con npm 11.21.3 o superior; con la 11.3.0 falla) o `cd frontend; npx npm@11.21.3 install`.
 
 ```powershell
 docker compose -f deploy-dev/compose.yml up -d

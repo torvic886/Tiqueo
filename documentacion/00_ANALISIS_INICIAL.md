@@ -173,8 +173,8 @@ Consulté el registro npm y Maven Central. **Propuesta, no compromiso**: se cong
 | Componente | Versión propuesta | Comprobación |
 |---|---|---|
 | Node.js | **24 LTS** (tienes la 24.22.3) | Angular 22 exige `^22.22.3 \|\| ^24.15.0 \|\| >=26` ✔ |
-| Angular / CLI | **22.3.x** | Última estable publicada: 22.3.4 |
-| PrimeNG | **22.1.x** | Su `peerDependency` es `@angular/core ^22.1.0` ✔ |
+| Angular / CLI | **22.3.x** → **21.2.x** por D-40 | Última estable publicada: 22.3.4 |
+| PrimeNG | **22.1.x** → **21.1.10 (MIT)** por D-40 | La 22 exige clave de licencia |
 | Tailwind CSS | **4.3.x** | Con el plugin `tailwindcss-primeui` 0.6.x (compilación CSS para v4) |
 | Iconos | **`@lucide/angular`** (1.94.x) | El paquete antiguo `lucide-angular` quedó desactualizado |
 | Pruebas frontend | Vitest (predeterminado del CLI moderno) | Confirmarlo al generar el proyecto |

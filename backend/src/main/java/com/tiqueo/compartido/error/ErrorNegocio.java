@@ -12,7 +12,8 @@ import org.springframework.http.HttpStatus;
  */
 public class ErrorNegocio extends RuntimeException {
 
-    private final HttpStatus estado;
+    private static final long serialVersionUID = 1L;
+	private final HttpStatus estado;
     private final String codigo;
     private final Map<String, Object> datos;
 

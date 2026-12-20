@@ -32,7 +32,7 @@ import { AccesoLayout } from './acceso-layout';
         @if (error(); as mensaje) {
           <p-message severity="error" data-testid="error-login">{{ mensaje }}</p-message>
         }
-        <p-button type="submit" label="Entrar" [fluid]="true" [loading]="enviando()" [disabled]="formulario.invalid" />
+        <p-button type="submit" label="Entrar" [fluid]="true" [loading]="enviando()" />
       </form>
     </tq-acceso-layout>
   `,
@@ -53,7 +53,11 @@ export class LoginPage {
   protected readonly error = signal<string | null>(null);
 
   protected async entrar(): Promise<void> {
-    if (this.formulario.invalid || this.enviando()) {
+    if (this.enviando()) {
+      return;
+    }
+    if (this.formulario.invalid) {
+      this.formulario.markAllAsTouched();
       return;
     }
     this.enviando.set(true);

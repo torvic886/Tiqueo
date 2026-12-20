@@ -46,8 +46,7 @@ import { coinciden, PASSWORD_MINIMA } from './validadores';
           @if (!obligatorio) {
             <p-button type="button" label="Volver" severity="secondary" [outlined]="true" (onClick)="volver()" />
           }
-          <p-button type="submit" label="Guardar" class="flex-1" [fluid]="true" [loading]="enviando()"
-                    [disabled]="formulario.invalid" />
+          <p-button type="submit" label="Guardar" class="flex-1" [fluid]="true" [loading]="enviando()" />
         </div>
       </form>
     </tq-acceso-layout>
@@ -72,7 +71,11 @@ export class CambiarPasswordPage {
   protected readonly error = signal<string | null>(null);
 
   protected async guardar(): Promise<void> {
-    if (this.formulario.invalid || this.enviando()) {
+    if (this.enviando()) {
+      return;
+    }
+    if (this.formulario.invalid) {
+      this.formulario.markAllAsTouched();
       return;
     }
     this.enviando.set(true);

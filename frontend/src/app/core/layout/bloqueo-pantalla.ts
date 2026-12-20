@@ -29,7 +29,7 @@ import { problemaDe } from '../models/api';
         @if (error(); as mensaje) {
           <p-message severity="error">{{ mensaje }}</p-message>
         }
-        <p-button type="submit" label="Desbloquear" [fluid]="true" [loading]="enviando()" [disabled]="formulario.invalid" />
+        <p-button type="submit" label="Desbloquear" [fluid]="true" [loading]="enviando()" />
         <p-button type="button" label="Cerrar sesión" [text]="true" severity="secondary" [fluid]="true" (onClick)="salir.emit()" />
       </form>
     </div>
@@ -56,7 +56,11 @@ export class BloqueoPantalla {
   protected readonly error = signal<string | null>(null);
 
   protected async desbloquear(): Promise<void> {
-    if (this.formulario.invalid || this.enviando()) {
+    if (this.enviando()) {
+      return;
+    }
+    if (this.formulario.invalid) {
+      this.formulario.markAllAsTouched();
       return;
     }
     this.enviando.set(true);
