@@ -15,12 +15,14 @@
 .rifa {
   display: flex; align-items: center; gap: 10px; min-width: 230px; padding: 6px 10px 6px 12px;
   border-radius: 9px; border: 1px solid rgb(255 255 255 / 8%); background: var(--color-noche-800); color: #fff; text-align: left;
+  margin-right: 8px;
 }
-.rifa:disabled { cursor: default; }
+.rifa:hover { background: var(--color-noche-700); }
 .rifa-textos { display: flex; flex-direction: column; white-space: nowrap; }
-.rifa-titulo { font-weight: 600; font-size: 13.5px; line-height: 1.15; }
+.rifa-titulo { font-weight: 600; font-size: 13.5px; line-height: 1.15; max-width: 210px; overflow: hidden; text-overflow: ellipsis; }
 .rifa-sub { font-size: 11.5px; color: #aebbd6; }
-.punto-rifa { width: 8px; height: 8px; border-radius: 50%; background: #7c889e; }
+.punto-rifa { width: 8px; height: 8px; border-radius: 50%; background: #7c889e; flex-shrink: 0; }
+.punto-rifa.activa { background: #34d399; box-shadow: 0 0 0 3px rgb(52 211 153 / 20%); }
 
 .nav { display: flex; gap: 2px; }
 .nav a, .boton-icono {

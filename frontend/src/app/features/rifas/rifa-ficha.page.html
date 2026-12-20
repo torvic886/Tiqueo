@@ -1,0 +1,171 @@
+@if (noExiste()) {
+  <section class="tq-tarjeta p-10 text-center">
+    <p class="m-0 mb-4 text-[var(--color-texto-2)]">La rifa no existe.</p>
+    <p-button label="Volver a Rifas" severity="secondary" [outlined]="true" routerLink="/rifas" />
+  </section>
+} @else if (rifa(); as r) {
+  <section class="flex flex-col gap-5">
+    <a routerLink="/rifas" class="volver"><svg lucideArrowLeft class="h-4 w-4"></svg> Rifas</a>
+
+    <header class="tq-cabecera">
+      <div>
+        <h1>{{ r.nombre }}</h1>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="tq-badge" [class]="badges[r.estado]">{{ etiquetas[r.estado] }}</span>
+          @if (rifaActiva.rifa()?.id === r.id) {
+            <span class="tq-badge tq-badge-neutro">Rifa de trabajo</span>
+          }
+          <span class="text-[var(--color-texto-2)]">Sorteo {{ r.fechaSorteo | date: 'dd/MM/yyyy' : 'UTC' }}</span>
+        </div>
+      </div>
+      <div class="acciones">
+        @if (r.estado === 'ACTIVA' && rifaActiva.rifa()?.id !== r.id) {
+          <p-button label="Usar como rifa de trabajo" severity="secondary" [outlined]="true" (onClick)="usarDeTrabajo()" />
+        }
+        @if (editable()) {
+          <p-button label="Editar" severity="secondary" [outlined]="true" (onClick)="abrirEdicion()" />
+        }
+        @for (a of acciones(); track a.estado) {
+          <p-button [label]="a.etiqueta" [severity]="a.severidad" [outlined]="a.severidad === 'secondary'"
+                    [disabled]="ocupado() || (a.estado === 'ACTIVA' && premiosVigentes() === 0)"
+                    [title]="a.estado === 'ACTIVA' && premiosVigentes() === 0 ? 'Agregue al menos un premio' : ''"
+                    (onClick)="cambiarEstado(a)" />
+        }
+        @if (puedeCancelar()) {
+          <p-button label="Cancelar rifa" severity="danger" [text]="true" (onClick)="abrirCancelacion()" />
+        }
+      </div>
+    </header>
+
+    @if (r.estado === 'BORRADOR' && auth.esAdmin()) {
+      <p-message severity="info">
+        La rifa está en borrador. {{ premiosVigentes() === 0 ? 'Agregue al menos un premio y actívela' : 'Actívela' }}
+        para empezar a entregar boletas.
+      </p-message>
+    }
+
+    <section class="tq-tarjeta p-5">
+      <dl class="datos">
+        <div><dt>Fecha del sorteo</dt><dd>{{ r.fechaSorteo | date: 'dd/MM/yyyy' : 'UTC' }}</dd></div>
+        <div><dt>Autorización</dt><dd>{{ r.autorizacion ?? '—' }}</dd></div>
+        <div><dt>Números entregados</dt><dd class="tq-num">{{ r.ultimoNumero.toLocaleString('es-CO') }}</dd></div>
+        <div><dt>Creada</dt><dd>{{ r.creadoEn | date: formatoFechaHora : zona }}</dd></div>
+        @if (r.descripcion) {
+          <div class="ancho"><dt>Descripción</dt><dd class="whitespace-pre-line">{{ r.descripcion }}</dd></div>
+        }
+      </dl>
+    </section>
+
+    <section class="tq-tarjeta">
+      <header class="cabecera-tarjeta">
+        <h2>Premios</h2>
+        @if (editable()) {
+          <p-button size="small" severity="secondary" [outlined]="true" (onClick)="nuevoPremio()">
+            <svg lucidePlus class="h-4 w-4"></svg> Agregar premio
+          </p-button>
+        }
+      </header>
+      @if (r.premios.length) {
+        <table class="tq-tabla">
+          <thead>
+            <tr>
+              <th class="w-16">Orden</th>
+              <th>Premio</th>
+              <th>Descripción</th>
+              <th>Estado</th>
+              @if (editable()) { <th><span class="sr-only">Acciones</span></th> }
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of r.premios; track p.id) {
+              <tr [class.retirado]="p.retirado">
+                <td class="tq-num" data-etiqueta="Orden">{{ p.orden }}</td>
+                <td class="font-semibold">{{ p.nombre }}</td>
+                <td data-etiqueta="Descripción" [class.sin-dato]="!p.descripcion">{{ p.descripcion ?? '—' }}</td>
+                <td data-etiqueta="Estado">
+                  @if (p.retirado) {
+                    <span class="tq-badge tq-badge-neutro">Retirado</span>
+                  } @else {
+                    <span class="tq-badge tq-badge-ok">Vigente</span>
+                  }
+                </td>
+                @if (editable()) {
+                  <td class="text-right whitespace-nowrap">
+                    @if (!p.retirado) {
+                      <p-button label="Editar" size="small" [text]="true" (onClick)="editarPremio(p)" />
+                      <p-button label="Retirar" size="small" severity="danger" [text]="true" [disabled]="ocupado()"
+                                (onClick)="retirarPremio(p)" />
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="pie">Cuando un premio tenga boletas entregadas ya no se podrá retirar; solo renombrar.</p>
+      } @else {
+        <p class="m-0 p-8 text-center text-[var(--color-texto-2)]">Esta rifa todavía no tiene premios.</p>
+      }
+    </section>
+  </section>
+
+  <p-dialog header="Editar rifa" [visible]="editando()" (visibleChange)="editando.set($event)" [modal]="true"
+            [draggable]="false" [style]="{ width: 'min(600px, 96vw)' }">
+    @if (editando()) {
+      <tq-rifa-formulario modo="editar" [inicial]="datosRifa()" [conBoletas]="r.tieneBoletas" [enviando]="ocupado()"
+                          [erroresServidor]="erroresRifa()" [mensajeError]="mensajeRifa()"
+                          (guardar)="guardarRifa($event)" (cancelar)="editando.set(false)" />
+    }
+  </p-dialog>
+
+  @let dp = dialogoPremio();
+  <p-dialog [header]="dp?.tipo === 'editar' ? 'Editar premio' : 'Agregar premio'" [visible]="!!dp"
+            (visibleChange)="!$event && dialogoPremio.set(null)" [modal]="true" [draggable]="false"
+            [style]="{ width: 'min(520px, 96vw)' }">
+    @if (dp) {
+      <tq-premio-formulario [inicial]="datosPremio(dp)" [textoGuardar]="dp.tipo === 'editar' ? 'Guardar cambios' : 'Agregar premio'"
+                            [enviando]="ocupado()" [erroresServidor]="erroresPremio()" [mensajeError]="mensajePremio()"
+                            (guardar)="guardarPremio($event)" (cancelar)="dialogoPremio.set(null)" />
+    }
+  </p-dialog>
+
+  <p-dialog header="Cancelar rifa" [visible]="cancelando()" (visibleChange)="cancelando.set($event)" [modal]="true"
+            [draggable]="false" [style]="{ width: 'min(520px, 96vw)' }">
+    @if (cancelando()) {
+      <form class="flex flex-col gap-4" (ngSubmit)="cancelarRifa()">
+        <p class="m-0">
+          <b>{{ r.nombre }}</b> quedará cancelada: no se entregarán más boletas ni se sorteará. Esta acción no se puede deshacer.
+          @if (r.tieneBoletas) { Las boletas entregadas se conservan. }
+        </p>
+        <div>
+          <label class="tq-etiqueta" for="motivo">Motivo {{ r.tieneBoletas ? '' : '(opcional)' }}</label>
+          <textarea pTextarea id="motivo" name="motivo" [(ngModel)]="motivo" rows="3" maxlength="300" [fluid]="true"
+                    [invalid]="!!errorMotivo()"></textarea>
+          @if (errorMotivo(); as mensaje) {
+            <small class="tq-error-campo">{{ mensaje }}</small>
+          }
+        </div>
+        <div class="flex justify-end gap-2">
+          <p-button type="button" label="Volver" severity="secondary" [text]="true" (onClick)="cancelando.set(false)" />
+          <p-button type="submit" label="Cancelar la rifa" severity="danger" [loading]="ocupado()" />
+        </div>
+      </form>
+    }
+  </p-dialog>
+  <p-confirmdialog />
+} @else {
+  <div role="status" aria-label="Cargando" class="flex flex-col gap-4">
+    <p-skeleton width="60px" height="12px" />
+    <p-skeleton width="min(360px, 80%)" height="28px" />
+    <p-skeleton width="200px" height="18px" />
+    <section class="tq-tarjeta datos p-5">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="flex flex-col gap-2"><p-skeleton width="50%" height="10px" /><p-skeleton width="75%" height="16px" /></div>
+      }
+    </section>
+    <section class="tq-tarjeta p-5 flex flex-col gap-3">
+      <p-skeleton width="120px" height="16px" />
+      @for (i of [1, 2, 3]; track i) { <p-skeleton height="18px" /> }
+    </section>
+  </div>
+}

@@ -156,7 +156,7 @@ Prefijo `/api`. JSON en UTF-8. Paginación `?page=&size=&sort=` en las listas. L
 | Usuarios | `GET/POST /usuarios` · `PUT /usuarios/{id}` · `POST /usuarios/{id}/restablecer-password` | ADM |
 | Clientes | `GET /clientes?q=&filtro=&orden=&pagina=&tamano=` · `GET /clientes/{id}` · `GET /clientes/cedula/{cedula}` · `POST /clientes` · `PUT /clientes/{id}` · `POST /clientes/{id}/activar` · `POST /clientes/{id}/desactivar` (ADM) · `POST /clientes/{id}/autorizacion-datos` · `GET /clientes/{id}/boletas` (F5) | OPE: buscar, crear, activar y autorizar. ADM: todo |
 | Importación | `POST /importaciones/analizar` (multipart) → vista previa · `POST /importaciones/{token}/confirmar` · `GET /importaciones` | ADM |
-| Rifas | `GET/POST /rifas` · `GET/PUT /rifas/{id}` · `POST /rifas/{id}/estado` · `GET/POST/PUT /rifas/{id}/premios[/{pid}]` · `GET /rifas/{id}/resumen` | Lectura: todos. Escritura: ADM |
+| Rifas | `GET /rifas[?activas=true]` · `POST /rifas` · `GET/PUT /rifas/{id}` · `POST /rifas/{id}/estado` · `POST /rifas/{id}/premios` · `PUT /rifas/{id}/premios/{pid}` · `POST /rifas/{id}/premios/{pid}/retirar` · `GET /rifas/{id}/resumen` (F5) | Lectura: todos. Escritura: ADM |
 | Entregas | `POST /entregas` · `GET /entregas?rifa=&fecha=&usuario=` · `GET /entregas/{id}` (con boletas y estado de impresión) | OPE y ADM (el OPE solo ve las suyas) |
 | Boletas | `GET /boletas?…` · `GET /boletas/{id}` · `POST /boletas/{id}/reimprimir` · `POST /boletas/{id}/anular` · `POST /boletas/verificar` (contenido del QR) | Reimprimir: OPE y ADM. Anular: ADM |
 | Impresión | `GET /impresion/estado` (indicador de la barra) · `GET /impresion/trabajos?…` · `POST /impresion/trabajos/{id}/reintentar` · `POST /impresion/prueba` | Todos · prueba: ADM |

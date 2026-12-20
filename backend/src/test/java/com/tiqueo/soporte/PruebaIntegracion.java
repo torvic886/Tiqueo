@@ -78,6 +78,8 @@ public abstract class PruebaIntegracion {
         limiteIntentos.reiniciar();
         JdbcClient dueno = comoDueno();
         dueno.sql("DELETE FROM auditoria").update();
+        dueno.sql("DELETE FROM premios").update();
+        dueno.sql("DELETE FROM rifas").update();
         dueno.sql("DELETE FROM clientes").update();
         dueno.sql("DELETE FROM importaciones").update();
         dueno.sql("UPDATE configuracion SET actualizado_por = NULL").update();

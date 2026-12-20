@@ -56,6 +56,7 @@ Estados posibles: **APROBADA** (la decidiste tú), **PROPUESTA** (consecuencia q
 | D-40 | **Angular 21 + PrimeNG 21.1.10 (MIT)** en lugar de Angular 22 + PrimeNG 22. Desde la versión 22, PrimeNG exige una clave de licencia que se renueva cada año y, sin ella, muestra un aviso en pantalla. Con la 21 no hay clave ni aviso. Paquetes de temas `@primeuix/*` 2.x, también MIT. Angular 21 recibe parches de seguridad (LTS) hasta mayo de 2027; antes de esa fecha se decide cómo seguir (ver consecuencias). | P-25 | 2026-12-19 |
 | D-41 | Las 8 decisiones de F3 (búsqueda sin tildes, desactivar cliente solo ADM, cierre de sesión al desactivar usuario, contraseña temporal sugerida, siempre un ADM activo, columnas de boletas en F5, datos sintéticos por script, cambio de contraseña exigido también por el backend). | 01_DECISIONES «Decisiones de F3» | 2026-12-19 |
 | D-42 | **Reglas de seguridad pedidas por el usuario:** rol validado siempre en el servidor; sesión en cookie `HttpOnly` que expira y se borra al cerrar sesión (nunca en `localStorage`); contraseña temporal que vence a los 30 minutos y sirve para un solo ingreso; límite de intentos por cuenta (5) y por IP (20 en 15 min); contraseñas de mínimo 8 caracteres, sin contraseñas comunes o filtradas, guardadas solo como hash BCrypt. En la interfaz: avisos (toast), diálogos, badges y esqueletos de carga. | Pedido del usuario | 2026-12-19 |
+| D-43 | Las 8 decisiones de F4 (premios retirados en lugar de borrados, rifa activa o cerrada siempre con premios, «sorteada» solo al registrar ganadores, autorización fija con boletas, sorteadas y canceladas no editables, motivo al cancelar con boletas, rifa de trabajo recordada en el equipo, imagen y orden de premios para después). | 01_DECISIONES «Decisiones de F4» | 2026-12-19 |
 
 ---
 
@@ -168,6 +169,19 @@ Detalles que no estaban en los documentos y que se resolvieron al construir Clie
 6. **La lista de clientes no muestra todavía las columnas de boletas** del mockup: llegan en F5, cuando existan las boletas.
 7. **Datos sintéticos de desarrollo** como un script SQL (`deploy-dev/datos/clientes-sinteticos.sql`, 50 000 clientes ficticios) en lugar de un generador dentro de la aplicación: no queda código de pruebas en el programa que se instala.
 8. **El backend también exige cambiar la contraseña temporal:** mientras no la cambie, el usuario solo puede consultar su sesión, cambiar la contraseña o salir.
+
+## Decisiones de F4 (aprobadas el 2026-12-19, D-43)
+
+Detalles que no estaban en los documentos y que se resolvieron al construir Rifas y premios:
+
+1. **Un premio no se borra: se retira.** Deja de ofrecerse al entregar boletas y queda en el historial (nada de negocio se borra, RNF-15). Desde F5, un premio con boletas tampoco se podrá retirar.
+2. **Una rifa activa o cerrada no puede quedarse sin premios.** En borrador sí se pueden retirar todos.
+3. **"Sorteada" no se elige a mano:** la rifa queda sorteada al registrar el ganador de todos sus premios (F7).
+4. **Con boletas entregadas, la autorización ya no se cambia**, porque está impresa en las boletas. El nombre, la fecha, la descripción y los premios sí (D-24), y quedan auditados con el valor anterior y el nuevo.
+5. **Las rifas sorteadas o canceladas ya no se editan** ni se les agregan premios.
+6. **Cancelar pide confirmación siempre y un motivo solo si ya hay boletas.** La cancelación no se puede deshacer.
+7. **Rifa de trabajo:** si hay una sola rifa activa se elige sola y queda recordada en ese equipo; si hay varias, el usuario la elige en la barra superior. Se guarda solo el número de la rifa (localStorage), nunca datos de la sesión.
+8. **Quedan para después:** la imagen del premio (opcional en RF-RIF-02) y cambiar el orden de los premios (hoy es el orden en que se agregan). Los indicadores de boletas por rifa (RF-RIF-06) llegan en F5.
 
 ## Preguntas que siguen abiertas
 

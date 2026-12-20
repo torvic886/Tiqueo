@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import {
   LucideChartColumn,
@@ -16,6 +17,7 @@ import { Menu } from 'primeng/menu';
 
 import { AuthStore } from '../auth/auth.store';
 import { InactividadService } from '../auth/inactividad.service';
+import { RifaActivaStore } from '../rifas/rifa-activa.store';
 import { BloqueoPantalla } from './bloqueo-pantalla';
 
 /** Destinos de la navegación (D-09: sin menú lateral; D-36: barra inferior en celular). */
@@ -35,6 +37,7 @@ const DESTINOS = [
   selector: 'tq-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DatePipe,
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
@@ -60,10 +63,32 @@ export class Shell implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly destinos = DESTINOS;
+  protected readonly rifaActiva = inject(RifaActivaStore);
   protected readonly menuUsuario: MenuItem[] = this.crearMenuUsuario();
+
+  /** Rifas activas para elegir la de trabajo, y acceso a la lista completa. */
+  protected readonly menuRifas = computed<MenuItem[]>(() => {
+    const elegida = this.rifaActiva.rifa()?.id;
+    const activas = this.rifaActiva.activas();
+    return [
+      {
+        label: activas.length ? 'Rifa de trabajo' : 'No hay rifas activas',
+        items: [
+          ...activas.map((r) => ({
+            label: r.nombre,
+            styleClass: r.id === elegida ? 'tq-menu-elegido' : undefined,
+            command: () => this.rifaActiva.elegir(r.id),
+          })),
+          { separator: true },
+          { label: 'Ver todas las rifas', command: () => void this.router.navigate(['/rifas']) },
+        ],
+      },
+    ];
+  });
 
   ngOnInit(): void {
     this.inactividad.vigilar(this.destroyRef);
+    void this.rifaActiva.recargar();
   }
 
   protected async cerrarSesion(): Promise<void> {

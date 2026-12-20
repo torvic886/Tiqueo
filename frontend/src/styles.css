@@ -204,3 +204,7 @@
     color: var(--color-texto-3);
   }
 }
+
+/* Rifa elegida en el menú de la barra superior */
+.tq-menu-elegido .p-menu-item-label { font-weight: 600; color: var(--color-accion-600); }
+.tq-menu-elegido .p-menu-item-label::after { content: ' ✓'; }

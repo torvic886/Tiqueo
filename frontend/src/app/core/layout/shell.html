@@ -4,15 +4,26 @@
     <span class="nombre">Tiqueo</span>
   </a>
 
-  <!-- Rifa activa: se conecta en F4 (RF-RIF-05) -->
-  <button type="button" class="rifa" disabled title="Las rifas se crean en la fase F4">
-    <span class="punto-rifa"></span>
+  <!-- Rifa de trabajo (RF-RIF-05): solo rifas activas; se recuerda en este equipo -->
+  @let rifa = rifaActiva.rifa();
+  <button type="button" class="rifa" (click)="menuRifa.toggle($event)" aria-haspopup="true"
+          [attr.aria-label]="rifa ? 'Rifa de trabajo: ' + rifa.nombre + '. Cambiar' : 'Elegir rifa de trabajo'">
+    <span class="punto-rifa" [class.activa]="rifa"></span>
     <span class="rifa-textos">
-      <span class="rifa-titulo">Sin rifa activa</span>
-      <span class="rifa-sub">Cree una rifa para empezar</span>
+      <span class="rifa-titulo">{{ rifa?.nombre ?? 'Sin rifa activa' }}</span>
+      <span class="rifa-sub">
+        @if (rifa) {
+          Sorteo {{ rifa.fechaSorteo | date: 'dd/MM/yyyy' : 'UTC' }}
+        } @else if (rifaActiva.activas().length > 1) {
+          Elija la rifa de trabajo
+        } @else {
+          {{ auth.esAdmin() ? 'Cree o active una rifa' : 'No hay rifas activas' }}
+        }
+      </span>
     </span>
     <svg lucideChevronDown class="ico-sm opacity-60"></svg>
   </button>
+  <p-menu #menuRifa [model]="menuRifas()" [popup]="true" appendTo="body" />
 
   <nav class="nav" aria-label="Principal">
     @for (destino of destinos; track destino.ruta) {

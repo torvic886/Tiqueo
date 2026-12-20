@@ -1,0 +1,89 @@
+<section class="flex flex-col gap-5">
+  <header class="tq-cabecera">
+    <div>
+      <h1>Rifas y premios</h1>
+      <p>Rifas promocionales gratuitas. Numeración consecutiva única por rifa.</p>
+    </div>
+    @if (auth.esAdmin()) {
+      <p-button (onClick)="nueva()">
+        <svg lucidePlus class="h-4 w-4"></svg>
+        Nueva rifa
+      </p-button>
+    }
+  </header>
+
+  @if (rifas(); as lista) {
+    @if (lista.length) {
+      <div class="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filtrar por estado">
+        @for (f of filtros(); track f.id) {
+          <button type="button" class="tq-chip" [attr.aria-pressed]="filtro() === f.id" (click)="filtro.set(f.id)">
+            {{ f.etiqueta }} <span class="tq-chip-n">{{ f.cantidad }}</span>
+          </button>
+        }
+      </div>
+    }
+
+    @if (visibles().length) {
+      <div class="rejilla">
+        @for (r of visibles(); track r.id) {
+          <a class="tq-tarjeta tarjeta" [href]="'/rifas/' + r.id" (click)="$event.preventDefault(); abrir(r.id)"
+             [class.de-trabajo]="rifaActiva.rifa()?.id === r.id">
+            <div class="flex items-center gap-2">
+              <span class="tq-badge" [class]="badges[r.estado]">{{ etiquetas[r.estado] }}</span>
+              @if (rifaActiva.rifa()?.id === r.id) {
+                <span class="tq-badge tq-badge-neutro">Rifa de trabajo</span>
+              }
+            </div>
+            <h2>{{ r.nombre }}</h2>
+            <p class="meta">
+              Sorteo {{ r.fechaSorteo | date: 'dd/MM/yyyy' : 'UTC' }} ·
+              {{ r.premios === 0 ? 'sin premios' : r.premios === 1 ? '1 premio' : r.premios + ' premios' }}
+              @if (r.autorizacion) {
+                · Autorización {{ r.autorizacion }}
+              }
+            </p>
+            <div class="kpis">
+              <div><b class="tq-num">{{ r.ultimoNumero.toLocaleString('es-CO') }}</b><span>números entregados</span></div>
+            </div>
+          </a>
+        }
+      </div>
+    } @else if (lista.length) {
+      <div class="tq-tarjeta vacio"><p>No hay rifas en este estado.</p></div>
+    } @else {
+      <div class="tq-tarjeta vacio">
+        <svg lucideGift class="h-7 w-7 text-[var(--color-texto-3)]"></svg>
+        <p>Todavía no hay rifas.</p>
+        @if (auth.esAdmin()) {
+          <p-button label="Crear la primera rifa" (onClick)="nueva()" />
+        } @else {
+          <p class="text-[var(--color-texto-3)]">Un administrador debe crearlas.</p>
+        }
+      </div>
+    }
+  } @else if (error()) {
+    <div class="tq-tarjeta vacio">
+      <p>No se pudieron cargar las rifas.</p>
+      <p-button label="Reintentar" severity="secondary" [outlined]="true" (onClick)="cargar()" />
+    </div>
+  } @else {
+    <div class="rejilla" role="status" aria-label="Cargando">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="tq-tarjeta tarjeta">
+          <p-skeleton width="70px" height="20px" borderRadius="999px" />
+          <p-skeleton width="75%" height="20px" />
+          <p-skeleton width="90%" height="12px" />
+          <p-skeleton width="40%" height="30px" />
+        </div>
+      }
+    </div>
+  }
+</section>
+
+<p-dialog header="Nueva rifa" [visible]="dialogoNueva()" (visibleChange)="dialogoNueva.set($event)" [modal]="true"
+          [draggable]="false" [style]="{ width: 'min(600px, 96vw)' }">
+  @if (dialogoNueva()) {
+    <tq-rifa-formulario modo="nueva" [enviando]="enviando()" [erroresServidor]="erroresNueva()"
+                        [mensajeError]="mensajeNueva()" (guardar)="crear($event)" (cancelar)="dialogoNueva.set(false)" />
+  }
+</p-dialog>

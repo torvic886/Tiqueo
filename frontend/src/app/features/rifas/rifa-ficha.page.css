@@ -1,0 +1,27 @@
+.volver { display: inline-flex; align-items: center; gap: 6px; color: var(--color-texto-2); text-decoration: none; font-size: 13px; }
+.volver:hover { color: var(--color-accion-600); }
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 18px 24px; margin: 0; }
+.datos dt { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--color-texto-3); }
+.datos dd { margin: 4px 0 0; }
+.datos .ancho { grid-column: 1 / -1; }
+.cabecera-tarjeta { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px;
+                    border-bottom: 1px solid var(--color-borde); }
+.cabecera-tarjeta h2 { margin: 0; font-size: 15px; font-weight: 650; }
+.retirado td { color: var(--color-texto-3); }
+.retirado .font-semibold { text-decoration: line-through; }
+.pie { margin: 0; padding: 12px 18px; font-size: 12.5px; color: var(--color-texto-3); border-top: 1px solid var(--color-borde); }
+
+/* Celular: cada premio como una tarjeta (D-36) */
+@media (max-width: 640px) {
+  .acciones { justify-content: flex-start; }
+  .tq-tabla thead { display: none; }
+  .tq-tabla, .tq-tabla tbody, .tq-tabla tr, .tq-tabla td { display: block; }
+  .tq-tabla tr { padding: 12px 14px; border-bottom: 1px solid var(--color-borde); }
+  .tq-tabla td { padding: 2px 0; border: 0; }
+  .tq-tabla td[data-etiqueta="Orden"] { font-size: 12px; color: var(--color-texto-3); }
+  .tq-tabla td[data-etiqueta="Orden"]::before { content: 'Premio '; }
+  .tq-tabla td[data-etiqueta="Descripción"] { color: var(--color-texto-2); font-size: 13px; }
+  .tq-tabla td.sin-dato { display: none; }
+  .tq-tabla td.text-right { text-align: left; margin-left: -10px; }
+}

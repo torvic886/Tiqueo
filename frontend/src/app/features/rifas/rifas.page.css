@@ -1,0 +1,14 @@
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.tarjeta { display: flex; flex-direction: column; gap: 10px; padding: 18px; color: inherit; text-decoration: none;
+           transition: border-color .15s, box-shadow .15s; }
+a.tarjeta:hover { border-color: var(--color-accion); box-shadow: 0 4px 16px rgb(15 23 42 / 8%); }
+a.tarjeta:focus-visible { outline: 2px solid var(--color-accion); outline-offset: 2px; }
+.tarjeta.de-trabajo { border-color: var(--color-accion); }
+.tarjeta h2 { margin: 0; font-size: 17px; font-weight: 650; }
+.meta { margin: 0; font-size: 13px; color: var(--color-texto-2); }
+.kpis { display: flex; gap: 22px; padding-top: 10px; border-top: 1px solid var(--color-borde); }
+.kpis div { display: flex; flex-direction: column; }
+.kpis b { font-size: 20px; }
+.kpis span { font-size: 12px; color: var(--color-texto-3); }
+.vacio { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 40px 16px; text-align: center; }
+.vacio p { margin: 0; color: var(--color-texto-2); }

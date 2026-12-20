@@ -45,8 +45,12 @@ export const routes: Routes = [
       {
         path: 'rifas',
         title: 'Rifas · Tiqueo',
-        loadComponent: pendiente,
-        data: { titulo: 'Rifas y premios', descripcion: 'Rifas promocionales gratuitas y sus premios.', fase: 'F4' },
+        loadComponent: () => import('./features/rifas/rifas.page').then((m) => m.RifasPage),
+      },
+      {
+        path: 'rifas/:id',
+        title: 'Rifa · Tiqueo',
+        loadComponent: () => import('./features/rifas/rifa-ficha.page').then((m) => m.RifaFichaPage),
       },
       {
         path: 'clientes',

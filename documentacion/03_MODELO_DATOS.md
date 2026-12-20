@@ -171,7 +171,9 @@ Las transiciones válidas de estado (RN-RIF-02) se controlan en el servicio, por
 | nombre | varchar(120) | NOT NULL |
 | descripcion | text | NULL |
 | orden | smallint | NOT NULL, **UNIQUE (rifa_id, orden)** |
-| imagen | bytea | NULL (solo para pantalla; máximo 1 MB, controlado en el servicio) |
+| imagen | bytea | NULL (solo para pantalla; máximo 1 MB, controlado en el servicio). **No incluida en V4**: se añadirá cuando se construya (ver decisiones de F4). |
+| retirado_en | timestamptz | NULL. Un premio sin boletas se retira en lugar de borrarse (RNF-15, V4) |
+| creado_en / actualizado_en | timestamptz | NOT NULL (V4) |
 | version | int | NOT NULL |
 
 **Restricción clave:** `UNIQUE (id, rifa_id)`. Permite que otras tablas exijan con una FK compuesta que **el premio pertenezca a la rifa**.
@@ -429,6 +431,7 @@ Supuesto: 500 boletas al día durante un año ≈ 180 000 boletas y 190 000 trab
 | V1 | usuarios, configuracion, auditoria (con sus permisos) |
 | V2 | clientes, importaciones, extensiones `pg_trgm` y `unaccent`, función `tq_normalizar` |
 | V3 | `usuarios.password_temporal_vence_en` |
+| V4 | rifas, premios |
 | V3 | rifas, premios |
 | V4 | entregas, boletas, claves_firma, anulaciones |
 | V5 | estaciones_impresion, trabajos_impresion |

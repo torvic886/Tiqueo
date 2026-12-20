@@ -80,9 +80,10 @@ F1 puede hacerse en paralelo con F2 a F5 en cuanto la impresora esté conectada 
 
 | | |
 |---|---|
-| **Entregables** | Migración **V3**. Lista y ficha de rifas, premios, estados y transiciones, edición con auditoría, selector de rifa activa funcional. |
+| **Entregables** | Migración **V4**. Lista y ficha de rifas, premios, estados y transiciones, edición con auditoría, selector de rifa activa funcional. |
 | **Terminado cuando** | Puedes crear una rifa con 3 premios, activarla, cerrarla y reabrirla. Los cambios después de entregar quedan auditados. Las transiciones inválidas se rechazan. |
 | **Requisitos** | RF-RIF-01 a 06, RN-RIF-01 a 05 |
+| **Estado (2026-12-19)** | **Construida; decisiones aprobadas (D-43).** La migración es la **V4** (la V3 se usó para la contraseña temporal). Backend: 69 pruebas pasan (9 de rifas: crear con 3 premios, activar, cerrar y reabrir; transiciones inválidas; validaciones; permisos; auditoría con valor anterior y nuevo; autorización bloqueada con boletas; motivo al cancelar). Frontend: 29 pruebas pasan. Probado en el navegador en PC y celular. Los indicadores de boletas, participantes y anuladas (RF-RIF-06) llegan en F5, cuando existan las boletas. Las decisiones tomadas durante la fase están en 01_DECISIONES («Decisiones de F4»). |
 
 ### F5 · Generar boletas (L) · **núcleo**
 
