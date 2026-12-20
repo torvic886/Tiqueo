@@ -33,8 +33,7 @@ export const routes: Routes = [
         path: '',
         pathMatch: 'full',
         title: 'Generar · Tiqueo',
-        loadComponent: pendiente,
-        data: { titulo: 'Generar boletas', descripcion: 'Entrega e impresión de boletas en el mostrador.', fase: 'F5' },
+        loadComponent: () => import('./features/generar/generar.page').then((m) => m.GenerarPage),
       },
       {
         path: 'historial',

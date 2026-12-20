@@ -57,6 +57,7 @@ Estados posibles: **APROBADA** (la decidiste tú), **PROPUESTA** (consecuencia q
 | D-41 | Las 8 decisiones de F3 (búsqueda sin tildes, desactivar cliente solo ADM, cierre de sesión al desactivar usuario, contraseña temporal sugerida, siempre un ADM activo, columnas de boletas en F5, datos sintéticos por script, cambio de contraseña exigido también por el backend). | 01_DECISIONES «Decisiones de F3» | 2026-12-19 |
 | D-42 | **Reglas de seguridad pedidas por el usuario:** rol validado siempre en el servidor; sesión en cookie `HttpOnly` que expira y se borra al cerrar sesión (nunca en `localStorage`); contraseña temporal que vence a los 30 minutos y sirve para un solo ingreso; límite de intentos por cuenta (5) y por IP (20 en 15 min); contraseñas de mínimo 8 caracteres, sin contraseñas comunes o filtradas, guardadas solo como hash BCrypt. En la interfaz: avisos (toast), diálogos, badges y esqueletos de carga. | Pedido del usuario | 2026-12-19 |
 | D-43 | Las 8 decisiones de F4 (premios retirados en lugar de borrados, rifa activa o cerrada siempre con premios, «sorteada» solo al registrar ganadores, autorización fija con boletas, sorteadas y canceladas no editables, motivo al cancelar con boletas, rifa de trabajo recordada en el equipo, imagen y orden de premios para después). | 01_DECISIONES «Decisiones de F4» | 2026-12-19 |
+| D-44 | Las 8 decisiones de F5 (tope técnico de 1 000 boletas por entrega, clave de firma creada sola, nombre del QR en mayúsculas y sin tildes, últimas entregas del día, último premio recordado por equipo, autorización sin marcar por defecto, fecha del sorteo en el selector, reimpresión y «¿Salieron bien?» en F6). | 01_DECISIONES «Decisiones de F5» | 2026-12-20 |
 
 ---
 
@@ -182,6 +183,19 @@ Detalles que no estaban en los documentos y que se resolvieron al construir Rifa
 6. **Cancelar pide confirmación siempre y un motivo solo si ya hay boletas.** La cancelación no se puede deshacer.
 7. **Rifa de trabajo:** si hay una sola rifa activa se elige sola y queda recordada en ese equipo; si hay varias, el usuario la elige en la barra superior. Se guarda solo el número de la rifa (localStorage), nunca datos de la sesión.
 8. **Quedan para después:** la imagen del premio (opcional en RF-RIF-02) y cambiar el orden de los premios (hoy es el orden en que se agregan). Los indicadores de boletas por rifa (RF-RIF-06) llegan en F5.
+
+## Decisiones de F5 (aprobadas el 2026-12-20, D-44)
+
+Detalles que no estaban en los documentos y que se resolvieron al construir Generar:
+
+1. **Tope técnico de 1 000 boletas por entrega.** No es un límite de negocio (D-22 sigue sin límite por cliente): evita que un error de digitación como 50000 imprima rollos enteros. Para más, se hacen varias entregas. La confirmación sigue desde 21 boletas.
+2. **La clave de firma se crea sola** al entregar la primera boleta (32 bytes aleatorios, guardada en la base de datos para que entre en el respaldo).
+3. **El nombre en el QR** va en mayúsculas, sin tildes y con máximo 40 caracteres, para que el QR siga siendo pequeño. La boleta impresa muestra el nombre completo.
+4. **"Últimas entregas" muestra las de hoy** (hora de Colombia) en la rifa de trabajo: el operador ve las suyas y el administrador las de todos.
+5. **El último premio usado se recuerda en ese equipo**, por rifa (RF-GEN-05).
+6. **La casilla de autorización de datos empieza sin marcar** al registrar desde Generar: el operador debe marcarla al preguntarle al cliente.
+7. **El selector de rifa de trabajo muestra la fecha del sorteo** junto al nombre, para distinguir rifas con el mismo nombre.
+8. **Quedan para F6:** reimprimir (Alt+R) y la pregunta "¿Salieron bien?", que aparece cuando el agente informe que todas salieron. Mientras no haya agente, las boletas quedan "En cola". La búsqueda Ctrl+K llega con el historial (F7).
 
 ## Preguntas que siguen abiertas
 

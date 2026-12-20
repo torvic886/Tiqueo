@@ -1,0 +1,120 @@
+/* Generar (mockup aprobado D-35): operación a la izquierda, lote y entregas del día a la derecha. */
+.gen {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.derecha { display: grid; gap: 14px; }
+
+.icono-vacio {
+  margin: 0 auto 12px; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px;
+  background: var(--color-accion-50); color: var(--color-accion-600);
+}
+
+/* Cédula: campo grande, se digita sin mirar. */
+.cedula { position: relative; }
+.cedula input { width: 100%; font-size: 26px; font-weight: 600; letter-spacing: .04em; padding: 12px 104px 12px 16px; }
+.cedula .enter {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  font-size: 12px; color: var(--color-texto-3); border: 1px solid var(--color-borde); border-radius: 6px; padding: 2px 8px;
+}
+
+.cliente {
+  display: flex; align-items: center; gap: 14px; padding: 12px 14px;
+  border: 1px solid var(--color-borde); border-radius: 12px; background: #f8fafd;
+}
+.cliente .avatar {
+  flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--color-noche-800); color: #fff; font-weight: 700; text-transform: uppercase;
+}
+.cliente .nombre { font-weight: 700; font-size: 16px; }
+.cliente .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--color-texto-2); font-size: 13px; }
+.cliente .conteo { margin-left: auto; text-align: right; display: flex; flex-direction: column; }
+.cliente .conteo b { font-size: 24px; line-height: 1; }
+.cliente .conteo span { font-size: 12px; color: var(--color-texto-3); white-space: nowrap; }
+
+.nuevo { margin-top: 16px; padding: 16px; border: 1px dashed var(--color-accion); border-radius: 12px; background: #fbfcff; }
+.nuevo-titulo { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-weight: 600; color: var(--color-accion-600); }
+
+.autoriza {
+  display: flex; align-items: flex-start; gap: 10px; margin: 12px 0; padding: 12px;
+  border: 1px solid var(--color-borde); border-radius: 10px; cursor: pointer;
+}
+
+.sep { height: 1px; background: var(--color-borde); margin: 20px 0 16px; }
+
+.premios { display: flex; flex-wrap: wrap; gap: 10px; }
+.premio {
+  display: flex; align-items: center; gap: 10px; min-width: 150px; padding: 10px 14px; text-align: left;
+  border: 1px solid var(--color-borde-2); border-radius: 10px; background: #fff; color: var(--color-texto);
+  font: inherit; cursor: pointer; transition: border-color .15s, background .15s;
+}
+.premio:hover { border-color: var(--color-accion); }
+.premio.elegido { border-color: var(--color-accion); background: var(--color-accion-50); box-shadow: 0 0 0 1px var(--color-accion); }
+.premio .tecla {
+  flex: none; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center;
+  font-size: 12px; font-weight: 700; background: #eef1f6; color: var(--color-texto-2);
+}
+.premio.elegido .tecla { background: var(--color-accion); color: #fff; }
+.premio-nombre { font-weight: 600; }
+
+.cantidad { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.rapida {
+  width: 44px; height: 42px; border: 1px solid var(--color-borde-2); border-radius: 10px; background: #fff;
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+.rapida:hover:not(:disabled) { border-color: var(--color-accion); }
+.rapida.elegida { border-color: var(--color-accion); background: var(--color-accion-50); color: var(--color-accion-600); }
+.rapida:disabled { opacity: .5; cursor: default; }
+.o { color: var(--color-texto-3); margin: 0 4px; }
+.campo-cantidad { width: 90px; font-size: 20px; font-weight: 600; text-align: center; }
+.siguiente { margin: 0 0 0 8px; }
+
+:host ::ng-deep .generar {
+  width: 100%; margin-top: 20px; padding: 14px 18px; font-size: 16px; font-weight: 700; gap: 10px; justify-content: center;
+}
+.kbd-claro { border-color: rgba(255, 255, 255, .4); color: #fff; background: transparent; }
+
+.atajos { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; }
+
+.asignados {
+  padding: 16px 18px; border-radius: 14px; color: #fff;
+  background: linear-gradient(135deg, var(--color-noche-800), var(--color-noche-600));
+}
+.asignados small { opacity: .8; }
+.asignados .rango { font-size: 30px; font-weight: 800; letter-spacing: .03em; margin-top: 4px; }
+
+.tarjeta-titulo { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--color-borde); }
+.tarjeta-titulo h3 { margin: 0; font-size: 15px; }
+.progreso { height: 4px; background: #eef1f6; margin: 12px 18px 0; border-radius: 4px; overflow: hidden; }
+.progreso i { display: block; height: 100%; background: var(--color-ok); transition: width .3s; }
+.lote { list-style: none; margin: 0; padding: 6px 18px 10px; max-height: 280px; overflow: auto; }
+.lote li { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #f0f3f8; }
+.lote li:last-child { border-bottom: 0; }
+.lote .tq-numero { font-weight: 600; }
+.salieron {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 18px 14px;
+  padding: 10px 12px; border-radius: 10px; background: var(--color-ok-bg); font-weight: 600;
+}
+.vacio { padding: 26px 18px; text-align: center; color: var(--color-texto-3); display: grid; justify-items: center; gap: 6px; }
+
+.ultimas { list-style: none; margin: 0; padding: 4px 18px 8px; }
+.ultimas li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #f0f3f8; }
+.ultimas li:last-child { border-bottom: 0; }
+
+/* Tablet y celular: una sola columna, botones grandes (D-36). */
+@media (max-width: 960px) {
+  .gen { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .cedula input { font-size: 22px; }
+  .cliente { flex-wrap: wrap; }
+  .cliente > .min-w-0 { flex: 1 1 0; }
+  .cliente .conteo { flex-basis: 100%; margin-left: 58px; text-align: left; flex-direction: row; align-items: baseline; gap: 6px; }
+  .kbd-claro { display: none; }
+  :host ::ng-deep .generar { font-size: 15px; }
+  .premio { flex: 1 1 100%; }
+  .siguiente { flex-basis: 100%; margin: 4px 0 0; }
+  .atajos { display: none; }
+}

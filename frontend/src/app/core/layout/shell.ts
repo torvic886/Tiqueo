@@ -75,7 +75,8 @@ export class Shell implements OnInit {
         label: activas.length ? 'Rifa de trabajo' : 'No hay rifas activas',
         items: [
           ...activas.map((r) => ({
-            label: r.nombre,
+            // La fecha distingue rifas con el mismo nombre.
+            label: `${r.nombre} · sorteo ${r.fechaSorteo.split('-').reverse().join('/')}`,
             styleClass: r.id === elegida ? 'tq-menu-elegido' : undefined,
             command: () => this.rifaActiva.elegir(r.id),
           })),

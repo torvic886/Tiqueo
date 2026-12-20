@@ -25,6 +25,7 @@ import com.tiqueo.rifas.dominio.DatosRifa;
 import com.tiqueo.rifas.dominio.EstadoRifa;
 import com.tiqueo.rifas.dominio.Premio;
 import com.tiqueo.rifas.dominio.Rifa;
+import com.tiqueo.rifas.infra.BoletasDePremioJdbc;
 import com.tiqueo.rifas.infra.PremioRepository;
 import com.tiqueo.rifas.infra.RifaRepository;
 
@@ -40,10 +41,13 @@ public class RifasService {
 
     private final RifaRepository rifas;
     private final PremioRepository premios;
+    private final BoletasDePremioJdbc boletasDePremio;
     private final AuditoriaService auditoria;
     private final Clock clock;
 
-    RifasService(RifaRepository rifas, PremioRepository premios, AuditoriaService auditoria, Clock clock) {
+    RifasService(RifaRepository rifas, PremioRepository premios, BoletasDePremioJdbc boletasDePremio,
+                 AuditoriaService auditoria, Clock clock) {
+        this.boletasDePremio = boletasDePremio;
         this.rifas = rifas;
         this.premios = premios;
         this.auditoria = auditoria;
@@ -201,6 +205,10 @@ public class RifasService {
         if (premio.isRetirado()) {
             return detalleDe(rifa);
         }
+        if (boletasDePremio.tieneBoletas(premioId)) {
+            throw new ErrorNegocio(HttpStatus.CONFLICT, "PREMIO_CON_BOLETAS",
+                "El premio ya tiene boletas entregadas: no se puede retirar, solo renombrar.");
+        }
         if (rifa.getEstado() != EstadoRifa.BORRADOR && premios.contarVigentes(rifaId) <= 1) {
             throw new ErrorNegocio(HttpStatus.CONFLICT, "ULTIMO_PREMIO",
                 "Una rifa " + rifa.getEstado().etiqueta() + " necesita al menos un premio.");
@@ -210,6 +218,21 @@ public class RifasService {
             Map.of("rifaId", rifaId, "nombre", premio.getNombre()));
         premios.flush();
         return detalleDe(rifa);
+    }
+
+    /**
+     * Comprueba que se puedan entregar boletas de este premio: que exista en la rifa y no esté retirado.
+     * Que la rifa esté ACTIVA lo comprueba la entrega al reservar los números (RN-RIF-03).
+     */
+    @Transactional(readOnly = true)
+    public void verificarPremioEntregable(Long rifaId, Long premioId) {
+        Premio premio = premios.findById(premioId).filter(p -> p.getRifaId().equals(rifaId))
+            .orElseThrow(() -> new ErrorNegocio(HttpStatus.NOT_FOUND, "PREMIO_NO_ENCONTRADO",
+                "El premio no existe en esta rifa."));
+        if (premio.isRetirado()) {
+            throw new ErrorNegocio(HttpStatus.CONFLICT, "PREMIO_RETIRADO",
+                "El premio «" + premio.getNombre() + "» fue retirado; elija otro.");
+        }
     }
 
     // ───────────── apoyo ─────────────

@@ -1,0 +1,230 @@
+@if (!rifaActiva.rifa()) {
+  <header class="mb-[18px]">
+    <h1 class="m-0 text-[22px] font-bold tracking-tight">Generar boletas</h1>
+  </header>
+  <section class="tq-tarjeta p-10 text-center">
+    <div class="icono-vacio"><svg lucideTicket class="h-6 w-6"></svg></div>
+    <div class="text-base font-semibold">Seleccione una rifa activa para entregar boletas</div>
+    <p class="mx-auto mt-1 mb-4 max-w-md text-[var(--color-texto-3)]">
+      Elíjala en el selector de la barra superior. Si todavía no hay ninguna activa, actívela en Rifas.
+    </p>
+    <p-button label="Ir a Rifas" routerLink="/rifas" severity="secondary" [outlined]="true" />
+  </section>
+} @else {
+  <div class="gen">
+    <!-- ───────── Columna izquierda: la operación ───────── -->
+    <div>
+      <section class="tq-tarjeta p-[22px]">
+        <form (ngSubmit)="buscar()" novalidate>
+          <label class="tq-etiqueta" for="gen-cedula">Cédula del participante <span class="tq-kbd ml-1">F2</span></label>
+          <div class="cedula">
+            <input #campoCedula pInputText tqSoloDigitos id="gen-cedula" [formControl]="cedula" inputmode="numeric"
+                   autocomplete="off" maxlength="20" class="tq-numero" [invalid]="!!errorCedula()"
+                   [readonly]="paso() === 'buscando'" />
+            <span class="enter" aria-hidden="true">⏎ Enter</span>
+          </div>
+          @if (errorCedula(); as mensaje) {
+            <small class="tq-error-campo">{{ mensaje }}</small>
+          }
+        </form>
+
+        @switch (paso()) {
+          @case ('buscando') {
+            <div class="cliente mt-4"><p-skeleton width="100%" height="56px" /></div>
+          }
+          @case ('nuevo') {
+            <div class="nuevo">
+              <div class="nuevo-titulo"><svg lucideUserPlus class="h-4 w-4"></svg>Cédula no registrada · registrar participante</div>
+              <tq-cliente-formulario modo="nuevo" [inicial]="{ cedula: cedula.value }"
+                                     [enviando]="registrando()" [erroresServidor]="erroresRegistro()"
+                                     [mensajeError]="mensajeRegistro()"
+                                     (guardar)="registrar($event)" (cancelar)="reiniciar()" />
+            </div>
+          }
+          @case ('sinAutorizacion') {
+            @if (cliente(); as c) {
+              <div class="cliente mt-4">
+                <div class="avatar">{{ c.nombres[0] }}{{ c.apellidos[0] }}</div>
+                <div class="min-w-0">
+                  <div class="nombre">{{ c.nombres }} {{ c.apellidos }}</div>
+                  <div class="meta"><span>CC {{ c.cedula }}</span></div>
+                </div>
+              </div>
+              <p-message severity="warn" styleClass="mt-3 w-full">Falta la autorización de tratamiento de datos.</p-message>
+              <label class="autoriza">
+                <p-checkbox [binary]="true" inputId="gen-autoriza" [ngModel]="autoriza()"
+                            (ngModelChange)="autoriza.set($event)" />
+                <span>El cliente autoriza el tratamiento de sus datos personales (Ley 1581 de 2012)</span>
+              </label>
+              <div class="flex justify-end gap-2">
+                <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="reiniciar()" />
+                <p-button label="Continuar" [disabled]="!autoriza()" (onClick)="autorizar()" />
+              </div>
+            }
+          }
+          @case ('listo') {
+            @if (cliente(); as c) {
+              <div class="cliente mt-4">
+                <div class="avatar">{{ c.nombres[0] }}{{ c.apellidos[0] }}</div>
+                <div class="min-w-0">
+                  <div class="nombre">{{ c.nombres }} {{ c.apellidos }}</div>
+                  <div class="meta">
+                    <span>CC {{ c.cedula }}</span><span>☎ {{ telefono(c.telefono) }}</span>
+                    <span class="tq-badge tq-badge-ok">Activo</span>
+                  </div>
+                </div>
+                <div class="conteo">
+                  @if (conteo(); as n) {
+                    <b class="tq-numero">{{ n.enRifa }}</b><span>en esta rifa · {{ n.total }} en total</span>
+                  } @else {
+                    <p-skeleton width="80px" height="34px" />
+                  }
+                </div>
+              </div>
+            }
+          }
+        }
+
+        <div class="sep"></div>
+
+        <!-- Premio (RF-GEN-05) -->
+        <div class="tq-etiqueta">Premio</div>
+        @if (premios(); as lista) {
+          @if (lista.length === 0) {
+            <p-message severity="warn" styleClass="w-full">La rifa no tiene premios vigentes.</p-message>
+          } @else {
+            <div class="premios" role="radiogroup" aria-label="Premio">
+              @for (p of lista; track p.id; let i = $index) {
+                <button type="button" class="premio" role="radio" [class.elegido]="p.id === premioId()"
+                        [attr.aria-checked]="p.id === premioId()" (click)="elegirPremio(p.id)">
+                  @if (i < 9) {
+                    <span class="tecla">{{ i + 1 }}</span>
+                  }
+                  <span class="premio-nombre">{{ p.nombre }}</span>
+                </button>
+              }
+            </div>
+            @if (!premio()) {
+              <small class="tq-ayuda">Elija el premio de las boletas.</small>
+            }
+          }
+        } @else {
+          <div class="premios"><p-skeleton width="160px" height="48px" /><p-skeleton width="160px" height="48px" /></div>
+        }
+
+        <!-- Cantidad (RF-GEN-06) -->
+        <form (ngSubmit)="solicitarGenerar()" novalidate class="mt-[18px]">
+          <label class="tq-etiqueta" for="gen-cantidad">Cantidad de boletas</label>
+          <div class="cantidad">
+            @for (n of cantidadesRapidas; track n) {
+              <button type="button" class="rapida" [class.elegida]="valorCantidad() === n" [disabled]="paso() !== 'listo'"
+                      (click)="cantidadRapida(n)">{{ n }}</button>
+            }
+            <span class="o">o</span>
+            <input #campoCantidad pInputText tqSoloDigitos id="gen-cantidad" type="text" inputmode="numeric" maxlength="4"
+                   class="tq-numero campo-cantidad" [formControl]="cantidad" [readonly]="paso() !== 'listo'" />
+            @if (siguienteNumero(); as siguiente) {
+              <span class="tq-ayuda siguiente">Siguiente número: <b class="tq-numero">{{ numero(siguiente) }}</b></span>
+            }
+          </div>
+          @if (cantidad.touched && cantidad.invalid) {
+            <small class="tq-error-campo">La cantidad debe ser 1 o más.</small>
+          }
+          <p-button type="submit" styleClass="generar" [disabled]="!puedeGenerar()" [loading]="generando()">
+            <svg lucidePrinter class="h-5 w-5"></svg>
+            Generar e imprimir {{ valorCantidad() || '' }} {{ valorCantidad() === 1 ? 'boleta' : 'boletas' }}
+            <span class="tq-kbd kbd-claro">F9</span>
+          </p-button>
+        </form>
+      </section>
+      <div class="atajos tq-ayuda">
+        <span><span class="tq-kbd">F2</span> cédula</span><span><span class="tq-kbd">F9</span> generar</span>
+        <span><span class="tq-kbd">Esc</span> cancelar</span><span><span class="tq-kbd">1-9</span> premio</span>
+      </div>
+    </div>
+
+    <!-- ───────── Columna derecha: lote e historial del día ───────── -->
+    <div class="derecha">
+      @if (lote(); as l) {
+        <div class="asignados">
+          <small>Números asignados · {{ l.cliente }} · {{ l.premio }}</small>
+          <div class="rango tq-numero">{{ rango(l.numeroDesde, l.numeroHasta) }}</div>
+        </div>
+      }
+
+      <section class="tq-tarjeta">
+        <div class="tarjeta-titulo">
+          <h3>Impresión en curso</h3>
+          @if (lote(); as l) {
+            <span class="tq-badge" [class]="loteImpreso() ? 'tq-badge-ok' : 'tq-badge-pend'">
+              {{ loteTerminadas() }} de {{ l.boletas.length }}
+            </span>
+          } @else {
+            <span class="tq-badge tq-badge-neutro">Sin lote activo</span>
+          }
+        </div>
+        @if (lote(); as l) {
+          <div class="progreso"><i [style.width.%]="(loteTerminadas() / l.boletas.length) * 100"></i></div>
+          <ul class="lote">
+            @for (b of l.boletas; track b.id) {
+              <li>
+                <span class="tq-numero">{{ numero(b.numero) }}</span>
+                @if (b.impresion; as estado) {
+                  <span class="tq-badge" [class]="badgeImpresion[estado]">{{ etiquetaImpresion[estado] }}</span>
+                }
+              </li>
+            }
+          </ul>
+          @if (loteImpreso()) {
+            <div class="salieron">
+              <span>¿Salieron bien las {{ l.boletas.length }} boletas?</span>
+              <p-button label="Sí" (onClick)="salieronBien()" />
+            </div>
+          } @else if (loteTerminadas() === 0) {
+            <p class="tq-ayuda px-[18px] pb-3 m-0">
+              Las boletas quedaron en la cola de impresión y se imprimirán cuando el agente de impresión las tome.
+            </p>
+          }
+        } @else {
+          <div class="vacio">
+            <svg lucidePrinter class="h-7 w-7 opacity-50"></svg>
+            <div>Las boletas aparecerán aquí al generarlas</div>
+          </div>
+        }
+      </section>
+
+      <section class="tq-tarjeta">
+        <div class="tarjeta-titulo"><h3>Últimas entregas de hoy</h3></div>
+        @if (ultimas(); as lista) {
+          @if (lista.length === 0) {
+            <div class="vacio">Todavía no hay entregas hoy en esta rifa.</div>
+          } @else {
+            <ul class="ultimas">
+              @for (e of lista; track e.id) {
+                <li>
+                  <div class="min-w-0">
+                    <div class="font-semibold truncate">{{ e.cliente }}</div>
+                    <div class="tq-ayuda m-0 truncate">{{ e.premio }} · {{ e.creadoEn | date: 'HH:mm' : zona }}</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="tq-numero font-semibold">{{ rango(e.numeroDesde, e.numeroHasta) }}</div>
+                    @if (e.fallidas > 0) {
+                      <span class="tq-badge tq-badge-err">{{ e.fallidas }} fallida{{ e.fallidas === 1 ? '' : 's' }}</span>
+                    } @else if (e.impresas === e.cantidad) {
+                      <span class="tq-badge tq-badge-ok">Impresas</span>
+                    } @else {
+                      <span class="tq-badge tq-badge-neutro">En cola</span>
+                    }
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        } @else {
+          <div class="p-[18px] flex flex-col gap-2"><p-skeleton height="40px" /><p-skeleton height="40px" /></div>
+        }
+      </section>
+    </div>
+  </div>
+}
+<p-confirmdialog />

@@ -432,6 +432,7 @@ Supuesto: 500 boletas al día durante un año ≈ 180 000 boletas y 190 000 trab
 | V2 | clientes, importaciones, extensiones `pg_trgm` y `unaccent`, función `tq_normalizar` |
 | V3 | `usuarios.password_temporal_vence_en` |
 | V4 | rifas, premios |
+| V5 | claves_firma, entregas, boletas, trabajos_impresion (sin la FK a estaciones, que llega en F6) y la vista `vista_boleta_impresion` |
 | V3 | rifas, premios |
 | V4 | entregas, boletas, claves_firma, anulaciones |
 | V5 | estaciones_impresion, trabajos_impresion |

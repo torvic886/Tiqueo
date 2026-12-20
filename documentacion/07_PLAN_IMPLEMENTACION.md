@@ -89,9 +89,10 @@ F1 puede hacerse en paralelo con F2 a F5 en cuanto la impresora esté conectada 
 
 | | |
 |---|---|
-| **Entregables** | Migración **V4** (entregas, boletas, anulaciones y claves de firma). Servicio de asignación atómica, firma HMAC del QR, pantalla **Generar** completa (flujo F1 con todas sus ramas y atajos de teclado), "Últimas entregas" y conteo por persona. La impresión queda **encolada** (los trabajos se crean, pero todavía no hay agente). |
+| **Entregables** | Migración **V5** (entregas, boletas, claves de firma y cola de impresión; las anulaciones van con el historial en F7). Servicio de asignación atómica, firma HMAC del QR, pantalla **Generar** completa (flujo F1 con todas sus ramas y atajos de teclado), "Últimas entregas" y conteo por persona. La impresión queda **encolada** (los trabajos se crean, pero todavía no hay agente). |
 | **Terminado cuando** | Con un cliente existente, una entrega se hace con 3 pulsaciones de Enter en 6 segundos o menos. **La prueba de concurrencia** (varios hilos entregando a la vez) termina sin duplicados ni huecos. El QR generado se verifica y una alteración se detecta. |
 | **Requisitos** | RF-GEN-01 a 12, RN-NUM-01 a 06, RF-BOL-02, D-13 |
+| **Estado (2026-12-20)** | **Construida; decisiones aprobadas (D-44).** Backend: 79 pruebas pasan (7 de entregas: numeración compartida por los premios, **20 entregas simultáneas sin duplicados ni huecos**, QR que detecta número, cédula o copia alterados, nada se asigna si la rifa no está activa, cliente inactivo o sin autorización, premio de otra rifa, el operador solo ve sus entregas, premio con boletas no se retira). Frontend: 31 pruebas pasan. Probado en el navegador en PC y celular: cliente nuevo registrado en la misma pantalla, cliente inactivo, confirmación desde 21 boletas, Esc y entrega con 3 pulsaciones de Enter. Reimprimir (Alt+R) y "¿Salieron bien?" se completan en F6, cuando el agente imprima. Las decisiones de la fase están en 01_DECISIONES («Decisiones de F5»). |
 
 ### F6 · Impresión: cola y agente (L)
 
