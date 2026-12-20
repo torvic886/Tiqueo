@@ -47,6 +47,10 @@ public class Usuario {
     @Column(name = "bloqueado_hasta")
     private Instant bloqueadoHasta;
 
+    /** Vencimiento de la contraseña temporal; {@code null} si no hay contraseña temporal (V3, D-42). */
+    @Column(name = "password_temporal_vence_en")
+    private Instant passwordTemporalVenceEn;
+
     @Column(name = "creado_en", nullable = false, updatable = false)
     private Instant creadoEn;
 
@@ -67,6 +71,30 @@ public class Usuario {
         this.rol = rol;
         this.creadoEn = ahora;
         this.actualizadoEn = ahora;
+    }
+
+    /**
+     * Usuario creado por un administrador (RF-SEG-03): debe cambiar la contraseña temporal al entrar.
+     */
+    public static Usuario conPasswordTemporal(String usuario, String nombreCompleto, String passwordHash, Rol rol,
+                                              Instant ahora, Duration vigencia) {
+        Usuario nuevo = new Usuario(usuario, nombreCompleto, passwordHash, rol, ahora);
+        nuevo.debeCambiarPassword = true;
+        nuevo.passwordTemporalVenceEn = ahora.plus(vigencia);
+        return nuevo;
+    }
+
+    /** {@code false} si la contraseña es temporal y ya venció o ya se usó para entrar (D-42). */
+    public boolean passwordTemporalVigente(Instant ahora) {
+        return !debeCambiarPassword || (passwordTemporalVenceEn != null && ahora.isBefore(passwordTemporalVenceEn));
+    }
+
+    /** La contraseña temporal sirve para un solo ingreso: al usarla queda vencida (D-42). */
+    public void consumirPasswordTemporal(Instant ahora) {
+        if (debeCambiarPassword) {
+            passwordTemporalVenceEn = ahora;
+            actualizadoEn = ahora;
+        }
     }
 
     /** Los nombres de usuario se guardan en minúsculas y sin espacios (CHECK de V1). */
@@ -114,6 +142,42 @@ public class Usuario {
     public void cambiarPassword(String nuevoHash, Instant ahora) {
         this.passwordHash = nuevoHash;
         this.debeCambiarPassword = false;
+        this.passwordTemporalVenceEn = null;
+        this.actualizadoEn = ahora;
+    }
+
+    /** Cambia nombre, rol y estado (RF-SEG-03). @return los campos que cambiaron */
+    public java.util.List<String> actualizar(String nuevoNombre, Rol nuevoRol, boolean nuevoActivo, Instant ahora) {
+        java.util.List<String> cambios = new java.util.ArrayList<>();
+        String nombre = nuevoNombre.strip();
+        if (!nombreCompleto.equals(nombre)) {
+            nombreCompleto = nombre;
+            cambios.add("nombreCompleto");
+        }
+        if (rol != nuevoRol) {
+            rol = nuevoRol;
+            cambios.add("rol");
+        }
+        if (activo != nuevoActivo) {
+            activo = nuevoActivo;
+            cambios.add("activo");
+        }
+        if (!cambios.isEmpty()) {
+            actualizadoEn = ahora;
+        }
+        return cambios;
+    }
+
+    /**
+     * El administrador asigna una contraseña temporal (RF-SEG-04): el usuario debe cambiarla al entrar y se
+     * levanta cualquier bloqueo por intentos fallidos.
+     */
+    public void restablecerPassword(String nuevoHash, Instant ahora, Duration vigencia) {
+        this.passwordHash = nuevoHash;
+        this.debeCambiarPassword = true;
+        this.passwordTemporalVenceEn = ahora.plus(vigencia);
+        this.intentosFallidos = 0;
+        this.bloqueadoHasta = null;
         this.actualizadoEn = ahora;
     }
 
@@ -147,5 +211,17 @@ public class Usuario {
 
     public boolean isDebeCambiarPassword() {
         return debeCambiarPassword;
+    }
+
+    public Instant getBloqueadoHasta() {
+        return bloqueadoHasta;
+    }
+
+    public Instant getCreadoEn() {
+        return creadoEn;
+    }
+
+    public int getVersion() {
+        return version;
     }
 }

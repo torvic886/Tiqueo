@@ -1,0 +1,108 @@
+<a routerLink="/clientes" class="mb-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--color-texto-2)] no-underline hover:text-[var(--color-accion)]">
+  <svg lucideArrowLeft class="h-4 w-4"></svg> Clientes
+</a>
+
+@if (noExiste()) {
+  <section class="tq-tarjeta p-10 text-center">
+    <p class="m-0 mb-3 text-[var(--color-texto-2)]">Este cliente no existe.</p>
+    <p-button label="Volver a Clientes" [outlined]="true" (onClick)="volver()" />
+  </section>
+} @else if (ficha(); as c) {
+  <header class="tq-cabecera">
+    <div>
+      <h1>{{ c.nombres }} {{ c.apellidos }}</h1>
+      <p class="flex flex-wrap items-center gap-2">
+        <span class="tq-num">C.C. {{ c.cedula }}</span>
+        @if (c.activo) {
+          <span class="tq-badge tq-badge-ok">Activo</span>
+        } @else {
+          <span class="tq-badge tq-badge-neutro">Inactivo</span>
+        }
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      @if (auth.esAdmin()) {
+        <p-button label="Editar" severity="secondary" [outlined]="true" [disabled]="ocupado()" (onClick)="abrirEdicion()" />
+      }
+      @if (c.activo) {
+        @if (auth.esAdmin()) {
+          <p-button label="Desactivar" severity="danger" [text]="true" [disabled]="ocupado()" (onClick)="desactivar()" />
+        }
+      } @else {
+        <p-button label="Activar" [loading]="ocupado()" (onClick)="activar()" />
+      }
+    </div>
+  </header>
+
+  @if (!c.autorizaDatosEn) {
+    <div class="aviso mb-4" role="status">
+      <svg lucideShieldCheck class="h-5 w-5 shrink-0"></svg>
+      <span><b>Falta la autorización de tratamiento de datos.</b> Sin ella no puede recibir boletas.</span>
+      <p-button label="Registrar autorización" size="small" [loading]="ocupado()" (onClick)="autorizarDatos()" />
+    </div>
+  }
+
+  <section class="tq-tarjeta mb-4 p-5">
+    <dl class="datos m-0">
+      <div>
+        <dt>Cédula</dt>
+        <dd class="tq-num">{{ c.cedula }}</dd>
+      </div>
+      <div>
+        <dt>Teléfono</dt>
+        <dd class="tq-num">{{ c.telefono | telefono }}</dd>
+      </div>
+      <div>
+        <dt>Autorización de datos</dt>
+        <dd>
+          @if (c.autorizaDatosEn) {
+            {{ c.autorizaDatosEn | date: formatoFechaHora : zona }}
+          } @else {
+            <span class="tq-badge tq-badge-pend">Pendiente</span>
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>Registrado</dt>
+        <dd>
+          {{ c.creadoEn | date: formatoFecha : zona }} · {{ c.creadoPorNombre }}
+          @if (c.importado) {
+            <span class="tq-badge tq-badge-neutro ml-1">Importado</span>
+          }
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="tq-tarjeta">
+    <header class="flex items-center justify-between border-b border-[var(--color-borde)] px-5 py-3.5">
+      <h2 class="m-0 text-[15px] font-semibold">Boletas recibidas</h2>
+    </header>
+    <div class="flex flex-col items-center gap-2 px-5 py-10 text-center text-[var(--color-texto-2)]">
+      <svg lucideTicket class="h-7 w-7 text-[var(--color-texto-3)]"></svg>
+      <p class="m-0">El historial de boletas y el conteo por rifa aparecen cuando se empiecen a entregar boletas (fase F5).</p>
+    </div>
+  </section>
+
+  <p-dialog header="Editar cliente" [visible]="editando()" (visibleChange)="editando.set($event)" [modal]="true"
+            [draggable]="false" [style]="{ width: 'min(560px, 96vw)' }">
+    @if (editando()) {
+      <tq-cliente-formulario modo="editar" [inicial]="c" [enviando]="ocupado()" [erroresServidor]="erroresEdicion()"
+                             [mensajeError]="mensajeEdicion()" (guardar)="guardarEdicion($event)"
+                             (cancelar)="editando.set(false)" />
+    }
+  </p-dialog>
+  <p-confirmdialog />
+} @else {
+  <div role="status" aria-label="Cargando" class="flex flex-col gap-4">
+    <p-skeleton width="80px" height="12px" />
+    <p-skeleton width="min(340px, 80%)" height="26px" />
+    <p-skeleton width="160px" height="14px" />
+    <section class="tq-tarjeta datos p-5">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="flex flex-col gap-2"><p-skeleton width="50%" height="10px" /><p-skeleton width="75%" height="16px" /></div>
+      }
+    </section>
+    <section class="tq-tarjeta p-5"><p-skeleton width="140px" height="14px" /><p-skeleton styleClass="mt-4" height="72px" /></section>
+  </div>
+}

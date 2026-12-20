@@ -28,6 +28,18 @@ public class ErrorNegocio extends RuntimeException {
         this.datos = Collections.unmodifiableMap(new LinkedHashMap<>(datos));
     }
 
+    /**
+     * Error de validación de reglas de negocio con el mismo formato que la validación de Spring:
+     * {@code codigo = VALIDACION} y {@code errores: [{campo, mensaje}]}, para mostrarlo junto al campo.
+     */
+    public static ErrorNegocio validacion(Map<String, String> erroresPorCampo) {
+        java.util.List<Map<String, String>> errores = erroresPorCampo.entrySet().stream()
+            .map(e -> Map.of("campo", e.getKey(), "mensaje", e.getValue()))
+            .toList();
+        return new ErrorNegocio(HttpStatus.BAD_REQUEST, "VALIDACION", "Revise los datos ingresados.",
+            Map.of("errores", errores));
+    }
+
     public HttpStatus estado() {
         return estado;
     }

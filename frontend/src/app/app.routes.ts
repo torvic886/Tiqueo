@@ -51,8 +51,12 @@ export const routes: Routes = [
       {
         path: 'clientes',
         title: 'Clientes · Tiqueo',
-        loadComponent: pendiente,
-        data: { titulo: 'Clientes', descripcion: 'Participantes registrados por cédula.', fase: 'F3' },
+        loadComponent: () => import('./features/clientes/clientes.page').then((m) => m.ClientesPage),
+      },
+      {
+        path: 'clientes/:id',
+        title: 'Cliente · Tiqueo',
+        loadComponent: () => import('./features/clientes/cliente-ficha.page').then((m) => m.ClienteFichaPage),
       },
       {
         path: 'reportes',
@@ -62,10 +66,16 @@ export const routes: Routes = [
       },
       {
         path: 'configuracion',
-        title: 'Configuración · Tiqueo',
         canActivate: [rolGuard('ADM')],
-        loadComponent: pendiente,
-        data: { titulo: 'Configuración', descripcion: 'Solo administradores.', fase: 'F11' },
+        loadComponent: () => import('./features/configuracion/configuracion.layout').then((m) => m.ConfiguracionLayout),
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'usuarios' },
+          {
+            path: 'usuarios',
+            title: 'Usuarios · Tiqueo',
+            loadComponent: () => import('./features/configuracion/usuarios.page').then((m) => m.UsuariosPage),
+          },
+        ],
       },
     ],
   },

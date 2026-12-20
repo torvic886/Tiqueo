@@ -118,6 +118,7 @@ Además hay cuatro tablas sin relaciones de negocio: `configuracion`, `auditoria
 | rol | varchar(3) | NOT NULL, CHECK `IN ('ADM','OPE')` |
 | activo | boolean | NOT NULL DEFAULT true |
 | debe_cambiar_password | boolean | NOT NULL DEFAULT false |
+| password_temporal_vence_en | timestamptz | NULL si no hay contraseña temporal; al usarla para entrar queda vencida (V3, D-42) |
 | intentos_fallidos | smallint | NOT NULL DEFAULT 0. Añadida en F2 para el bloqueo tras 5 intentos (RF-SEG-05): así el bloqueo sobrevive a un reinicio del servicio. |
 | bloqueado_hasta | timestamptz | NULL. Fin del bloqueo temporal (5 minutos). Añadida en F2. |
 | creado_en / actualizado_en | timestamptz | NOT NULL |
@@ -140,7 +141,9 @@ Además hay cuatro tablas sin relaciones de negocio: `configuracion`, `auditoria
 | actualizado_en | timestamptz | NOT NULL |
 | version | int | NOT NULL |
 
-**Índices:** el `UNIQUE (cedula)` resuelve la búsqueda exacta de Generar (RNF-01). Para buscar por nombre se usa la extensión `pg_trgm` con un índice GIN sobre `lower(nombres || ' ' || apellidos)`. Esa extensión viene incluida en PostgreSQL para Windows.
+**Índices:** el `UNIQUE (cedula)` resuelve la búsqueda exacta de Generar (RNF-01). Para buscar por cédula parcial, nombre o apellido se usa `pg_trgm` con un índice GIN sobre `tq_normalizar(cedula || ' ' || nombres || ' ' || apellidos)`. `tq_normalizar` (V2) pasa el texto a minúsculas y le quita las tildes con `unaccent`, así que "perez" encuentra "Pérez". Ambas extensiones vienen incluidas en PostgreSQL para Windows y las puede crear el dueño de la base. Además, `ix_clientes_orden (apellidos, nombres, id)` sirve al orden de la lista.
+
+**Medido en F3** con 50 000 clientes sintéticos: búsqueda por cédula exacta 15–30 ms y por texto 22–63 ms a través de la API (meta: < 300 ms). La consulta por texto usa el índice y tarda 0,5 ms en PostgreSQL.
 
 ### 3.3 `rifas` (RF-RIF, RN-RIF)
 
@@ -424,7 +427,8 @@ Supuesto: 500 boletas al día durante un año ≈ 180 000 boletas y 190 000 trab
 | Versión | Contenido |
 |---|---|
 | V1 | usuarios, configuracion, auditoria (con sus permisos) |
-| V2 | clientes, importaciones, extensión `pg_trgm` |
+| V2 | clientes, importaciones, extensiones `pg_trgm` y `unaccent`, función `tq_normalizar` |
+| V3 | `usuarios.password_temporal_vence_en` |
 | V3 | rifas, premios |
 | V4 | entregas, boletas, claves_firma, anulaciones |
 | V5 | estaciones_impresion, trabajos_impresion |

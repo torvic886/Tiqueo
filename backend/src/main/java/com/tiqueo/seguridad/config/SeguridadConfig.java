@@ -30,6 +30,7 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
 
 import com.tiqueo.compartido.AuditoriaService;
 import com.tiqueo.compartido.PrincipalTiqueo;
+import com.tiqueo.seguridad.AutenticacionService;
 
 import jakarta.servlet.http.HttpServletResponse;
 import tools.jackson.databind.json.JsonMapper;
@@ -68,7 +69,8 @@ public class SeguridadConfig {
 
     @Bean
     SecurityFilterChain api(HttpSecurity http, SecurityContextRepository contextos, JsonMapper json,
-                            SeguridadProperties propiedades, Clock clock, AuditoriaService auditoria)
+                            SeguridadProperties propiedades, Clock clock, AuditoriaService auditoria,
+                            AutenticacionService servicioAutenticacion)
             throws Exception {
         CookieCsrfTokenRepository csrf = CookieCsrfTokenRepository.withHttpOnlyFalse();
         csrf.setCookieCustomizer(cookie -> cookie.sameSite("Strict").path("/"));
@@ -84,6 +86,7 @@ public class SeguridadConfig {
                 .csrfTokenRepository(csrf))
             .addFilterAfter(new CsrfCookieFilter(), CsrfFilter.class)
             .addFilterAfter(new SesionMaximaFilter(propiedades.sesionMaxima(), clock), SecurityContextHolderFilter.class)
+            .addFilterAfter(new UsuarioVigenteFilter(servicioAutenticacion, contextos, json), SesionMaximaFilter.class)
             .securityContext(contexto -> contexto.securityContextRepository(contextos))
             .sessionManagement(sesion -> sesion.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
             .formLogin(AbstractHttpConfigurer::disable)

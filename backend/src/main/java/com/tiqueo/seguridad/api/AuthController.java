@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.tiqueo.compartido.error.ErrorNegocio;
 import com.tiqueo.seguridad.AutenticacionService;
+import com.tiqueo.seguridad.LimiteIntentosLogin;
 import com.tiqueo.seguridad.UsuarioPrincipal;
 import com.tiqueo.seguridad.api.AuthDtos.CambioPasswordSolicitud;
 import com.tiqueo.seguridad.api.AuthDtos.ConfiguracionInicialSolicitud;
@@ -39,9 +40,12 @@ class AuthController {
 
     private final AutenticacionService autenticacion;
     private final SecurityContextRepository contextos;
+    private final LimiteIntentosLogin limite;
     private final Clock clock;
 
-    AuthController(AutenticacionService autenticacion, SecurityContextRepository contextos, Clock clock) {
+    AuthController(AutenticacionService autenticacion, SecurityContextRepository contextos, LimiteIntentosLogin limite,
+                   Clock clock) {
+        this.limite = limite;
         this.autenticacion = autenticacion;
         this.contextos = contextos;
         this.clock = clock;
@@ -66,7 +70,15 @@ class AuthController {
     @PostMapping("/login")
     UsuarioActualRespuesta login(@Valid @RequestBody LoginSolicitud solicitud, HttpServletRequest peticion,
                                  HttpServletResponse respuesta) {
-        UsuarioPrincipal principal = autenticacion.autenticar(solicitud.usuario(), solicitud.password());
+        String ip = peticion.getRemoteAddr();
+        limite.verificar(ip);
+        UsuarioPrincipal principal;
+        try {
+            principal = autenticacion.autenticar(solicitud.usuario(), solicitud.password());
+        } catch (ErrorNegocio fallo) {
+            limite.registrarFallo(ip);
+            throw fallo;
+        }
         iniciarSesion(principal, peticion, respuesta);
         return UsuarioActualRespuesta.de(autenticacion.datosDe(principal.usuarioId()));
     }

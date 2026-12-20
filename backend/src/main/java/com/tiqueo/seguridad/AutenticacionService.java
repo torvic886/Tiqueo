@@ -33,11 +33,14 @@ public class AutenticacionService {
     private final PasswordEncoder passwordEncoder;
     private final AuditoriaService auditoria;
     private final SeguridadProperties propiedades;
+    private final PoliticaPasswords politica;
     private final Clock clock;
     private final String hashFicticio;
 
     AutenticacionService(UsuarioRepository usuarios, BloqueosJdbc bloqueos, PasswordEncoder passwordEncoder,
-                         AuditoriaService auditoria, SeguridadProperties propiedades, Clock clock) {
+                         AuditoriaService auditoria, SeguridadProperties propiedades, PoliticaPasswords politica,
+                         Clock clock) {
+        this.politica = politica;
         this.usuarios = usuarios;
         this.bloqueos = bloqueos;
         this.passwordEncoder = passwordEncoder;
@@ -62,7 +65,7 @@ public class AutenticacionService {
             throw new ErrorNegocio(HttpStatus.CONFLICT, "YA_CONFIGURADO",
                 "Tiqueo ya tiene un administrador. Inicie sesión.");
         }
-        validarPasswordNueva(password);
+        politica.validar(password, usuario);
         Usuario admin = usuarios.save(new Usuario(usuario, nombreCompleto, passwordEncoder.encode(password),
             Rol.ADM, ahora()));
         auditoria.registrarComo(admin.getId(), "USUARIO_CREADO", ENTIDAD, admin.getId(),
@@ -81,6 +84,13 @@ public class AutenticacionService {
             throw credencialesInvalidas();
         }
         verificarPassword(encontrado, password, "LOGIN_FALLIDO");
+        if (!encontrado.passwordTemporalVigente(ahora())) {
+            auditoria.registrarComo(encontrado.getId(), "LOGIN_FALLIDO", ENTIDAD, encontrado.getId(),
+                Map.of("motivo", "PASSWORD_TEMPORAL_VENCIDA"));
+            throw new ErrorNegocio(HttpStatus.UNAUTHORIZED, "PASSWORD_TEMPORAL_VENCIDA",
+                "La contraseña temporal venció o ya se usó. Pida al administrador una nueva.");
+        }
+        encontrado.consumirPasswordTemporal(ahora());
         auditoria.registrarComo(encontrado.getId(), "LOGIN_OK", ENTIDAD, encontrado.getId(), Map.of());
         return UsuarioPrincipal.de(encontrado);
     }
@@ -97,7 +107,7 @@ public class AutenticacionService {
     public void cambiarPassword(Long usuarioId, String actual, String nueva) {
         Usuario usuario = obtener(usuarioId);
         verificarPassword(usuario, actual, "CAMBIO_PASSWORD_FALLIDO");
-        validarPasswordNueva(nueva);
+        politica.validar(nueva, usuario.getUsuario());
         if (passwordEncoder.matches(nueva, usuario.getPasswordHash())) {
             throw new ErrorNegocio(HttpStatus.BAD_REQUEST, "PASSWORD_REPETIDA",
                 "La nueva contraseña debe ser distinta de la actual.");
@@ -112,6 +122,13 @@ public class AutenticacionService {
         Usuario usuario = obtener(usuarioId);
         return new DatosUsuario(usuario.getId(), usuario.getUsuario(), usuario.getNombreCompleto(),
             usuario.getRol(), usuario.isActivo(), usuario.isDebeCambiarPassword());
+    }
+
+    /** Datos del usuario si existe, sin lanzar errores (lo usa el filtro que verifica la sesión). */
+    @Transactional(readOnly = true)
+    public java.util.Optional<DatosUsuario> buscarDatos(Long usuarioId) {
+        return usuarios.findById(usuarioId).map(usuario -> new DatosUsuario(usuario.getId(), usuario.getUsuario(),
+            usuario.getNombreCompleto(), usuario.getRol(), usuario.isActivo(), usuario.isDebeCambiarPassword()));
     }
 
     /** Vista de solo lectura del usuario, para otras capas. */
@@ -161,17 +178,6 @@ public class AutenticacionService {
     }
 
     /** Reglas de contraseña (04_ARQUITECTURA §5): mínimo 8 caracteres; BCrypt admite hasta 72 bytes. */
-    static void validarPasswordNueva(String password) {
-        if (password == null || password.length() < 8) {
-            throw new ErrorNegocio(HttpStatus.BAD_REQUEST, "PASSWORD_DEBIL",
-                "La contraseña debe tener al menos 8 caracteres.");
-        }
-        if (password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
-            throw new ErrorNegocio(HttpStatus.BAD_REQUEST, "PASSWORD_LARGA",
-                "La contraseña es demasiado larga (máximo 72 caracteres).");
-        }
-    }
-
     private Usuario obtener(Long usuarioId) {
         return usuarios.findById(usuarioId).orElseThrow(() -> new ErrorNegocio(HttpStatus.UNAUTHORIZED,
             "SESION_INVALIDA", "La sesión ya no es válida. Inicie sesión de nuevo."));

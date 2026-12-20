@@ -1,0 +1,133 @@
+.filtros {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px;
+  border-bottom: 1px solid var(--color-borde);
+}
+.buscador {
+  position: relative;
+  flex: 0 1 320px;
+}
+.buscador input {
+  width: 100%;
+  padding-left: 34px;
+}
+.lupa {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-texto-3);
+  pointer-events: none;
+}
+.chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.contenedor-tabla {
+  overflow-x: auto;
+  transition: opacity 0.15s;
+}
+.contenedor-tabla.cargando {
+  opacity: 0.55;
+}
+.nombre a {
+  color: var(--color-texto);
+  font-weight: 600;
+  text-decoration: none;
+}
+.flecha {
+  width: 32px;
+  color: var(--color-texto-3);
+}
+
+.pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  border-top: 1px solid var(--color-borde);
+  color: var(--color-texto-3);
+  font-size: 13px;
+}
+.pie ::ng-deep .p-paginator {
+  padding: 0;
+  background: transparent;
+}
+
+.vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 48px 16px;
+  color: var(--color-texto-2);
+  text-align: center;
+}
+.vacio p {
+  margin: 0;
+}
+
+/* Celular: cada cliente es una tarjeta (D-36) */
+@media (max-width: 640px) {
+  .buscador {
+    flex-basis: 100%;
+  }
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .tq-tabla thead {
+    display: none;
+  }
+  .tq-tabla,
+  .tq-tabla tbody,
+  .tq-tabla tr,
+  .tq-tabla td {
+    display: block;
+  }
+  .tq-tabla tr {
+    position: relative;
+    padding: 12px 40px 12px 14px;
+    border-bottom: 1px solid var(--color-borde);
+  }
+  .tq-tabla td {
+    padding: 2px 0;
+    border: 0;
+  }
+  .tq-tabla td.nombre {
+    order: -1;
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+  .tq-tabla td[data-etiqueta='Autorización'],
+  .tq-tabla td[data-etiqueta='Estado'] {
+    display: inline-block;
+    margin: 6px 6px 0 0;
+  }
+  .tq-tabla td.flecha {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .tq-tabla tr {
+    display: flex;
+    flex-direction: column;
+  }
+  .tq-tabla td[data-etiqueta='Cédula']::before {
+    content: 'C.C. ';
+    color: var(--color-texto-3);
+  }
+  .tq-tabla td[data-etiqueta='Autorización'],
+  .tq-tabla td[data-etiqueta='Estado'] {
+    align-self: flex-start;
+  }
+}

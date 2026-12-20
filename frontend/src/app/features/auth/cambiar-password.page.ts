@@ -29,7 +29,7 @@ import { coinciden, PASSWORD_MINIMA } from './validadores';
           <label class="tq-etiqueta" for="nueva">Nueva contraseña</label>
           <p-password inputId="nueva" formControlName="nueva" [feedback]="false" [toggleMask]="true" [fluid]="true"
                       autocomplete="new-password" />
-          <small class="text-[var(--color-texto-3)]">Mínimo {{ minima }} caracteres.</small>
+          <small class="text-[var(--color-texto-3)]">Mínimo {{ minima }} caracteres. Evite contraseñas comunes y su nombre de usuario.</small>
         </div>
         <div>
           <label class="tq-etiqueta" for="confirmacion">Repita la nueva contraseña</label>

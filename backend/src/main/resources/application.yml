@@ -43,6 +43,11 @@ tiqueo:
     sesion-maxima: 8h
     intentos-maximos: 5
     bloqueo: 5m
+    # D-42: la contraseña temporal vence a los 30 minutos y sirve para un solo ingreso
+    vigencia-password-temporal: 30m
+    # D-42: límite de inicios de sesión fallidos por dirección IP, además del bloqueo por cuenta
+    intentos-por-ip: 20
+    ventana-ip: 15m
 
 logging:
   level:

@@ -74,6 +74,7 @@ F1 puede hacerse en paralelo con F2 a F5 en cuanto la impresora esté conectada 
 | **Entregables** | Migración **V2**. Lista con búsqueda (cédula y nombre con `pg_trgm`), ficha con historial (vacío hasta F5), alta, edición (ADM), activar y desactivar, autorización de datos. Usuarios: gestión desde Configuración (ADM). |
 | **Terminado cuando** | Las validaciones de cédula y teléfono coinciden en el frontend y el backend. Una cédula duplicada se rechaza con un mensaje claro. La búsqueda responde en menos de 300 ms con 50 000 clientes sintéticos. |
 | **Requisitos** | RF-CLI-01 a 05, RN-CLI-01 a 05, RF-SEG-03 y 04 |
+| **Estado (2026-12-19)** | **Construida; decisiones aprobadas (D-41) y reglas de seguridad D-42 añadidas.** Backend: 59 pruebas pasan (C-13 en el backend y en la base de datos, permisos por rol, auditoría, conflicto de edición, usuarios). Frontend: 24 pruebas pasan (C-13 en el formulario). Esqueletos de carga en la lista, la ficha y Usuarios. C-23 medido con 50 000 clientes sintéticos: todas las búsquedas responden en menos de 65 ms. Probado en el navegador en PC y celular: buscar sin tildes, registrar (cédula y teléfono con separadores), editar, desactivar con confirmación, crear un operador. Las decisiones tomadas durante la fase están en 01_DECISIONES («Decisiones de F3 por aprobar»). |
 
 ### F4 · Rifas y premios (M)
 

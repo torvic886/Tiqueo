@@ -27,6 +27,8 @@ export const erroresInterceptor: HttpInterceptorFn = (peticion, siguiente) => {
           store.olvidar();
           avisos.add({ severity: 'warn', summary: 'Sesión vencida', detail: 'Inicie sesión de nuevo.', key: 'global' });
           void router.navigate(['/login'], { queryParams: { volver: router.url } });
+        } else if (error.status === 403 && problemaDe(error).codigo === 'CAMBIO_PASSWORD_OBLIGATORIO') {
+          void router.navigate(['/cambiar-password']);
         } else if (error.status === 0 || error.status === 403 || error.status >= 500) {
           const problema = problemaDe(error);
           avisos.add({ severity: 'error', summary: 'No se pudo completar', detail: problema.detail, key: 'global', life: 6000 });

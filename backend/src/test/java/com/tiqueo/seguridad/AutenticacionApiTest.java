@@ -200,26 +200,4 @@ class AutenticacionApiTest extends PruebaIntegracion {
         }
         mvc.perform(get("/api/auth/yo").session(sesion)).andExpect(status().isUnauthorized());
     }
-
-    // ───────────── apoyo ─────────────
-
-    private MockHttpSession crearAdmin() throws Exception {
-        MvcResult resultado = mvc.perform(post("/api/auth/configuracion-inicial").with(csrf())
-                .contentType(MediaType.APPLICATION_JSON).content(ADMIN_JSON))
-            .andExpect(status().isCreated()).andReturn();
-        return sesionDe(resultado);
-    }
-
-    private static org.springframework.test.web.servlet.RequestBuilder login(String usuario, String password) {
-        return post("/api/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)
-            .content("{\"usuario\":\"" + usuario + "\",\"password\":\"" + password + "\"}");
-    }
-
-    private static MockHttpSession sesionDe(MvcResult resultado) {
-        return (MockHttpSession) resultado.getRequest().getSession(false);
-    }
-
-    private static List<String> acciones() {
-        return comoDueno().sql("SELECT accion FROM auditoria ORDER BY id").query(String.class).list();
-    }
 }

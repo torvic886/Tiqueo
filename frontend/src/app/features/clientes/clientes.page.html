@@ -1,0 +1,116 @@
+<header class="tq-cabecera">
+  <div>
+    <h1>Clientes</h1>
+    <p>
+      @if (resultado(); as r) {
+        {{ r.contadores.total.toLocaleString('es-CO') }} participantes registrados
+      } @else {
+        Participantes registrados por cédula
+      }
+    </p>
+  </div>
+  <div class="flex gap-2">
+    @if (auth.esAdmin()) {
+      <p-button severity="secondary" [outlined]="true" [disabled]="true" title="La importación desde Excel llega en la fase F9">
+        <svg lucideUpload class="h-4 w-4"></svg>
+        <span class="max-sm:hidden">Importar Excel</span>
+      </p-button>
+    }
+    <p-button (onClick)="dialogoNuevo.set(true)">
+      <svg lucideUserPlus class="h-4 w-4"></svg>
+      Nuevo cliente
+    </p-button>
+  </div>
+</header>
+
+<section class="tq-tarjeta">
+  <div class="filtros">
+    <div class="buscador">
+      <svg lucideSearch class="h-4 w-4 lupa"></svg>
+      <input pInputText type="search" placeholder="Cédula, nombre o apellido" aria-label="Buscar clientes"
+             [value]="texto()" (input)="escribir($any($event.target).value)" autocomplete="off" />
+    </div>
+    <div class="chips" role="group" aria-label="Filtrar por estado">
+      @for (f of filtros(); track f.valor) {
+        <button type="button" class="tq-chip" [attr.aria-pressed]="filtro() === f.valor" (click)="elegirFiltro(f.valor)">
+          {{ f.etiqueta }}
+          @if (f.n !== undefined) {
+            <span class="tq-chip-n">{{ f.n.toLocaleString('es-CO') }}</span>
+          }
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (error() && !resultado()) {
+    <div class="vacio">
+      <p>No se pudo cargar la lista de clientes.</p>
+      <p-button label="Reintentar" [outlined]="true" (onClick)="consultar()" />
+    </div>
+  } @else if (resultado(); as r) {
+    @if (r.elementos.length === 0) {
+      <div class="vacio">
+        <svg lucideUsers class="h-8 w-8 text-[var(--color-texto-3)]"></svg>
+        @if (texto() || filtro() !== 'TODOS') {
+          <p>No hay clientes que coincidan con la búsqueda.</p>
+        } @else {
+          <p>Todavía no hay clientes registrados.</p>
+          <p-button label="Registrar el primero" (onClick)="dialogoNuevo.set(true)" />
+        }
+      </div>
+    } @else {
+      <div class="contenedor-tabla" [class.cargando]="cargando()">
+        <table class="tq-tabla">
+          <thead>
+            <tr>
+              <th>Cédula</th>
+              <th>Nombre</th>
+              <th>Teléfono</th>
+              <th>Autorización</th>
+              <th>Estado</th>
+              <th><span class="sr-only">Abrir</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of r.elementos; track c.id) {
+              <tr class="tq-fila-enlace" (click)="abrir(c.id)">
+                <td class="tq-num" data-etiqueta="Cédula">{{ c.cedula }}</td>
+                <td class="nombre"><a [href]="'/clientes/' + c.id" (click)="$event.preventDefault()">{{ c.nombres }} {{ c.apellidos }}</a></td>
+                <td class="tq-num" data-etiqueta="Teléfono">{{ c.telefono | telefono }}</td>
+                <td data-etiqueta="Autorización">
+                  @if (c.autorizaDatosEn) {
+                    <span class="tq-badge tq-badge-ok">{{ c.autorizaDatosEn | date: formatoFecha : zona }}</span>
+                  } @else {
+                    <span class="tq-badge tq-badge-pend">Pendiente</span>
+                  }
+                </td>
+                <td data-etiqueta="Estado">
+                  @if (c.activo) {
+                    <span class="tq-badge tq-badge-ok">Activo</span>
+                  } @else {
+                    <span class="tq-badge tq-badge-neutro">Inactivo</span>
+                  }
+                </td>
+                <td class="flecha"><svg lucideChevronRight class="h-4 w-4"></svg></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="pie">
+        <span>
+          Mostrando {{ (r.pagina * r.tamano + 1).toLocaleString('es-CO') }}–{{ (r.pagina * r.tamano + r.elementos.length).toLocaleString('es-CO') }}
+          de {{ r.totalElementos.toLocaleString('es-CO') }}
+        </span>
+        @if (r.totalElementos > tamano) {
+          <p-paginator [rows]="tamano" [totalRecords]="r.totalElementos" [first]="r.pagina * tamano"
+                       [pageLinkSize]="3" (onPageChange)="cambiarPagina($event)" />
+        }
+      </div>
+    }
+  } @else {
+    <tq-esqueleto-tabla [filas]="10" [columnas]="5" />
+  }
+</section>
+
+<tq-nuevo-cliente-dialogo [(visible)]="dialogoNuevo" (registrado)="registrado($event)" />

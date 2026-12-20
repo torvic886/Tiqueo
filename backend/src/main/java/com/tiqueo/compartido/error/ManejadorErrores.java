@@ -15,6 +15,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
@@ -47,6 +48,13 @@ public class ManejadorErrores {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     ProblemDetail ilegible(HttpMessageNotReadableException error) {
         return problema(HttpStatus.BAD_REQUEST, "SOLICITUD_INVALIDA", "La solicitud no tiene un formato válido.");
+    }
+
+    /** Parámetro con un valor no admitido (por ejemplo, un filtro o un identificador mal escrito). */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    ProblemDetail parametroInvalido(MethodArgumentTypeMismatchException error) {
+        return problema(HttpStatus.BAD_REQUEST, "SOLICITUD_INVALIDA",
+            "El valor de \"" + error.getName() + "\" no es válido.");
     }
 
     @ExceptionHandler(ObjectOptimisticLockingFailureException.class)

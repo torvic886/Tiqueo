@@ -1,0 +1,158 @@
+<section class="tq-tarjeta">
+  <header class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-borde)] px-4 py-3">
+    <div>
+      <h2 class="m-0 text-[15px] font-semibold">Usuarios</h2>
+      <p class="m-0 mt-0.5 text-[13px] text-[var(--color-texto-3)]">
+        El operador entrega boletas y registra clientes. El administrador además configura, edita y anula.
+      </p>
+    </div>
+    <p-button (onClick)="abrirNuevo()">
+      <svg lucideUserPlus class="h-4 w-4"></svg>
+      Nuevo usuario
+    </p-button>
+  </header>
+
+  @if (usuarios(); as lista) {
+    <div class="overflow-x-auto">
+      <table class="tq-tabla">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Usuario</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th>Creado</th>
+            <th><span class="sr-only">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of lista; track u.id) {
+            <tr [class.opacity-60]="!u.activo">
+              <td>
+                <b>{{ u.nombreCompleto }}</b>
+                @if (esYo(u)) {
+                  <span class="tq-badge tq-badge-neutro ml-1">Usted</span>
+                }
+              </td>
+              <td class="tq-num">{{ u.usuario }}</td>
+              <td>{{ u.rol === 'ADM' ? 'Administrador' : 'Operador' }}</td>
+              <td>
+                <span class="flex flex-wrap gap-1">
+                  @if (u.activo) {
+                    <span class="tq-badge tq-badge-ok">Activo</span>
+                  } @else {
+                    <span class="tq-badge tq-badge-neutro">Inactivo</span>
+                  }
+                  @if (u.bloqueado) {
+                    <span class="tq-badge tq-badge-err" title="Bloqueado 5 minutos por intentos fallidos">Bloqueado</span>
+                  }
+                  @if (u.debeCambiarPassword) {
+                    <span class="tq-badge tq-badge-pend" title="Debe cambiar la contraseña temporal al entrar">Contraseña temporal</span>
+                  }
+                </span>
+              </td>
+              <td class="tq-num">{{ u.creadoEn | date: formatoFecha : zona }}</td>
+              <td class="whitespace-nowrap text-right">
+                <p-button label="Editar" size="small" [text]="true" (onClick)="abrirEditar(u)" />
+                @if (!esYo(u)) {
+                  <p-button label="Restablecer contraseña" size="small" [text]="true" severity="secondary"
+                            (onClick)="abrirPassword(u)" />
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <tq-esqueleto-tabla [filas]="3" [columnas]="5" />
+  }
+</section>
+
+@let d = dialogo();
+<p-dialog [visible]="d !== null" (visibleChange)="!$event && cerrar()" [modal]="true" [draggable]="false"
+          [style]="{ width: 'min(480px, 96vw)' }"
+          [header]="d?.tipo === 'nuevo' ? 'Nuevo usuario' : d?.tipo === 'editar' ? 'Editar usuario' : 'Restablecer contraseña'">
+  @if (d?.tipo === 'nuevo') {
+    <form [formGroup]="formNuevo" (ngSubmit)="crear()" class="flex flex-col gap-4" novalidate>
+      <div>
+        <label class="tq-etiqueta" for="u-nombre">Nombre completo</label>
+        <input pInputText id="u-nombre" formControlName="nombreCompleto" [fluid]="true" autocomplete="off" />
+      </div>
+      <div>
+        <label class="tq-etiqueta" for="u-usuario">Usuario</label>
+        <input pInputText id="u-usuario" formControlName="usuario" [fluid]="true" autocomplete="off"
+               autocapitalize="none" spellcheck="false" />
+        @if (formNuevo.controls.usuario.touched && formNuevo.controls.usuario.invalid) {
+          <small class="tq-error-campo">De 3 a 40 letras, números, punto o guion, sin espacios.</small>
+        }
+      </div>
+      <div>
+        <span class="tq-etiqueta">Rol</span>
+        <p-selectbutton formControlName="rol" [options]="roles" optionLabel="etiqueta" optionValue="valor" [allowEmpty]="false" />
+      </div>
+      <div>
+        <label class="tq-etiqueta" for="u-temporal">Contraseña temporal</label>
+        <div class="flex gap-2">
+          <input pInputText id="u-temporal" formControlName="passwordTemporal" class="tq-numero flex-1" autocomplete="off" />
+          <p-button type="button" label="Otra" severity="secondary" [outlined]="true" (onClick)="generarOtra('nuevo')" />
+        </div>
+        <small class="tq-ayuda">Anótela y entréguela al usuario. Vence en 30 minutos y sirve para un solo ingreso: al entrar deberá cambiarla.</small>
+      </div>
+      @if (error(); as mensaje) {
+        <p-message severity="error">{{ mensaje }}</p-message>
+      }
+      <div class="flex justify-end gap-2">
+        <p-button type="button" label="Cancelar" severity="secondary" [text]="true" (onClick)="cerrar()" />
+        <p-button type="submit" label="Crear usuario" [loading]="enviando()" />
+      </div>
+    </form>
+  } @else if (d?.tipo === 'editar' && usuarioDialogo(); as usuario) {
+    <form [formGroup]="formEditar" (ngSubmit)="guardarEdicion(usuario)" class="flex flex-col gap-4" novalidate>
+      <p class="m-0 text-[var(--color-texto-2)]">Usuario <b class="tq-num">{{ usuario.usuario }}</b></p>
+      <div>
+        <label class="tq-etiqueta" for="e-nombre">Nombre completo</label>
+        <input pInputText id="e-nombre" formControlName="nombreCompleto" [fluid]="true" autocomplete="off" />
+      </div>
+      <div>
+        <span class="tq-etiqueta">Rol</span>
+        <p-selectbutton formControlName="rol" [options]="roles" optionLabel="etiqueta" optionValue="valor" [allowEmpty]="false" />
+      </div>
+      <label class="flex items-center gap-3">
+        <p-toggleswitch formControlName="activo" inputId="e-activo" />
+        <span>Activo (puede iniciar sesión)</span>
+      </label>
+      @if (esYo(usuario)) {
+        <small class="tq-ayuda m-0">No puede quitarse el rol de administrador ni desactivarse a sí mismo.</small>
+      }
+      @if (error(); as mensaje) {
+        <p-message severity="error">{{ mensaje }}</p-message>
+      }
+      <div class="flex justify-end gap-2">
+        <p-button type="button" label="Cancelar" severity="secondary" [text]="true" (onClick)="cerrar()" />
+        <p-button type="submit" label="Guardar" [loading]="enviando()" />
+      </div>
+    </form>
+  } @else if (d?.tipo === 'password' && usuarioDialogo(); as usuario) {
+    <form [formGroup]="formPassword" (ngSubmit)="restablecer(usuario)" class="flex flex-col gap-4" novalidate>
+      <p class="m-0 text-[var(--color-texto-2)]">
+        Nueva contraseña temporal para <b>{{ usuario.nombreCompleto }}</b>. También se levanta el bloqueo por intentos fallidos.
+      </p>
+      <div>
+        <label class="tq-etiqueta" for="p-temporal">Contraseña temporal</label>
+        <div class="flex gap-2">
+          <input pInputText id="p-temporal" formControlName="passwordTemporal" class="tq-numero flex-1" autocomplete="off" />
+          <p-button type="button" label="Otra" severity="secondary" [outlined]="true" (onClick)="generarOtra('password')" />
+        </div>
+        <small class="tq-ayuda">Vence en 30 minutos y sirve para un solo ingreso.</small>
+      </div>
+      @if (error(); as mensaje) {
+        <p-message severity="error">{{ mensaje }}</p-message>
+      }
+      <div class="flex justify-end gap-2">
+        <p-button type="button" label="Cancelar" severity="secondary" [text]="true" (onClick)="cerrar()" />
+        <p-button type="submit" label="Restablecer" [loading]="enviando()" />
+      </div>
+    </form>
+  }
+</p-dialog>

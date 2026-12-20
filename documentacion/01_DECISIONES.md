@@ -54,6 +54,8 @@ Estados posibles: **APROBADA** (la decidiste tú), **PROPUESTA** (consecuencia q
 | D-38 | Se aprueba el [plan de implementación](07_PLAN_IMPLEMENTACION.md): fases F1 a F13 en ese orden (F1 en cuanto la impresora esté conectada; Clientes antes que Rifas), definición de "terminado", motor PDF elegido en F10 y piloto de una jornada antes de producción. | 07 | 2026-12-19 |
 | D-39 | Se aprueba el [plan de pruebas](08_PLAN_PRUEBAS.md): Testcontainers con PostgreSQL real, Playwright desde F5, reglas críticas C-01 a C-23 como mínimo y protocolos manuales de impresora, dispositivos e instalación. | 08 | 2026-12-19 |
 | D-40 | **Angular 21 + PrimeNG 21.1.10 (MIT)** en lugar de Angular 22 + PrimeNG 22. Desde la versión 22, PrimeNG exige una clave de licencia que se renueva cada año y, sin ella, muestra un aviso en pantalla. Con la 21 no hay clave ni aviso. Paquetes de temas `@primeuix/*` 2.x, también MIT. Angular 21 recibe parches de seguridad (LTS) hasta mayo de 2027; antes de esa fecha se decide cómo seguir (ver consecuencias). | P-25 | 2026-12-19 |
+| D-41 | Las 8 decisiones de F3 (búsqueda sin tildes, desactivar cliente solo ADM, cierre de sesión al desactivar usuario, contraseña temporal sugerida, siempre un ADM activo, columnas de boletas en F5, datos sintéticos por script, cambio de contraseña exigido también por el backend). | 01_DECISIONES «Decisiones de F3» | 2026-12-19 |
+| D-42 | **Reglas de seguridad pedidas por el usuario:** rol validado siempre en el servidor; sesión en cookie `HttpOnly` que expira y se borra al cerrar sesión (nunca en `localStorage`); contraseña temporal que vence a los 30 minutos y sirve para un solo ingreso; límite de intentos por cuenta (5) y por IP (20 en 15 min); contraseñas de mínimo 8 caracteres, sin contraseñas comunes o filtradas, guardadas solo como hash BCrypt. En la interfaz: avisos (toast), diálogos, badges y esqueletos de carga. | Pedido del usuario | 2026-12-19 |
 
 ---
 
@@ -153,6 +155,19 @@ Cambia la sección 7 del análisis:
 - **Soporte:** Angular 21 tiene parches de seguridad hasta **mayo de 2027**. Tiqueo funciona en red local y sin internet, así que el riesgo después de esa fecha es bajo, pero antes hay que elegir: seguir en la 21, pedir entonces la clave gratuita de PrimeNG y subir de versión, o cambiar de biblioteca visual.
 - **npm:** la npm 11.3.0 instalada en el equipo de desarrollo falla al instalar Angular 21 (error `edgesOut` de npm). El proyecto fija `npm@11.21.3` en `packageManager`; se instala con `npx npm@11.21.3 install` o actualizando npm.
 - Los botones de enviar ya no se deshabilitan mientras el formulario es inválido: así un Enter rápido nunca se pierde. Si falta un dato, se marcan los campos.
+
+## Decisiones de F3 (aprobadas el 2026-12-19, D-41)
+
+Detalles que no estaban en los documentos y que se resolvieron al construir Clientes y Usuarios:
+
+1. **Búsqueda sin tildes ni mayúsculas.** "perez" encuentra "Pérez". Cada palabra escrita debe aparecer en la cédula, los nombres o los apellidos.
+2. **Desactivar un cliente es solo del ADM**, igual que editar. El OPE puede activar y registrar la autorización, como dice la API aprobada.
+3. **Desactivar un usuario cierra su sesión** en su siguiente acción, y un cambio de rol se aplica de inmediato, sin esperar a que vuelva a entrar.
+4. **Contraseña temporal sugerida** al crear un usuario o restablecer su contraseña, del tipo `abcd-2345` (sin letras que se confundan). El ADM puede cambiarla; el usuario debe reemplazarla al entrar.
+5. **Siempre queda al menos un ADM activo**, y nadie puede quitarse a sí mismo el rol ni desactivarse.
+6. **La lista de clientes no muestra todavía las columnas de boletas** del mockup: llegan en F5, cuando existan las boletas.
+7. **Datos sintéticos de desarrollo** como un script SQL (`deploy-dev/datos/clientes-sinteticos.sql`, 50 000 clientes ficticios) en lugar de un generador dentro de la aplicación: no queda código de pruebas en el programa que se instala.
+8. **El backend también exige cambiar la contraseña temporal:** mientras no la cambie, el usuario solo puede consultar su sesión, cambiar la contraseña o salir.
 
 ## Preguntas que siguen abiertas
 

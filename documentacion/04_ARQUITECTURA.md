@@ -154,7 +154,7 @@ Prefijo `/api`. JSON en UTF-8. Paginación `?page=&size=&sort=` en las listas. L
 |---|---|---|
 | Sesión | `POST /auth/login` · `POST /auth/logout` · `GET /auth/yo` · `POST /auth/cambiar-password` | Todos |
 | Usuarios | `GET/POST /usuarios` · `PUT /usuarios/{id}` · `POST /usuarios/{id}/restablecer-password` | ADM |
-| Clientes | `GET /clientes?q=` · `GET /clientes/cedula/{cedula}` · `POST /clientes` · `PUT /clientes/{id}` · `POST /clientes/{id}/activar` · `POST /clientes/{id}/autorizacion-datos` · `GET /clientes/{id}/boletas` | OPE: buscar, crear, activar y autorizar. ADM: todo |
+| Clientes | `GET /clientes?q=&filtro=&orden=&pagina=&tamano=` · `GET /clientes/{id}` · `GET /clientes/cedula/{cedula}` · `POST /clientes` · `PUT /clientes/{id}` · `POST /clientes/{id}/activar` · `POST /clientes/{id}/desactivar` (ADM) · `POST /clientes/{id}/autorizacion-datos` · `GET /clientes/{id}/boletas` (F5) | OPE: buscar, crear, activar y autorizar. ADM: todo |
 | Importación | `POST /importaciones/analizar` (multipart) → vista previa · `POST /importaciones/{token}/confirmar` · `GET /importaciones` | ADM |
 | Rifas | `GET/POST /rifas` · `GET/PUT /rifas/{id}` · `POST /rifas/{id}/estado` · `GET/POST/PUT /rifas/{id}/premios[/{pid}]` · `GET /rifas/{id}/resumen` | Lectura: todos. Escritura: ADM |
 | Entregas | `POST /entregas` · `GET /entregas?rifa=&fecha=&usuario=` · `GET /entregas/{id}` (con boletas y estado de impresión) | OPE y ADM (el OPE solo ve las suyas) |
@@ -175,12 +175,16 @@ El contrato detallado (OpenAPI) se genera desde el código con springdoc y solo 
 | Tema | Diseño |
 |---|---|
 | Cadenas de filtros | Hay **dos `SecurityFilterChain`**. (1) `/api/agente/**`: sin estado, con `Authorization: Bearer <token>` comparado contra el hash de `estaciones_impresion`, y sin CSRF. (2) El resto: sesión con cookie. |
-| Sesión | La cookie `JSESSIONID` es `HttpOnly` y `SameSite=Strict`. La sesión dura como máximo 8 horas (RF-SEG-06). Se guarda en memoria (D-32). |
+| Sesión | La cookie `TIQUEO_SESION` es `HttpOnly` y `SameSite=Strict`; el frontend nunca guarda credenciales ni tokens en `localStorage`. La sesión dura como máximo 8 horas (RF-SEG-06) y se guarda en memoria (D-32). Al iniciar sesión se crea una sesión nueva (evita la fijación de sesión); al cerrarla se invalida y se borra la cookie. |
 | Bloqueo por inactividad | Lo hace el frontend: a los 15 minutos sin uso muestra una pantalla de bloqueo y pide la contraseña con `POST /auth/desbloquear`. |
+| Sesión vigente | `UsuarioVigenteFilter` revisa en cada petición que el usuario siga activo: si un ADM lo desactiva, su sesión se cierra; si le cambia el rol, se aplica de inmediato (F3). Mientras tenga contraseña temporal solo puede usar `/auth/yo`, `/auth/estado`, `/auth/cambiar-password`, `/auth/desbloquear` y `/auth/logout`; lo demás responde 403 `CAMBIO_PASSWORD_OBLIGATORIO` (D-41). |
+| Roles | Se validan en el servidor con `@PreAuthorize` en cada endpoint; el frontend solo oculta botones, nunca es la única barrera. |
+| Límite de intentos | Por cuenta: 5 fallos bloquean la cuenta 5 minutos (en la base de datos). Por dirección IP: 20 fallos en 15 minutos responden 429 `DEMASIADOS_INTENTOS` (en memoria, D-42). |
+| Contraseña temporal | Vence a los 30 minutos y sirve para un solo ingreso; después responde `PASSWORD_TEMPORAL_VENCIDA` y el ADM debe asignar otra (D-42). |
 | CSRF | `csrf.spa()` de Spring Security con `CookieCsrfTokenRepository` (cookie `XSRF-TOKEN`, SameSite=Strict, legible por JavaScript). Angular la devuelve en la cabecera `X-XSRF-TOKEN` con `withXsrfConfiguration`. |
 | Login | Tras 5 intentos fallidos, el usuario queda bloqueado 5 minutos. Se audita. |
 | Autorización | `@PreAuthorize` en los servicios, según la tabla de permisos de D-15. El frontend oculta lo que el rol no puede hacer, pero **la regla real está en el backend**. |
-| Contraseñas | BCrypt con fuerza 12. Mínimo 8 caracteres. |
+| Contraseñas | Se guardan solo como hash BCrypt de fuerza 12, nunca en texto plano. Mínimo 8 caracteres. Se rechazan las contraseñas comunes o filtradas (lista incluida en la aplicación, porque Tiqueo funciona sin internet), las secuencias como `12345678` o `qwertyui`, las que repiten uno o dos caracteres y las que contienen el nombre de usuario (D-42). |
 | Token del agente | En el primer arranque, el backend crea la estación local y escribe su token en `C:\ProgramData\Tiqueo\config\agente.token`, accesible solo para los servicios y los administradores de Windows. ADM puede regenerarlo. |
 | Secretos | La contraseña de `tiqueo_app` la genera el instalador y la guarda en `C:\ProgramData\Tiqueo\config\tiqueo.properties`, con permisos restringidos. La clave del QR vive en `claves_firma` (D-32). |
 | Encabezados | `Content-Security-Policy` estricta (sin scripts externos), `X-Content-Type-Options` y `Referrer-Policy`. |

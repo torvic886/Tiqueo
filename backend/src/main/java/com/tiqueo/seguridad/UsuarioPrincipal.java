@@ -25,6 +25,10 @@ public record UsuarioPrincipal(Long usuarioId, String usuario, String nombreComp
             usuario.getRol());
     }
 
+    public static UsuarioPrincipal de(AutenticacionService.DatosUsuario datos) {
+        return new UsuarioPrincipal(datos.id(), datos.usuario(), datos.nombreCompleto(), datos.rol());
+    }
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority("ROLE_" + rol.name()));

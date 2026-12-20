@@ -38,7 +38,7 @@ import { coinciden, PASSWORD_MINIMA, PATRON_USUARIO } from './validadores';
           <p-password inputId="password" formControlName="password" [feedback]="false" [toggleMask]="true"
                       [fluid]="true" autocomplete="new-password" />
           <small [class]="formulario.controls.password.touched && formulario.controls.password.invalid
-                         ? 'text-[var(--color-err)]' : 'text-[var(--color-texto-3)]'">Mínimo {{ minima }} caracteres.</small>
+                         ? 'text-[var(--color-err)]' : 'text-[var(--color-texto-3)]'">Mínimo {{ minima }} caracteres. Evite contraseñas comunes y su nombre de usuario.</small>
         </div>
         <div>
           <label class="tq-etiqueta" for="confirmacion">Repita la contraseña</label>
