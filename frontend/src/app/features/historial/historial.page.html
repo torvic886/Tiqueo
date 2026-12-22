@@ -10,7 +10,7 @@
   <div class="pestanas" role="tablist" aria-label="Historial">
     <button type="button" role="tab" [attr.aria-selected]="pestana() === 'boletas'" (click)="pestana.set('boletas')">Boletas</button>
     <button type="button" role="tab" [attr.aria-selected]="pestana() === 'entregas'" (click)="pestana.set('entregas')">Entregas</button>
-    <button type="button" role="tab" aria-selected="false" disabled title="Llega con el agente de impresión (fase F6)">Cola de impresión</button>
+    <button type="button" role="tab" [attr.aria-selected]="pestana() === 'cola'" (click)="pestana.set('cola')">Cola de impresión</button>
   </div>
 
   <div class="filtros">
@@ -21,11 +21,13 @@
     </div>
     <p-select [options]="rifas()" optionLabel="nombre" optionValue="id" placeholder="Rifa: todas" [showClear]="true"
               ariaLabel="Rifa" appendTo="body" [ngModel]="rifa()" (ngModelChange)="elegirRifa($event)" />
+    @if (pestana() !== 'cola') {
     <p-select [options]="premios()" optionLabel="nombre" optionValue="id" placeholder="Premio: todos" [showClear]="true"
               ariaLabel="Premio" appendTo="body" [disabled]="rifa() === null" [ngModel]="premio()" (ngModelChange)="premio.set($event)" />
+    }
     <p-datepicker selectionMode="range" [readonlyInput]="true" [showButtonBar]="true" placeholder="Cualquier fecha" ariaLabel="Fechas"
                   dateFormat="dd/mm/yy" appendTo="body" [fluid]="true" [ngModel]="fechas()" (ngModelChange)="fechas.set($event)" />
-    @if (auth.esAdmin()) {
+    @if (auth.esAdmin() && pestana() !== 'cola') {
       <p-select [options]="operadores()" optionLabel="nombre" optionValue="id" placeholder="Operador: todos" [showClear]="true"
                 ariaLabel="Operador" appendTo="body" [ngModel]="operador()" (ngModelChange)="operador.set($event)" />
     }
@@ -34,6 +36,8 @@
   @if (listo()) {
     @if (pestana() === 'boletas') {
       <tq-boletas-lista [filtros]="filtros()" [conRifa]="rifa() === null" (abrir)="abrirBoleta($event)" />
+    } @else if (pestana() === 'cola') {
+      <tq-cola-lista [filtros]="filtros()" (abrir)="abrirBoleta($event)" />
     } @else {
       <tq-entregas-lista [filtros]="filtros()" [conRifa]="rifa() === null" (abrir)="entregaAbierta.set($event)" />
     }
@@ -41,4 +45,4 @@
 </section>
 
 <tq-entrega-detalle [entregaId]="entregaAbierta()" (cerrar)="entregaAbierta.set(null)" (abrirBoleta)="desdeEntrega($event)" />
-<tq-boleta-detalle [boletaId]="boleta()" (cerrar)="cerrarBoleta()" (anulada)="actualizar()" />
+<tq-boleta-detalle [boletaId]="boleta()" (cerrar)="cerrarBoleta()" (cambio)="actualizar()" />

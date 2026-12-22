@@ -163,7 +163,10 @@ Prefijo `/api`. JSON en UTF-8. Paginación `?page=&size=&sort=` en las listas. L
 | Sorteo | `GET /rifas/{id}/sorteo` (premios, ganadores y registro) · `POST /rifas/{id}/sorteo/validar` · `POST /rifas/{id}/sorteo/ganadores` · `GET /rifas/{id}/acta.pdf` | ADM |
 | Reportes | `GET /reportes/resumen` · `GET /reportes/{tipo}?formato=xlsx\|pdf&…` | ADM (el OPE solo ve los suyos) |
 | Búsqueda | Ctrl+K usa `GET /clientes` y `GET /boletas`; no tiene endpoint propio (F7) | Todos |
-| Configuración | `GET/PUT /configuracion` · `PUT /configuracion/logo` · `GET /respaldos` · `POST /respaldos` · `POST /respaldos/{id}/copiar-usb` · `POST /respaldos/{id}/restaurar` · `GET /auditoria` | ADM |
+| Configuración | `GET/PUT /configuracion` · `GET/PUT/DELETE /configuracion/logo` · `GET /configuracion/operacion` (umbral de confirmación) · `GET/POST /respaldos` · `GET /respaldos/aviso` · `PUT /respaldos/programacion` · `GET /respaldos/unidades` · `POST /respaldos/{archivo}/copiar-usb` · `POST /respaldos/{archivo}/restaurar` · `GET /auditoria` | ADM (`operacion`: todos) |
+| Acceso desde la red | `GET/PUT /acceso` · `GET /acceso/firewall` · `GET /acceso/tiqueo.crt` (certificado público, sin iniciar sesión) | ADM, salvo el certificado |
+| Impresión | `GET /impresion/estado` · `GET /impresion/trabajos` · `GET /impresion/trabajos/{id}` · `POST /impresion/trabajos/{id}/reintentar` · `POST /impresion/trabajos/{id}/confirmar` ("Sí salió") | OPE (solo sus entregas) y ADM |
+| Impresión (ajustes) | `GET, PUT /impresion/ajustes` · `POST /impresion/prueba` · `POST /impresion/trabajos/vaciar` · `POST /impresion/token` | ADM |
 | **Agente** | `POST /agente/trabajos/tomar` · `POST /agente/trabajos/{id}/resultado` · `GET /agente/logo` · `POST /agente/latido` | Token de estación |
 
 El contrato detallado (OpenAPI) se genera desde el código con springdoc y solo se expone en el perfil `dev`.
@@ -188,6 +191,8 @@ El contrato detallado (OpenAPI) se genera desde el código con springdoc y solo 
 | Token del agente | En el primer arranque, el backend crea la estación local y escribe su token en `C:\ProgramData\Tiqueo\config\agente.token`, accesible solo para los servicios y los administradores de Windows. ADM puede regenerarlo. |
 | Secretos | La contraseña de `tiqueo_app` la genera el instalador y la guarda en `C:\ProgramData\Tiqueo\config\tiqueo.properties`, con permisos restringidos. La clave del QR vive en `claves_firma` (D-32). |
 | Encabezados | `Content-Security-Policy` estricta (sin scripts externos), `X-Content-Type-Options` y `Referrer-Policy`. |
+| Red local (F12) | Apagada por defecto. Al activarla se abre un segundo puerto de Tomcat (`TIQUEO_PUERTO_RED`, 8443) con TLS 1.2 y 1.3, sin reiniciar; al apagarla se cierra. Por HTTPS las cookies llevan `Secure`. La autoridad propia se guarda en `TIQUEO_CERTIFICADOS` (`C:\ProgramData\Tiqueo\certificados`), legible solo por la cuenta de Tiqueo, y solo puede certificar redes privadas y nombres `.local`. No se usa HSTS: impediría abrir la página antes de instalar el certificado. |
+| Pantallas | Spring Boot sirve Angular (`tiqueo.web.paginas`) con las mismas cabeceras de seguridad. Son públicas; los datos no. |
 | Logs | La cédula aparece enmascarada (`******5432`). Nunca se registran contraseñas ni tokens. |
 
 ---
@@ -220,15 +225,15 @@ TQ1|r=12|n=101|c=1098765432|nm=JUAN PEREZ|cp=1|k=3|s=Xb4q9JfK2mVt0aLwQe7RzA
 | Aspecto | Diseño |
 |---|---|
 | Tecnología | Java 21 **sin Spring**: `java.net.http`, Jackson y `javax.print`. Consumo objetivo: menos de 60 MB de RAM. |
-| Ciclo | Cada **1 s** llama a `tomar` (lote de hasta 10). Si no hay trabajos, espera de forma progresiva hasta 3 s. Cada 15 s envía un `latido` con el estado de la impresora. |
+| Ciclo | Cada **1 s** llama a `tomar` (una boleta por vez, y ninguna si la impresora no está lista). Si no hay trabajos, espera de forma progresiva hasta 3 s. Cada 5 s envía un `latido` con el estado de la impresora; tras 15 s sin latido, Tiqueo muestra "Sin conexión". |
 | Construcción del ticket | Recibe **datos estructurados** (JSON) y arma los bytes ESC/POS: inicialización, página de códigos, logo, textos, número grande con doble ancho y alto, QR nativo (o imagen si falla, análisis 8.4) y corte `GS V`. |
 | Envío | `javax.print` con `DocFlavor.BYTE_ARRAY.AUTOSENSE` hacia la impresora configurada por nombre: va a la cola de Windows en RAW (D-08). |
 | Resultado | Si la cola acepta el trabajo, informa **IMPRESO**. Si hay excepción, impresora inexistente o que no acepta trabajos, informa **FALLIDO** con el detalle. Lo que no se puede detectar por USB lo cubre la pregunta "¿Salieron bien?" (D-16). |
-| Duplicados | Antes de informar, guarda localmente el `id` del último trabajo impreso. Si al reiniciar recibe ese mismo trabajo, no lo vuelve a imprimir y lo informa (análisis 8.10). |
+| Duplicados | Lleva un diario local con el último trabajo: IMPRIMIENDO antes de enviarlo e IMPRESO después. Si al reiniciar recibe el mismo trabajo y estaba IMPRESO, lo informa sin repetirlo (análisis 8.10). Si estaba IMPRIMIENDO, no se sabe si el papel salió: lo informa FALLIDO y pide revisarlo. |
 | Logo | Lo descarga de `/agente/logo` cuando cambia su versión y lo guarda ya convertido a monocromo, a 576 puntos de ancho como máximo. |
 | Configuración | `C:\ProgramData\Tiqueo\config\agente.properties`: URL, nombre de la impresora y ruta del token. |
 | Servicio | WinSW. La impresora debe estar instalada **para todos los usuarios**, porque los servicios no ven impresoras instaladas solo para un usuario. |
-| Modo simulación | `--simular <carpeta>`: escribe un `.bin` por trabajo y genera una imagen de vista previa. Sirve para desarrollar y probar sin papel. |
+| Modo simulación | `--simular <carpeta>`: escribe un `.bin` por trabajo y genera una imagen de vista previa. Sirve para desarrollar y probar sin papel. Para simular fallos se escribe en `<carpeta>/impresora.txt` un texto (la impresora no está lista) o `falla: texto` (cada boleta falla). |
 
 **Ejemplo de carga útil de un trabajo:**
 
@@ -303,11 +308,12 @@ frontend/src/app/
 
 - Un único **`TiqueoSetup.exe`** (Inno Setup) que:
   1. Copia en `C:\Program Files\Tiqueo` los programas: la aplicación y el agente (empaquetados con `jpackage` y su propio JRE) y los binarios de PostgreSQL 17 (distribución ZIP oficial).
-  2. Crea `C:\ProgramData\Tiqueo\{pgdata, config, respaldos, logs}`.
+  2. Crea `C:\ProgramData\Tiqueo\{pgdata, config, certificados, respaldos, logs}`.
   3. Inicializa PostgreSQL (`initdb`), lo registra como servicio en `127.0.0.1:5433` y crea `tiqueo_owner` y `tiqueo_app` con contraseñas aleatorias.
   4. Registra los servicios **Tiqueo** y **Tiqueo Agente** (WinSW) con inicio automático.
   5. Pide elegir la impresora entre las instaladas en Windows.
-  6. Crea un acceso directo "Tiqueo" que abre `http://localhost:8080`.
+  6. Crea la regla de firewall «Tiqueo (red local)»: puerto 8443, perfil privado y solo la misma red.
+  7. Crea un acceso directo "Tiqueo" que abre `http://localhost:8080`.
 - En el primer arranque, Flyway crea el esquema y la aplicación pide crear el administrador (RF-SEG-02).
 
 ### 9.2 Actualización
@@ -323,10 +329,11 @@ Si falla, se restaura el respaldo previo y se reinstala la versión anterior, se
 
 ### 9.3 Respaldos
 
-- `pg_dump -Fc` diario a la **hora configurada**. Si el equipo estaba apagado a esa hora, se hace **al arrancar** cuando han pasado más de 24 horas desde el último.
+- `pg_dump -Fc` diario a la **hora configurada**. Si el equipo estaba apagado a esa hora, se hace **al arrancar**. Cada archivo se lee completo con `pg_restore` antes de darlo por bueno.
 - Retención de 7 diarios y 4 semanales (D-31). El archivo se llama `tiqueo_AAAAMMDD_HHmm.dump`.
 - **Copiar a USB:** se elige la unidad extraíble y se copia el archivo, comprobando que llegó entero (hash).
-- **Restaurar:** modo mantenimiento (se rechaza cualquier otra petición), respaldo previo, `pg_restore` en una base temporal, validación, cambio de base y reinicio del servicio. Se detalla en la fase de respaldos.
+- **Restaurar (D-50):** se comprueba el archivo y su versión; modo mantenimiento (se rechaza cualquier otra petición con 503); respaldo previo; `pg_restore` genera el SQL y `psql` lo aplica en **una sola transacción** que reemplaza el esquema, confirmada solo si el archivo se leyó entero; después Flyway pone al día un respaldo más antiguo y se cierran todas las sesiones. No reinicia el servicio. Si Flyway falla, se vuelve al respaldo previo.
+- Los programas `pg_dump`, `pg_restore` y `psql` se buscan en `TIQUEO_PG_PROGRAMAS` (o en el PATH). La carpeta por defecto es `TIQUEO_RESPALDOS`, `C:\ProgramData\Tiqueo\respaldos`.
 
 ### 9.4 Logs
 

@@ -208,3 +208,14 @@
 /* Rifa elegida en el menú de la barra superior */
 .tq-menu-elegido .p-menu-item-label { font-weight: 600; color: var(--color-accion-600); }
 .tq-menu-elegido .p-menu-item-label::after { content: ' ✓'; }
+
+/* En el celular el aviso ocupa el ancho disponible en lugar de sus 400 px fijos */
+.p-toast { max-width: calc(100vw - 40px); }
+
+/* Pantallas táctiles (RNF-05): nada que se toque mide menos de 44 px. */
+@media (pointer: coarse) {
+  .p-button, .p-inputtext, .p-select, .p-togglebutton, .p-menu-item-link, .tq-chip, .pestana, summary { min-height: 44px; }
+  .p-button-icon-only, .p-dialog-close-button, .p-toast-close-button { min-width: 44px; min-height: 44px; }
+  .pestana, summary { align-content: center; }
+  .volver, .acta, .p-paginator button { min-height: 44px; }
+}

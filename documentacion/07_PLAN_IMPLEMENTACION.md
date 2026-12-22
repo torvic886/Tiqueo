@@ -101,6 +101,7 @@ flowchart LR
 | **Terminado cuando** | Un lote de 20 boletas se imprime completo. Las pruebas de fallo pasan: sin papel, impresora apagada, agente detenido a mitad de un lote, PC reiniciado. **Ningún número cambia y ningún trabajo se pierde.** |
 | **Requisitos** | RF-PRN-01 a 09, RF-BOL-01 a 04, RN-PRN-01 a 05, RNF-13 |
 | **Depende de** | F1 (resultados de la prueba física) |
+| **Estado (2026-12-22)** | **Construida en modo simulación; decisiones por aprobar** (01_DECISIONES, «Decisiones de F6»); **abierta hasta hacer F1**. Migración **V8**. Backend: 155 pruebas pasan (12 nuevas de impresión). Agente: 13. Frontend: 58. En el navegador, con el agente simulado: un lote de 20 en el que se detuvo el agente en la boleta 14 terminó con 20 impresas, una vez cada una y sin cambiar números; también sin papel, atasco con reintento, "Sí salió", reimpresión, clave renovada, Tiqueo reiniciado y vista de celular. **Pendiente (F1):** tildes, QR en papel, corte, logo, qué informa Windows sin papel o con la tapa abierta, y reiniciar el PC con la impresora real. |
 
 ### F7 · Historial, anulaciones y auditoría (M)
 
@@ -146,6 +147,7 @@ flowchart LR
 | **Entregables** | Configuración general y de la boleta (nombre visible, logo con vista previa y mensaje), respaldo diario y al arrancar, retención, copia a USB con verificación y restauración en modo mantenimiento. |
 | **Terminado cuando** | Un respaldo se restaura en una base limpia y Tiqueo funciona con esos datos, **incluida la verificación del QR** de boletas impresas antes del respaldo. |
 | **Requisitos** | RF-CFG-01 a 05, D-27, RNF-14 |
+| **Estado (2026-12-22)** | **Construida; decisiones aprobadas (D-50)** (01_DECISIONES, «Decisiones de F11»). Sin migración. Backend: 135 pruebas pasan (20 nuevas; la C-21 restaura en una base limpia, con otra clave de firma, y el QR anterior sigue siendo válido). Frontend: 51 pruebas pasan. Probado en el navegador en PC y celular, incluida una restauración real de la base de desarrollo. De paso se corrigieron los avisos (toast), que se cortaban en el celular. **Pendiente:** la copia a una memoria USB real, y los programas de PostgreSQL instalados en Windows (I-04 e I-05, en F13); en desarrollo se usan los del contenedor. El logo y el texto se imprimirán al cerrar F6. |
 
 ### F12 · Acceso desde tablet y celular (M)
 
@@ -154,6 +156,7 @@ flowchart LR
 | **Entregables** | HTTPS en el puerto 8443 con la autoridad de certificación de Tiqueo, interruptor de acceso, regla de firewall en el perfil privado, QR de conexión y de instalación del certificado, y nombre `tiqueo.local` o instrucciones de IP fija. Revisión responsiva de **todas** las pantallas. |
 | **Terminado cuando** | Desde un celular Android y uno iPhone en el mismo Wi-Fi se entra, se generan boletas que salen por la Xprinter del PC y se escanea un QR con la cámara. Con el interruptor apagado, el celular no puede conectarse. |
 | **Requisitos** | D-36, D-37, RF-CFG-08 y 09, RNF-05 y 08 |
+| **Estado (2026-12-22)** | **Construida; decisiones aprobadas (D-51); falta la prueba con celulares reales** (01_DECISIONES, «Decisiones de F12»). Sin migración. Backend: 143 pruebas pasan (8 nuevas, con HTTPS y certificados reales: apagado no escucha, otra dirección o un celular sin el certificado se rechazan, cambio de IP, puerto ocupado, permisos). Frontend: 55 pruebas pasan. El certificado también lo aceptan OpenSSL y Windows. Se midieron las 16 pantallas a 360, 768 y 1366 px y se corrigieron Historial y Usuarios. **Pendiente:** D-02, D-03 y D-04 con un Android y un iPhone (certificado, cámara y firewall); imprimir desde el celular se prueba al cerrar F6. |
 
 ### F13 · Instalador, actualización y piloto (L)
 

@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -24,6 +25,7 @@ import com.tiqueo.clientes.ImportacionClientes;
 import com.tiqueo.clientes.ImportacionClientes.Alta;
 import com.tiqueo.clientes.dominio.DatosCliente;
 import com.tiqueo.compartido.AuditoriaService;
+import com.tiqueo.compartido.DatosRestaurados;
 import com.tiqueo.compartido.SesionActual;
 import com.tiqueo.compartido.error.ErrorNegocio;
 import com.tiqueo.importacion.ConsultaImportacion.Archivo;
@@ -281,6 +283,12 @@ public class ImportacionService {
                 "La revisión de este archivo venció. Vuelva a cargarlo.");
         }
         return analisis;
+    }
+
+    /** Las revisiones en curso compararon el Excel con clientes que ya no están. */
+    @EventListener(DatosRestaurados.class)
+    void olvidarRevisiones() {
+        porUsuario.clear();
     }
 
     private static boolean vencido(Analisis analisis, Instant ahora) {

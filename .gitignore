@@ -31,6 +31,9 @@ frontend/coverage/
 .env
 *.token
 *.dump
+deploy-dev/respaldos/
+deploy-dev/certificados/
+deploy-dev/agente/
 deploy-dev/data/
 
 # ── Sistema ──

@@ -45,13 +45,25 @@
 .busca svg, .atajo { flex-shrink: 0; }
 .busca-texto { overflow: hidden; text-overflow: ellipsis; }
 .atajo { margin-left: auto; font-family: var(--font-mono); font-size: 11px; padding: 1px 6px; border-radius: 5px; border: 1px solid rgb(255 255 255 / 18%); }
-.impresora { white-space: nowrap; display: flex; align-items: center; gap: 7px; padding: 6px 10px; font-size: 12.5px; color: #c3cde2; }
-.punto-gris { width: 8px; height: 8px; border-radius: 50%; background: #7c889e; }
+.impresora { white-space: nowrap; display: flex; align-items: center; gap: 7px; padding: 6px 10px; font-size: 12.5px; color: #c3cde2; text-decoration: none; border-radius: 8px; }
+.impresora:hover { background: rgb(255 255 255 / 8%); }
+.punto { width: 8px; height: 8px; border-radius: 50%; background: #7c889e; }
+.punto-ok { background: #3ecf8e; }
+.punto-aviso { background: #f5b83d; }
+.punto-error { background: #ff6b5e; }
+.fallidas { min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--color-err); color: #fff; font-size: 11.5px; font-weight: 700; text-align: center; }
 .boton-icono { padding: 8px; }
 .avatar {
   width: 34px; height: 34px; border-radius: 50%; border: 0; margin-left: 4px;
   background: var(--color-noche-600); color: #fff; font-weight: 600; font-size: 12.5px; cursor: pointer;
 }
+
+/* Aviso del último respaldo fallido (05_FLUJOS §F9) */
+.aviso-respaldo {
+  display: block; padding: 8px 16px; text-align: center; font-weight: 600; font-size: 13.5px; text-decoration: none;
+  color: var(--color-err); background: var(--color-err-bg); border-bottom: 1px solid rgb(192 53 43 / 25%);
+}
+.aviso-respaldo:hover { text-decoration: underline; }
 
 .contenido { max-width: 1360px; margin: 0 auto; padding: 22px 24px 40px; }
 
@@ -83,6 +95,12 @@
   .barra { height: 56px; gap: 8px; padding: 0 10px; }
   .nombre, .rifa-sub, .impresora-texto, .boton-icono { display: none; }
   .rifa { flex: 1; }
-  .rifa-titulo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+  .rifa-titulo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: none; }
+  .rifa-textos { min-width: 0; }
   .derecha { flex: none; gap: 2px; }
+}
+@media (pointer: coarse) {
+  .marca, .rifa, .busca, .boton-icono, .impresora { min-height: 44px; }
+  .boton-icono { min-width: 44px; justify-content: center; }
+  .avatar { width: 44px; height: 44px; margin-left: 0; }
 }

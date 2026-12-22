@@ -19,15 +19,25 @@ export interface PaginaAuditoria {
 export const ENTIDADES = [
   { valor: 'BOLETA', etiqueta: 'Boletas' },
   { valor: 'ENTREGA', etiqueta: 'Entregas' },
+  { valor: 'TRABAJO', etiqueta: 'Impresión' },
   { valor: 'CLIENTE', etiqueta: 'Clientes' },
   { valor: 'IMPORTACION', etiqueta: 'Importaciones' },
   { valor: 'RIFA', etiqueta: 'Rifas' },
   { valor: 'PREMIO', etiqueta: 'Premios' },
   { valor: 'USUARIO', etiqueta: 'Usuarios y accesos' },
+  { valor: 'CONFIGURACION', etiqueta: 'Configuración' },
+  { valor: 'RESPALDO', etiqueta: 'Respaldos' },
 ];
 
 const ACCIONES: Record<string, string> = {
   BOLETA_ANULADA: 'Boleta anulada',
+  BOLETA_REIMPRESA: 'Boleta reimpresa',
+  IMPRESION_REINTENTADA: 'Impresión reintentada',
+  IMPRESION_CONFIRMADA: 'Boleta fallida confirmada como impresa',
+  COLA_VACIADA: 'Cola de impresión vaciada',
+  PRUEBA_IMPRESORA: 'Prueba de impresora',
+  IMPRESORA_ELEGIDA: 'Impresora elegida',
+  TOKEN_AGENTE_RENOVADO: 'Clave del agente de impresión renovada',
   BOLETA_VERIFICADA: 'Boleta verificada',
   SORTEO_BOLETA_DEVUELTA: 'Sorteo: boleta devuelta a la urna',
   SORTEO_BOLETA_RECHAZADA: 'Sorteo: boleta rechazada',
@@ -60,6 +70,15 @@ const ACCIONES: Record<string, string> = {
   LOGOUT: 'Cierre de sesión',
   PANTALLA_DESBLOQUEADA: 'Pantalla desbloqueada',
   DESBLOQUEO_FALLIDO: 'Desbloqueo fallido',
+  CONFIGURACION_EDITADA: 'Configuración cambiada',
+  LOGO_CAMBIADO: 'Logo cambiado',
+  LOGO_RETIRADO: 'Logo retirado',
+  ACCESO_RED_ACTIVADO: 'Acceso desde otros dispositivos activado',
+  ACCESO_RED_DESACTIVADO: 'Acceso desde otros dispositivos desactivado',
+  RESPALDO_CREADO: 'Respaldo hecho',
+  RESPALDO_FALLIDO: 'Respaldo fallido',
+  RESPALDO_COPIADO: 'Respaldo copiado a USB',
+  RESPALDO_RESTAURADO: 'Respaldo restaurado',
 };
 
 /** Códigos que guarda el servidor, en palabras. */
@@ -109,6 +128,14 @@ const CAMPOS: Record<string, string> = {
   fechaSorteo: 'Fecha del sorteo',
   descripcion: 'Descripción',
   autorizacion: 'Autorización',
+  nombreVisible: 'Nombre visible',
+  mensajeAgradecimiento: 'Mensaje de agradecimiento',
+  confirmarCantidadMayorA: 'Confirmar si son más de',
+  carpeta: 'Carpeta',
+  hora: 'Hora',
+  archivo: 'Archivo',
+  destino: 'Destino',
+  previo: 'Datos anteriores en',
 };
 
 /** Una acción nueva sin traducir se muestra legible: "ALGO_NUEVO" → "Algo nuevo". */

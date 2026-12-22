@@ -12,9 +12,11 @@ import java.util.concurrent.ConcurrentHashMap;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.tiqueo.compartido.DatosRestaurados;
 import com.tiqueo.firma.dominio.CodigoQr;
 import com.tiqueo.firma.infra.ClavesFirmaJdbc;
 import com.tiqueo.firma.infra.ClavesFirmaJdbc.Clave;
@@ -78,6 +80,12 @@ public class FirmaService {
         // Comparación en tiempo constante: no revela por el tiempo de respuesta cuántos caracteres coinciden.
         boolean coincide = MessageDigest.isEqual(esperada, recibida);
         return new Verificacion(coincide ? Resultado.VALIDA : Resultado.FIRMA_INVALIDA, Optional.of(codigo));
+    }
+
+    /** Un respaldo puede traer otra clave con el mismo identificador. */
+    @EventListener(DatosRestaurados.class)
+    void olvidarClaves() {
+        cache.clear();
     }
 
     private Optional<byte[]> clave(long id) {

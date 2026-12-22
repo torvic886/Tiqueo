@@ -11,9 +11,19 @@
 
   <artifactId>agente</artifactId>
   <name>Tiqueo · Agente de impresión</name>
-  <description>Servicio de Windows que imprime las boletas en la Xprinter (sin Spring). Se completa en F1 y F6.</description>
+  <description>Servicio de Windows que imprime las boletas en la Xprinter (sin Spring).</description>
+
+  <properties>
+    <zxing.version>3.6.0</zxing.version>
+  </properties>
 
   <dependencies>
+    <!-- Dibuja el QR cuando la impresora no lo hace sola, y en la vista previa del modo simulación -->
+    <dependency>
+      <groupId>com.google.zxing</groupId>
+      <artifactId>core</artifactId>
+      <version>${zxing.version}</version>
+    </dependency>
     <dependency>
       <groupId>tools.jackson.core</groupId>
       <artifactId>jackson-databind</artifactId>
@@ -24,4 +34,41 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+
+  <!-- Resultado: target/tiqueo-agente.jar y sus bibliotecas en target/libs -->
+  <build>
+    <finalName>tiqueo-agente</finalName>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals>
+              <goal>copy-dependencies</goal>
+            </goals>
+            <configuration>
+              <includeScope>runtime</includeScope>
+              <outputDirectory>${project.build.directory}/libs</outputDirectory>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <configuration>
+          <archive>
+            <manifest>
+              <mainClass>com.tiqueo.agente.AgenteApp</mainClass>
+              <addClasspath>true</addClasspath>
+              <classpathPrefix>libs/</classpathPrefix>
+              <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+            </manifest>
+          </archive>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
 </project>

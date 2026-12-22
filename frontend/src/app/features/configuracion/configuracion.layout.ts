@@ -1,13 +1,14 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
-/** Secciones de Configuración (mockup: Boleta, General, Impresora, Usuarios, Respaldos, Auditoría). */
+/** Secciones de Configuración (mockup, más Acceso de D-37). */
 const SECCIONES = [
-  { ruta: 'boleta', etiqueta: 'Boleta', fase: 'F6' },
-  { ruta: 'general', etiqueta: 'General', fase: 'F11' },
-  { ruta: 'impresora', etiqueta: 'Impresora', fase: 'F6' },
+  { ruta: 'boleta', etiqueta: 'Boleta', fase: null },
+  { ruta: 'general', etiqueta: 'General', fase: null },
+  { ruta: 'impresora', etiqueta: 'Impresora', fase: null },
   { ruta: 'usuarios', etiqueta: 'Usuarios', fase: null },
-  { ruta: 'respaldos', etiqueta: 'Respaldos', fase: 'F11' },
+  { ruta: 'acceso', etiqueta: 'Acceso', fase: null },
+  { ruta: 'respaldos', etiqueta: 'Respaldos', fase: null },
   { ruta: 'auditoria', etiqueta: 'Auditoría', fase: null },
 ] as const;
 
@@ -28,7 +29,7 @@ const SECCIONES = [
         @if (s.fase) {
           <span class="pestana deshabilitada" [title]="'Llega en la fase ' + s.fase">{{ s.etiqueta }}</span>
         } @else {
-          <a class="pestana" [routerLink]="s.ruta" routerLinkActive="activa">{{ s.etiqueta }}</a>
+          <a class="pestana" [routerLink]="s.ruta" routerLinkActive="activa" (isActiveChange)="$event && mostrarActiva()">{{ s.etiqueta }}</a>
         }
       }
     </nav>
@@ -44,5 +45,17 @@ const SECCIONES = [
   `,
 })
 export class ConfiguracionLayout {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly secciones = SECCIONES;
+
+  /** En un celular no caben todas: la activa siempre queda a la vista. */
+  protected mostrarActiva(): void {
+    setTimeout(() => {
+      const activa = this.host.nativeElement.querySelector<HTMLElement>('.pestana.activa');
+      const barra = activa?.parentElement;
+      if (activa && barra) {
+        barra.scrollLeft = activa.offsetLeft - barra.offsetLeft - (barra.clientWidth - activa.offsetWidth) / 2;
+      }
+    });
+  }
 }

@@ -47,7 +47,7 @@
 | < 960 px (tablet vertical) | **Barra inferior** con 5 destinos (sin menú lateral) | Una columna |
 | < 640 px (celular) | Barra inferior; arriba quedan la rifa activa, la búsqueda, la impresora y el usuario | Cédula y premios a todo el ancho, botones 1·2·5·10 táctiles y sin atajos de teclado visibles. En Sorteo aparece el botón **"Usar la cámara"** |
 
-**Comprobación:** Generar se revisó en el navegador a 375 px (celular) y 768 px (tablet). Las demás pantallas en celular, en especial las tablas, **aún no se han revisado visualmente**.
+**Comprobación (F12):** las 16 pantallas se midieron en el navegador a 360, 768 y 1366 px, sin desbordes. A 360 px, con pantalla táctil, los botones y enlaces miden al menos 44 px de alto; en las listas se toca la fila completa. Historial y Usuarios pasan a fichas en tablet vertical. Falta comprobarlo en un celular y una tablet reales (D-02).
 
 ## Pantallas aún sin dibujar
 

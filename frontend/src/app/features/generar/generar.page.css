@@ -97,10 +97,18 @@
   display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 18px 14px;
   padding: 10px 12px; border-radius: 10px; background: var(--color-ok-bg); font-weight: 600;
 }
+.salieron, .fallaron { flex-wrap: wrap; }
+.fallaron {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 18px 14px;
+  padding: 10px 12px; border-radius: 10px; background: var(--color-err-bg); color: var(--color-err);
+}
+.espera { margin: 0 18px 14px; padding: 10px 12px; border-radius: 10px; background: var(--color-pend-bg); color: var(--color-pend); font-size: 13.5px; }
 .vacio { padding: 26px 18px; text-align: center; color: var(--color-texto-3); display: grid; justify-items: center; gap: 6px; }
 
 .ultimas { list-style: none; margin: 0; padding: 4px 18px 8px; }
 .ultimas li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #f0f3f8; }
+.ultimas li { cursor: pointer; }
+.ultimas li:hover { background: #f8fafd; }
 .ultimas li:last-child { border-bottom: 0; }
 
 /* Tablet y celular: una sola columna, botones grandes (D-36). */

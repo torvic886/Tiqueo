@@ -1,0 +1,90 @@
+@if (fallo()) {
+  <section class="tq-tarjeta vacio">
+    <p>No se pudo cargar la configuración.</p>
+    <p-button label="Reintentar" [outlined]="true" (onClick)="cargar()" />
+  </section>
+} @else {
+  <div class="columnas">
+    <section class="tq-tarjeta">
+      <header class="cab"><h2>Contenido de la boleta</h2></header>
+      @if (ajustes()) {
+        <form class="cuerpo" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+          <div>
+            <span class="tq-etiqueta">Logo</span>
+            <div class="logo">
+              <div class="muestra">
+                @if (urlLogo(); as url) {
+                  <img [src]="url" alt="Logo en blanco y negro" />
+                } @else {
+                  <svg lucideImage class="h-6 w-6"></svg>
+                }
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <input #archivo type="file" accept="image/png,image/jpeg" hidden (change)="elegirLogo(archivo)" aria-label="Archivo del logo" />
+                <p-button type="button" [label]="urlLogo() ? 'Cambiar' : 'Elegir imagen'" severity="secondary" [outlined]="true" [loading]="subiendo()"
+                          (onClick)="archivo.click()" />
+                @if (urlLogo()) {
+                  <p-button type="button" label="Quitar" severity="secondary" [text]="true" [disabled]="subiendo()" (onClick)="quitarLogo()" />
+                }
+              </div>
+            </div>
+            @if (errorLogo(); as mensaje) {
+              <small class="tq-error-campo" role="alert">{{ mensaje }}</small>
+            }
+            <small class="tq-ayuda">PNG o JPG de hasta 2 MB. Se convierte a blanco y negro, como lo imprime la impresora térmica.</small>
+          </div>
+          <div>
+            <label class="tq-etiqueta" for="b-nombre">Nombre visible</label>
+            <input pInputText id="b-nombre" formControlName="nombreVisible" maxlength="40" [fluid]="true" autocomplete="off" />
+            @if (form.controls.nombreVisible.touched && form.controls.nombreVisible.invalid) {
+              <small class="tq-error-campo">Escriba el nombre que encabeza la boleta.</small>
+            }
+          </div>
+          <div>
+            <label class="tq-etiqueta" for="b-mensaje">Mensaje de agradecimiento</label>
+            <input pInputText id="b-mensaje" formControlName="mensajeAgradecimiento" maxlength="120" [fluid]="true" autocomplete="off" />
+            <small class="tq-ayuda">Puede dejarlo vacío. La autorización se escribe en cada rifa.</small>
+          </div>
+          <div class="flex justify-end">
+            <p-button type="submit" label="Guardar" [loading]="guardando()" />
+          </div>
+        </form>
+      } @else {
+        <div class="cuerpo">
+          <p-skeleton height="72px" />
+          <p-skeleton height="40px" />
+          <p-skeleton height="40px" />
+        </div>
+      }
+    </section>
+
+    <section aria-label="Vista previa de la boleta">
+      <p class="titulo-previa">Vista previa · papel de 80 mm</p>
+      <div class="papel">
+        @if (urlLogo(); as url) {
+          <img class="logo-papel" [src]="url" alt="" />
+        }
+        <b class="nombre">{{ nombre() }}</b>
+        <hr />
+        <b>RIFA DE EJEMPLO</b>
+        <span>Premio: Televisor 55"</span>
+        <span>Sorteo: 30 de enero de 2027</span>
+        <hr />
+        <small>NÚMERO</small>
+        <span class="numero">001245</span>
+        <hr />
+        <div class="datos">
+          <span>Participante: JUAN PÉREZ ROJAS</span>
+          <span>Cédula: 1098765432</span>
+          <span>Entregada: 19/12/2026 14:32</span>
+        </div>
+        <svg lucideQrCode class="qr"></svg>
+        <small>Código verificable · copia 1</small>
+        @if (mensaje()) {
+          <b class="gracias">{{ mensaje() }}</b>
+        }
+      </div>
+      <p class="tq-ayuda text-center">Datos de ejemplo. El tamaño exacto se ajustará al probar la impresora.</p>
+    </section>
+  </div>
+}

@@ -1,4 +1,4 @@
-<a routerLink="/clientes" class="mb-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--color-texto-2)] no-underline hover:text-[var(--color-accion)]">
+<a routerLink="/clientes" class="volver mb-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--color-texto-2)] no-underline hover:text-[var(--color-accion)]">
   <svg lucideArrowLeft class="h-4 w-4"></svg> Clientes
 </a>
 
@@ -91,7 +91,7 @@
                              (cancelar)="editando.set(false)" />
     }
   </p-dialog>
-  <tq-boleta-detalle [boletaId]="boletaAbierta()" (cerrar)="boletaAbierta.set(null)" (anulada)="listaBoletas()?.recargar()" />
+  <tq-boleta-detalle [boletaId]="boletaAbierta()" (cerrar)="boletaAbierta.set(null)" (cambio)="listaBoletas()?.recargar()" />
   <p-confirmdialog />
 } @else {
   <div role="status" aria-label="Cargando" class="flex flex-col gap-4">

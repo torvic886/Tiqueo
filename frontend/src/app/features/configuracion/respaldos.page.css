@@ -1,0 +1,22 @@
+.cab { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--color-borde); }
+.cab h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.cab p { margin: 3px 0 0; font-size: 13px; color: var(--color-texto-2); }
+.cab .carpeta, .archivo { font-family: var(--font-mono); font-size: 12.5px; overflow-wrap: anywhere; color: var(--color-texto-2); }
+.acciones { text-align: right; white-space: nowrap; }
+.pie { margin: 0; padding: 12px 16px; border-top: 1px solid var(--color-borde); font-size: 13px; color: var(--color-texto-3); }
+.vacio { margin: 0; padding: 44px 16px; text-align: center; color: var(--color-texto-2); }
+.unidad {
+  display: flex; justify-content: space-between; gap: 12px; padding: 14px; border: 1px solid var(--color-borde-2); border-radius: 8px;
+  background: #fff; font: inherit; color: inherit; text-align: left; cursor: pointer;
+}
+.unidad:hover:enabled { border-color: var(--color-accion); background: var(--color-accion-50); }
+.unidad:disabled { opacity: .6; cursor: default; }
+.unidad span { color: var(--color-texto-2); white-space: nowrap; }
+
+@media (max-width: 640px) {
+  .tq-tabla thead { display: none; }
+  .tq-tabla, .tq-tabla tbody, .tq-tabla tr, .tq-tabla td { display: block; }
+  .tq-tabla tr { padding: 12px 14px; border-bottom: 1px solid var(--color-borde); }
+  .tq-tabla td { padding: 2px 0; border: 0; }
+  .acciones { text-align: left; margin-left: -10px; }
+}

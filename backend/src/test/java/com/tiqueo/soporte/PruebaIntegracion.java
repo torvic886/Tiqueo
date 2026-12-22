@@ -4,6 +4,10 @@ import static com.tiqueo.soporte.CsrfComoAngular.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
 
@@ -44,8 +48,21 @@ public abstract class PruebaIntegracion {
     static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17.12-bookworm")
         .withInitScript("roles-test.sql");
 
+    /** Carpeta de respaldos de las pruebas. */
+    protected static final Path RESPALDOS = carpetaTemporal();
+    private static final Path CERTIFICADOS = carpetaTemporal();
+    protected static final Path TOKEN_AGENTE = CERTIFICADOS.resolve("agente.token");
+
     static {
         POSTGRES.start();
+    }
+
+    private static Path carpetaTemporal() {
+        try {
+            return Files.createTempDirectory("tiqueo-pruebas");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     @DynamicPropertySource
@@ -56,6 +73,18 @@ public abstract class PruebaIntegracion {
         registro.add("spring.flyway.url", POSTGRES::getJdbcUrl);
         registro.add("spring.flyway.user", () -> "tiqueo_owner");
         registro.add("spring.flyway.password", () -> "owner_test");
+        // Los programas de respaldo se ejecutan dentro del contenedor; el respaldo diario se prueba a mano.
+        registro.add("tiqueo.respaldos.automatico", () -> "false");
+        registro.add("tiqueo.respaldos.carpeta", RESPALDOS::toString);
+        registro.add("tiqueo.respaldos.prefijo",
+            () -> "docker,exec,-i,-e,PGPASSWORD," + POSTGRES.getContainerId());
+        registro.add("tiqueo.respaldos.servidor", () -> "localhost");
+        registro.add("tiqueo.respaldos.puerto", () -> "5432");
+        // Nunca se abre un puerto hacia la red real desde las pruebas.
+        registro.add("tiqueo.acceso.vigilar", () -> "false");
+        registro.add("tiqueo.acceso.direccion", () -> "127.0.0.1");
+        registro.add("tiqueo.impresion.token", () -> TOKEN_AGENTE.toString());
+        registro.add("tiqueo.acceso.carpeta", () -> CERTIFICADOS.toString());
     }
 
     @Autowired
@@ -88,7 +117,9 @@ public abstract class PruebaIntegracion {
         dueno.sql("DELETE FROM rifas").update();
         dueno.sql("DELETE FROM clientes").update();
         dueno.sql("DELETE FROM importaciones").update();
-        dueno.sql("UPDATE configuracion SET actualizado_por = NULL").update();
+        dueno.sql("DELETE FROM configuracion").update();
+        dueno.sql("INSERT INTO configuracion (clave, valor_texto) VALUES ('nombre_visible', 'Tiqueo'), "
+            + "('mensaje_agradecimiento', '¡Gracias por participar!'), ('confirmar_cantidad_mayor_a', '20')").update();
         dueno.sql("DELETE FROM usuarios").update();
     }
 
@@ -161,6 +192,18 @@ public abstract class PruebaIntegracion {
         @Primary
         RelojPrueba relojPrueba() {
             return new RelojPrueba(INICIO);
+        }
+
+        @Bean
+        @Primary
+        UsbPrueba usbPrueba() {
+            return new UsbPrueba();
+        }
+
+        @Bean
+        @Primary
+        RedPrueba redPrueba() {
+            return new RedPrueba();
         }
     }
 }

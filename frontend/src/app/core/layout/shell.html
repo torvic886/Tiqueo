@@ -49,12 +49,15 @@
       <span class="atajo">Ctrl K</span>
     </button>
 
-    <!-- Estado de la impresora: simulado hasta F6 (RF-PRN-06) -->
-    <span class="impresora" title="El agente de impresión se conecta en la fase F6">
+    <!-- Estado de la impresora y acceso a la cola (RF-PRN-06 y 08) -->
+    @let imp = impresora.resumen();
+    <a class="impresora" routerLink="/historial" [queryParams]="{ ver: 'cola' }" [title]="imp.detalle"
+       [attr.aria-label]="'Impresora: ' + imp.detalle">
       <svg lucidePrinter class="ico-sm"></svg>
-      <span class="punto-gris"></span>
-      <span class="impresora-texto">Sin agente</span>
-    </span>
+      <span class="punto" [class]="'punto-' + imp.tono"></span>
+      <span class="impresora-texto">{{ imp.texto }}</span>
+      @if (imp.fallidas) { <span class="fallidas">{{ imp.fallidas }}</span> }
+    </a>
 
     @if (auth.esAdmin()) {
       <a class="boton-icono" routerLink="/configuracion" routerLinkActive="activo" title="Configuración">
@@ -69,6 +72,10 @@
     <p-menu #menu [model]="menuUsuario" [popup]="true" appendTo="body" />
   </div>
 </header>
+
+@if (auth.esAdmin() && respaldo.falla()) {
+  <a class="aviso-respaldo" routerLink="/configuracion/respaldos" role="alert">⚠ El último respaldo falló. Ver detalle</a>
+}
 
 <main class="contenido" [attr.aria-hidden]="inactividad.bloqueada()">
   <router-outlet />

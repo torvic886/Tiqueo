@@ -74,7 +74,9 @@ sequenceDiagram
 |---|---|
 | Todo bien | Lista con ✔. Pregunta "¿Salieron bien las 5 boletas?" con el foco en **[Sí]**. Con Enter se cierra la pregunta y se puede atender al siguiente cliente. |
 | Reimprimir alguna | Casillas junto a cada número, motivo (lista: "Atasco", "Borrosa", "Cortada", "Otro") y la confirmación "☐ Retiré la boleta dañada". Luego sigue F3. |
-| Una falla (por ejemplo, impresora sin papel) | La fila aparece en rojo: "000103 · Falló: la impresora no responde". Las siguientes esperan. Botón **[Reintentar]**, que devuelve el trabajo a PENDIENTE sin cambiar el número. |
+| Una falla (por ejemplo, impresora sin papel) | La fila aparece en rojo: "000103 · Falló: la impresora no responde". Las siguientes esperan. Botón **[Reintentar]** (Alt+R), que devuelve el trabajo a PENDIENTE sin cambiar el número, y **[Sí salió]**, que lo marca como impreso si el papel sí salió. |
+| La impresora no está lista (sin papel, apagada) | Las boletas quedan "En cola", con el problema a la vista, y salen solas cuando se resuelve. |
+| El agente se detuvo a mitad de una boleta | Esa boleta aparece como fallida: "revise si el papel salió". No se repite sola. Las demás siguen. |
 | Agente sin conexión | La barra superior muestra "🖨 Agente de impresión sin conexión". Las boletas quedan "En cola" y se imprimen solas cuando el agente vuelve. |
 | El operador atiende a otro cliente antes de que termine el lote | El lote anterior pasa a "Últimas entregas" con su estado y sigue actualizándose. |
 
@@ -86,7 +88,7 @@ Se accede desde F2, desde "Últimas entregas", desde el Historial o desde la fic
 
 1. Se elige la boleta y **[Reimprimir]**.
 2. Diálogo: motivo (obligatorio) y "☐ Retiré la boleta dañada" (obligatorio).
-3. Si la boleta está ANULADA, el botón no aparece (RN-PRN-04).
+3. Si la boleta está ANULADA, todavía en cola, o su rifa ya terminó (sorteada o cancelada), no se puede reimprimir (RN-PRN-04).
 4. Se confirma. El sistema crea la **copia n.º X**, que se imprime con la marca "REIMPRESIÓN n.º X", y la copia anterior **deja de ser válida** para el sorteo.
 5. Toast: "Boleta 000103 enviada a reimprimir (copia 2)".
 
@@ -178,10 +180,10 @@ stateDiagram-v2
 
 | Acción | Flujo |
 |---|---|
-| Automático | A la hora configurada, o al arrancar si pasaron más de 24 horas. Si falla, la barra superior muestra un aviso a ADM: "⚠ El último respaldo falló (ver detalle)". |
+| Automático | A la hora configurada, o al arrancar si el equipo estaba apagado a esa hora. Si falla, la barra superior muestra un aviso a ADM: "⚠ El último respaldo falló (ver detalle)". |
 | Manual | Configuración → Respaldos → **[Respaldar ahora]**. |
 | A USB | Se elige un respaldo → **[Copiar a USB]** → se elige la unidad detectada → "Copiado y verificado en E:\". |
-| Restaurar | Se elige un respaldo → aviso en rojo: "Se reemplazarán **todos** los datos actuales por los del 18/12/2026 10:00" → se escribe la palabra RESTAURAR → se hace un respaldo previo automático → modo mantenimiento → reinicio. |
+| Restaurar | Se elige un respaldo → aviso en rojo: "Se reemplazarán **todos** los datos actuales por los del 18/12/2026 10:00" → se escribe la palabra RESTAURAR → se hace un respaldo previo automático → modo mantenimiento → todos vuelven a iniciar sesión con los usuarios del respaldo. |
 
 ---
 
@@ -195,6 +197,21 @@ Se accede desde `/verificar` o con Ctrl+K → "Verificar boleta". Se escanea el 
 - ⛔ **Firma inválida**.
 
 No modifica nada. Solo queda en la auditoría.
+
+---
+
+## F11 · Permitir el acceso desde un celular (ADM)
+
+1. **Configuración → Acceso**, en el equipo principal: se enciende el interruptor y se confirma.
+2. Tiqueo revisa la red. Si Windows la trata como pública o falta la regla de firewall, lo dice y muestra qué hacer.
+3. En el celular se escanea el **código 1**, se acepta la advertencia, se descarga el certificado y se instala. Una sola vez por dispositivo.
+4. Se escanea el **código 2** y se inicia sesión con el usuario de siempre.
+5. Al apagar el interruptor, los demás dispositivos dejan de conectarse de inmediato.
+
+| Situación | Mensaje |
+|---|---|
+| El equipo no tiene red | "Este equipo no está conectado a una red local. Conéctelo al Wi-Fi o al cable de red." |
+| Puerto ocupado | "No se pudo abrir el puerto 8443. Puede que otro programa lo esté usando." |
 
 ---
 

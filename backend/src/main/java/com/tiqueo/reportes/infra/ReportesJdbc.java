@@ -132,7 +132,7 @@ public class ReportesJdbc {
             case IMPRESION -> new Consulta("SELECT r.nombre, b.numero, " + PARTICIPANTE + """
                 , CASE t.tipo WHEN 'ORIGINAL' THEN 'Original' ELSE 'Reimpresión' END, t.numero_copia, t.creado_en,
                 us.nombre_completo, CASE t.estado WHEN 'PENDIENTE' THEN 'En cola' WHEN 'EN_PROCESO' THEN 'Imprimiendo'
-                WHEN 'IMPRESO' THEN 'Impresa' ELSE 'Falló' END, t.finalizado_en,
+                WHEN 'IMPRESO' THEN 'Impresa' WHEN 'CANCELADO' THEN 'Cancelada' ELSE 'Falló' END, t.finalizado_en,
                 nullif(concat_ws(' · ', t.motivo, t.error_detalle), '')""",
                 BOLETAS + " JOIN trabajos_impresion t ON t.boleta_id = b.id JOIN usuarios us ON us.id = t.solicitado_por ",
                 "t.creado_en", " ORDER BY t.id DESC");

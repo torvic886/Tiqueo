@@ -14,23 +14,24 @@ import { RifasApi } from '../../core/rifas/rifas.api';
 import { ResumenRifa } from '../../core/rifas/rifas.models';
 import { aIso } from '../../shared/formato/fecha-iso';
 import { UsuariosApi } from '../configuracion/usuarios.api';
+import { ColaLista } from '../impresion/cola-lista';
 import { BoletaDetalleDialogo } from './boleta-detalle.dialogo';
 import { BoletasLista } from './boletas-lista';
 import { EntregaDetalleDialogo } from './entrega-detalle.dialogo';
 import { EntregasLista } from './entregas-lista';
 import { FiltrosHistorial } from './historial.models';
 
-type Pestana = 'boletas' | 'entregas';
+type Pestana = 'boletas' | 'entregas' | 'cola';
 interface Opcion {
   id: number;
   nombre: string;
 }
 
-/** Historial (RF-HIS, mockup "Historial"). La cola de impresión se agrega con el agente (F6). */
+/** Historial (RF-HIS, mockup "Historial") y cola de impresión (RF-PRN-07). */
 @Component({
   selector: 'tq-historial-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, Button, DatePicker, InputText, Select, LucideSearch, BoletasLista, EntregasLista, BoletaDetalleDialogo, EntregaDetalleDialogo],
+  imports: [FormsModule, RouterLink, Button, DatePicker, InputText, Select, LucideSearch, BoletasLista, EntregasLista, BoletaDetalleDialogo, EntregaDetalleDialogo, ColaLista],
   templateUrl: './historial.page.html',
   styleUrl: './historial.page.css',
 })
@@ -43,6 +44,9 @@ export class HistorialPage {
 
   /** /historial?boleta=ID abre el detalle (Ctrl+K). */
   readonly boleta = input(null, { transform: (v: unknown) => (v == null ? null : numberAttribute(v)) });
+
+  /** /historial?ver=cola abre la cola de impresión (barra superior). */
+  readonly ver = input<string>();
 
   protected readonly pestana = signal<Pestana>('boletas');
   protected readonly rifas = signal<Opcion[]>([]);
@@ -61,6 +65,7 @@ export class HistorialPage {
   protected readonly entregaAbierta = signal<number | null>(null);
   private readonly listaBoletas = viewChild(BoletasLista);
   private readonly listaEntregas = viewChild(EntregasLista);
+  private readonly listaCola = viewChild(ColaLista);
 
   protected readonly filtros = computed<FiltrosHistorial>(() => {
     const [desde, hasta] = this.fechas() ?? [];
@@ -86,6 +91,11 @@ export class HistorialPage {
           this.elegirRifa(id);
           this.listo.set(true);
         });
+      }
+    });
+    effect(() => {
+      if (this.ver() === 'cola') {
+        this.pestana.set('cola');
       }
     });
     void this.cargarOpciones();
@@ -127,6 +137,7 @@ export class HistorialPage {
   protected actualizar(): void {
     this.listaBoletas()?.recargar();
     this.listaEntregas()?.recargar();
+    this.listaCola()?.recargar();
   }
 
   private async cargarOpciones(): Promise<void> {

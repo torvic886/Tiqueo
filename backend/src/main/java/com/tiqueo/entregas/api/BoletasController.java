@@ -32,6 +32,9 @@ class BoletasController {
     record Motivo(String motivo) {
     }
 
+    record Reimpresion(String motivo, boolean retirada) {
+    }
+
     @GetMapping("/api/boletas")
     PaginaBoletas buscar(@RequestParam(required = false) Long rifa, @RequestParam(required = false) Long premio,
                          @RequestParam(required = false) Long cliente, @RequestParam(required = false) Long usuario,
@@ -58,6 +61,11 @@ class BoletasController {
     @GetMapping("/api/boletas/{id}")
     DetalleBoleta detalle(@PathVariable long id) {
         return boletas.detalle(id);
+    }
+
+    @PostMapping("/api/boletas/{id}/reimprimir")
+    DetalleBoleta reimprimir(@PathVariable long id, @RequestBody Reimpresion cuerpo) {
+        return boletas.reimprimir(id, cuerpo.motivo(), cuerpo.retirada());
     }
 
     @PostMapping("/api/boletas/{id}/anular")

@@ -1,0 +1,150 @@
+<section class="tq-tarjeta">
+  <header class="cab">
+    <div>
+      <h2>Respaldos</h2>
+      @if (estado(); as e) {
+        <p>
+          @if (e.automatico) {
+            Todos los días a las <b class="tq-num">{{ e.hora.slice(0, 5) }}</b>, o al encender el equipo si estaba apagado.
+          } @else {
+            El respaldo diario está desactivado en este equipo.
+          }
+        </p>
+        <p class="carpeta">{{ e.carpeta }}</p>
+      } @else if (!fallo()) {
+        <p-skeleton width="260px" height="14px" styleClass="mt-2" />
+      }
+    </div>
+    <div class="flex flex-wrap gap-2">
+      @if (estado(); as e) {
+        <p-button label="Cambiar" severity="secondary" [outlined]="true" ariaLabel="Cambiar la hora o la carpeta" (onClick)="abrirProgramar(e)" />
+      }
+      <p-button [loading]="respaldando()" (onClick)="respaldar()">
+        <svg lucideDatabaseBackup class="h-4 w-4"></svg>
+        Respaldar ahora
+      </p-button>
+    </div>
+  </header>
+
+  @if (estado()?.falla; as falla) {
+    <p-message severity="error" styleClass="m-4">
+      El respaldo del {{ falla.momento | date: formatoFecha : zona }} falló. {{ falla.mensaje }}
+    </p-message>
+  }
+
+  @if (fallo()) {
+    <div class="vacio">
+      <p>No se pudieron cargar los respaldos.</p>
+      <p-button label="Reintentar" [outlined]="true" (onClick)="cargar()" />
+    </div>
+  } @else if (estado(); as e) {
+    @if (e.respaldos.length) {
+      <table class="tq-tabla">
+        <thead><tr><th>Fecha</th><th>Archivo</th><th>Tamaño</th><th><span class="sr-only">Acciones</span></th></tr></thead>
+        <tbody>
+          @for (r of e.respaldos; track r.archivo) {
+            <tr>
+              <td>
+                <b class="tq-num">{{ r.creadoEn | date: formatoFecha : zona }}</b>
+                @if (r.archivo === ultimo()) {
+                  <span class="tq-badge tq-badge-ok ml-1">Más reciente</span>
+                }
+                @if (r.previo) {
+                  <span class="tq-badge tq-badge-neutro ml-1" title="Datos que había antes de restaurar otro respaldo">Antes de restaurar</span>
+                }
+              </td>
+              <td class="archivo">{{ r.archivo }}</td>
+              <td class="tq-num">{{ bytes(r.bytes) }}</td>
+              <td class="acciones">
+                <p-button label="Copiar a USB" size="small" [text]="true" (onClick)="abrirCopiar(r)" />
+                <p-button label="Restaurar" size="small" [text]="true" severity="danger" (onClick)="abrirRestaurar(r)" />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <p class="pie">Se conservan los de los últimos 7 días y uno por semana de las últimas 4. Los archivos contienen los datos de sus clientes: guarde la memoria USB en un lugar seguro.</p>
+    } @else {
+      <p class="vacio">Todavía no hay respaldos en esta carpeta.</p>
+    }
+  } @else {
+    <tq-esqueleto-tabla [filas]="4" [columnas]="4" />
+  }
+</section>
+
+@let d = dialogo();
+<p-dialog [visible]="d !== null" (visibleChange)="!$event && cerrar()" [modal]="true" [draggable]="false" [closable]="!enviando()"
+          [closeOnEscape]="!enviando()" [style]="{ width: 'min(500px, 96vw)' }"
+          [header]="d?.tipo === 'copiar' ? 'Copiar a USB' : d?.tipo === 'restaurar' ? 'Restaurar respaldo' : 'Respaldo diario'">
+  @if (d?.tipo === 'programar') {
+    <form [formGroup]="form" (ngSubmit)="programar()" class="flex flex-col gap-4" novalidate>
+      <div>
+        <label class="tq-etiqueta" for="r-hora">Hora</label>
+        <input pInputText id="r-hora" type="time" formControlName="hora" class="tq-num" />
+      </div>
+      <div>
+        <label class="tq-etiqueta" for="r-carpeta">Carpeta en este equipo</label>
+        <input pInputText id="r-carpeta" formControlName="carpeta" [fluid]="true" autocomplete="off" spellcheck="false" />
+        <small class="tq-ayuda">Ruta completa, por ejemplo D:\Respaldos. Los respaldos anteriores se quedan en la carpeta actual.</small>
+      </div>
+      <ng-container [ngTemplateOutlet]="mensajeError" />
+      <div class="flex justify-end gap-2">
+        <p-button type="button" label="Cancelar" severity="secondary" [text]="true" (onClick)="cerrar()" />
+        <p-button type="submit" label="Guardar" [loading]="enviando()" />
+      </div>
+    </form>
+  } @else if (d?.tipo === 'copiar' && elegido(); as respaldo) {
+    <div class="flex flex-col gap-4">
+      <p class="m-0">{{ respaldo.archivo }} · {{ bytes(respaldo.bytes) }}</p>
+      @if (unidades(); as lista) {
+        @for (u of lista; track u.ruta) {
+          <button type="button" class="unidad" [disabled]="enviando()" (click)="copiar(respaldo, u)">
+            <b>{{ u.nombre || 'Memoria USB' }} ({{ u.ruta }})</b>
+            <span>{{ bytes(u.libre) }} libres</span>
+          </button>
+        } @empty {
+          <p class="m-0 text-[var(--color-texto-2)]">No hay ninguna memoria USB conectada a este equipo. Conéctela y pulse Buscar de nuevo.</p>
+        }
+      } @else {
+        <p-skeleton height="52px" />
+      }
+      @if (enviando()) {
+        <p class="m-0" role="status">Copiando y comprobando… no retire la memoria.</p>
+      }
+      <ng-container [ngTemplateOutlet]="mensajeError" />
+      <div class="flex justify-end gap-2">
+        <p-button label="Cancelar" severity="secondary" [text]="true" [disabled]="enviando()" (onClick)="cerrar()" />
+        <p-button label="Buscar de nuevo" severity="secondary" [outlined]="true" [disabled]="enviando()" (onClick)="buscarUnidades()" />
+      </div>
+    </div>
+  } @else if (d?.tipo === 'restaurar' && elegido(); as respaldo) {
+    <form (ngSubmit)="restaurar(respaldo)" class="flex flex-col gap-4">
+      <p-message severity="error">
+        Se reemplazarán <b>todos</b> los datos actuales por los del <b>{{ respaldo.creadoEn | date: formatoFecha : zona }}</b>.
+      </p-message>
+      <p class="m-0 text-[var(--color-texto-2)]">
+        Lo registrado después de esa fecha dejará de verse. Antes se guarda un respaldo de los datos actuales. Al terminar, todos deberán iniciar
+        sesión de nuevo con los usuarios de ese respaldo.
+      </p>
+      <div>
+        <label class="tq-etiqueta" for="r-palabra">Escriba {{ palabra }} para confirmar</label>
+        <input pInputText id="r-palabra" name="palabra" [ngModel]="escrito()" (ngModelChange)="escrito.set($event)" [fluid]="true" autocomplete="off"
+               spellcheck="false" [disabled]="enviando()" />
+      </div>
+      @if (enviando()) {
+        <p class="m-0" role="status">Restaurando… no apague el equipo ni cierre esta ventana.</p>
+      }
+      <ng-container [ngTemplateOutlet]="mensajeError" />
+      <div class="flex justify-end gap-2">
+        <p-button type="button" label="Cancelar" severity="secondary" [text]="true" [disabled]="enviando()" (onClick)="cerrar()" />
+        <p-button type="submit" label="Restaurar" severity="danger" [disabled]="escrito() !== palabra" [loading]="enviando()" />
+      </div>
+    </form>
+  }
+</p-dialog>
+
+<ng-template #mensajeError>
+  @if (error(); as mensaje) {
+    <p-message severity="error">{{ mensaje }}</p-message>
+  }
+</ng-template>

@@ -63,6 +63,8 @@ Estados posibles: **APROBADA** (la decidiste tú), **PROPUESTA** (consecuencia q
 | D-47 | Las 8 decisiones de F8 (ganador definitivo, sin reabrir la rifa con ganadores, premio sin boletas no bloquea el sorteo, aviso si la fecha es distinta, acta al terminar con cédula completa, verificar solo con QR, escanear no confirma, OpenPDF y jsQR). | 01_DECISIONES «Decisiones de F8» | 2026-12-22 |
 | D-48 | **Decisiones de F9 aprobadas:** las 9 de «Decisiones de F9» (columnas separadas, títulos en las primeras 10 filas, duplicadas, inválidas, comparación exacta, autorización solo se agrega, cambios durante la revisión, 30 minutos por usuario, fórmulas sin ejecutar). | 01_DECISIONES | 2026-12-22 |
 | D-49 | Las 6 decisiones de F10 (entregadas incluye anuladas, filtros comunes, alcance del operador, topes de 5 000 filas en PDF y 200 000 en Excel, cédula completa, gráfico por meses en periodos largos). | 01_DECISIONES «Decisiones de F10» | 2026-12-22 |
+| D-50 | Las 10 decisiones de F11 (restauración en una sola transacción sin base temporal ni reinicio, que reemplaza ese punto de D-33; cierre de sesiones; respaldo previo; retención por días y semanas con respaldo; 08:00 y reintento a la hora; carpeta y hora por equipo; respaldos sin cifrar; solo USB extraíbles; logo de 576 × 200 en blanco y negro; umbral de confirmación configurable). | 01_DECISIONES «Decisiones de F11» | 2026-12-22 |
+| D-51 | Las 9 decisiones de F12 (nombre del equipo en Windows en lugar de `tiqueo.local`, que reemplaza ese punto de D-37; certificado descargado por la misma dirección segura; autoridad limitada a redes privadas, con su clave fuera de los respaldos; interruptor propio de cada equipo; renovación al cambiar la IP; confirmación al encender; firewall con un comando que ejecuta el administrador; fichas en tablet y botones de 44 px). | Decisiones de F12 | 2026-12-22 |
 
 ---
 
@@ -252,6 +254,50 @@ Detalles que no estaban en los documentos y que se resolvieron al construir los 
 4. **Topes por archivo:** 5 000 filas en PDF y 200 000 en Excel. Si se pasa, Tiqueo avisa y no entrega un archivo cortado.
 5. **Los reportes llevan la cédula completa,** porque sirven para identificar a las personas. Quien descarga un archivo responde por cuidarlo.
 6. **El gráfico pasa de días a meses** cuando hay más de dos meses entre la primera y la última entrega.
+
+## Decisiones de F11 (aprobadas el 2026-12-22, D-50)
+
+Detalles que no estaban en los documentos, o que cambian lo aprobado, y que se resolvieron al construir la fase:
+
+1. **Restaurar en una sola transacción de PostgreSQL.** Cambia el procedimiento aprobado (base temporal, cambio de base y reinicio del servicio, D-33). Si algo falla antes de terminar, los datos actuales quedan intactos, y no hace falta dar al usuario de la base permiso para crear bases ni reiniciar el servicio.
+2. **Al restaurar se cierran todas las sesiones,** porque los usuarios y contraseñas pasan a ser los del respaldo.
+3. **Los datos reemplazados se guardan siempre** en un respaldo marcado "Antes de restaurar". Sigue la misma retención, pero no cuenta como el respaldo diario.
+4. **La retención cuenta días y semanas que tienen respaldo:** todos los archivos de los 7 días más recientes y el último de cada una de las 4 semanas más recientes. Tras unas vacaciones no se borra todo lo anterior.
+5. **Hora inicial 08:00.** Si a esa hora el equipo está apagado, el respaldo se hace al encenderlo (antes: si habían pasado más de 24 horas). Si falla, avisa al administrador y reintenta a la hora.
+6. **La carpeta y la hora son de cada equipo:** no cambian al restaurar un respaldo.
+7. **Los respaldos no van cifrados.** Contienen los datos de los clientes y la clave que firma los QR, así que la memoria USB debe guardarse en un lugar seguro.
+8. **Solo se ofrecen memorias USB extraíbles.** Los discos duros externos suelen presentarse como fijos y no aparecen; para usarlos se elige una carpeta de ese disco.
+9. **El logo se convierte a blanco y negro puro,** de 576 × 200 puntos como máximo. Se aceptan PNG y JPG de hasta 2 MB.
+10. **La cantidad que pide confirmación al generar** (20 por defecto) se cambia en Configuración → General, entre 1 y 1 000.
+
+## Decisiones de F12 (aprobadas el 2026-12-22, D-51)
+
+Detalles que no estaban en los documentos, o que cambian lo aprobado, y que se resolvieron al construir la fase:
+
+1. **El nombre es el del equipo en Windows** (por ejemplo `https://caja.local:8443`), no `tiqueo.local`. Windows ya responde por su propio nombre; usar otro exigiría un programa más. La dirección principal es la IP.
+2. **El certificado se descarga por la misma dirección segura.** La primera vez el celular muestra una advertencia, porque todavía no conoce a Tiqueo. La alternativa era abrir otro puerto sin cifrar. Configuración → Acceso muestra la huella para comprobarlo.
+3. **La autoridad de Tiqueo solo sirve para redes privadas y nombres `.local`.** Aunque alguien robara su clave, no podría suplantar otras páginas ante los celulares. Dura 10 años; el certificado del servidor, 13 meses, y se renueva solo.
+4. **La clave de la autoridad se queda en este equipo** y no entra en los respaldos. Si Tiqueo pasa a otro equipo, hay que instalar el certificado nuevo en cada celular.
+5. **El interruptor es de cada equipo:** no cambia al restaurar un respaldo, y se conserva al reiniciar.
+6. **Si cambia la IP, Tiqueo renueva el certificado en un minuto** y no hay que reinstalar nada en los celulares, solo volver a escanear la dirección.
+7. **Encender pide confirmación.** Apagar desde un celular también, porque lo deja sin conexión.
+8. **Tiqueo no cambia el firewall:** muestra el estado y el comando, que un administrador de Windows ejecuta una vez. Solo admite equipos de la misma red. En F13 lo hará el instalador.
+9. **En tablet vertical, Historial y Usuarios se ven como fichas,** no como tablas. En pantallas táctiles, los botones miden al menos 44 px.
+
+## Decisiones de F6 por aprobar
+
+Detalles que no estaban en los documentos, o que cambian lo aprobado, y que se resolvieron al construir la fase:
+
+1. **Una boleta que quedó a medias no se repite sola.** Si el agente se detuvo justo mientras la enviaba, no se sabe si el papel salió. Tiqueo la marca como fallida y pide revisar el papel, para no poner dos iguales en la urna.
+2. **Botón "Sí salió"** junto a Reintentar: marca como impresa una boleta que figura como fallida pero cuyo papel sí salió. Queda en la auditoría.
+3. **Estado nuevo "Cancelada"** en la cola: la boleta conserva su número y se puede reintentar. Se usa al anular una boleta que aún no se imprimía, al vaciar la cola y al restaurar un respaldo.
+4. **Restaurar un respaldo cancela lo que estuviera en cola**, porque esas boletas pudieron imprimirse después de hacer el respaldo.
+5. **El administrador puede vaciar la cola** desde Historial → Cola de impresión. Sirve para no imprimir de golpe las boletas viejas al conectar la impresora.
+6. **No se puede reimprimir** una boleta que todavía está en cola, ni de una rifa sorteada o cancelada.
+7. **El agente toma las boletas de una en una** (antes, lotes de 10) y ninguna si la impresora no está lista. Informa su estado cada 5 s (antes, 15 s); tras 15 s sin noticias, la barra muestra "Sin conexión".
+8. **Alt+R** reintenta las boletas fallidas; si todas salieron, abre Reimprimir.
+9. **La clave del agente** está en un archivo que solo puede leer la cuenta de Tiqueo, y el administrador puede renovarla.
+10. **Tildes con la página de códigos 850** y QR dibujado por la impresora, con la opción de enviarlo como imagen. Se confirma o se cambia en F1.
 
 ## Preguntas que siguen abiertas
 

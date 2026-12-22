@@ -27,6 +27,7 @@ import com.tiqueo.impresion.ImpresionService.EstadoImpresion;
 public class BoletasService {
 
     private static final int MAXIMO_MOTIVO = 300;
+    private static final int MAXIMO_MOTIVO_REIMPRESION = 200;
     private static final int MAXIMO_PAGINA = 100;
 
     private final HistorialJdbc historial;
@@ -98,6 +99,7 @@ public class BoletasService {
             throw new ErrorNegocio(HttpStatus.CONFLICT, "BOLETA_YA_ANULADA", "La boleta ya estaba anulada.");
         }
         historial.insertarAnulacion(id, motivo, SesionActual.usuarioIdObligatorio());
+        impresion.cancelar(id, "La boleta se anuló antes de imprimirse.");
 
         Map<String, Object> evento = new LinkedHashMap<>();
         evento.put("rifaId", boleta.rifaId());
@@ -105,6 +107,47 @@ public class BoletasService {
         evento.put("clienteId", boleta.clienteId());
         evento.put("motivo", motivo);
         auditoria.registrar("BOLETA_ANULADA", "BOLETA", id, evento);
+        return detalle(id);
+    }
+
+    /**
+     * Reimprime una boleta dañada con el mismo número (RF-PRN-05). La copia nueva reemplaza a la anterior, que deja
+     * de valer en el sorteo (RN-PRN-03); por eso se exige haber retirado el papel dañado.
+     */
+    @Transactional
+    public DetalleBoleta reimprimir(long id, String motivoSolicitado, boolean retirada) {
+        String motivo = motivoSolicitado == null ? "" : motivoSolicitado.strip().replaceAll("\\s+", " ");
+        Map<String, String> errores = new LinkedHashMap<>();
+        if (motivo.isEmpty() || motivo.length() > MAXIMO_MOTIVO_REIMPRESION) {
+            errores.put("motivo", "Escriba el motivo, de hasta " + MAXIMO_MOTIVO_REIMPRESION + " caracteres.");
+        }
+        if (!retirada) {
+            errores.put("retirada", "Confirme que retiró la boleta dañada.");
+        }
+        if (!errores.isEmpty()) {
+            throw ErrorNegocio.validacion(errores);
+        }
+        DetalleBoleta boleta = historial.detalle(id, usuarioVisible()).orElseThrow(BoletasService::noEncontrada);
+        // Con la boleta bloqueada, dos solicitudes simultáneas no crean dos copias.
+        historial.bloquearYVerSiGano(id);
+        if (historial.rifaTerminada(boleta.rifaId())) {
+            throw new ErrorNegocio(HttpStatus.CONFLICT, "RIFA_TERMINADA",
+                "La rifa ya se sorteó o se canceló: sus boletas no se reimprimen.");
+        }
+        if (impresion.sinTerminar(id)) {
+            throw new ErrorNegocio(HttpStatus.CONFLICT, "BOLETA_EN_COLA",
+                "La boleta todavía está en la cola de impresión. Espere a que salga.");
+        }
+        int copia = historial.nuevaCopia(id).orElseThrow(() -> new ErrorNegocio(HttpStatus.CONFLICT,
+            "BOLETA_YA_ANULADA", "La boleta está anulada: no se puede reimprimir."));
+        impresion.encolarReimpresion(id, copia, motivo, SesionActual.usuarioIdObligatorio());
+
+        Map<String, Object> evento = new LinkedHashMap<>();
+        evento.put("rifaId", boleta.rifaId());
+        evento.put("numero", boleta.numero());
+        evento.put("copia", copia);
+        evento.put("motivo", motivo);
+        auditoria.registrar("BOLETA_REIMPRESA", "BOLETA", id, evento);
         return detalle(id);
     }
 

@@ -1,6 +1,6 @@
 /** Contratos de /api/entregas (EntregasService del backend). */
 
-export type EstadoImpresion = 'PENDIENTE' | 'EN_PROCESO' | 'IMPRESO' | 'FALLIDO';
+export type EstadoImpresion = 'PENDIENTE' | 'EN_PROCESO' | 'IMPRESO' | 'FALLIDO' | 'CANCELADO';
 
 export interface BoletaEntregada {
   id: number;
@@ -8,6 +8,9 @@ export interface BoletaEntregada {
   estado: 'EMITIDA' | 'ANULADA';
   copia: number;
   impresion: EstadoImpresion | null;
+  /** Trabajo de impresión más reciente. */
+  trabajoId: number | null;
+  errorImpresion: string | null;
   qr: string;
 }
 
@@ -52,6 +55,7 @@ export const ETIQUETA_IMPRESION: Record<EstadoImpresion, string> = {
   EN_PROCESO: 'Imprimiendo',
   IMPRESO: 'Impresa',
   FALLIDO: 'Falló',
+  CANCELADO: 'Cancelada',
 };
 
 export const BADGE_IMPRESION: Record<EstadoImpresion, string> = {
@@ -59,6 +63,7 @@ export const BADGE_IMPRESION: Record<EstadoImpresion, string> = {
   EN_PROCESO: 'tq-badge-pend',
   IMPRESO: 'tq-badge-ok',
   FALLIDO: 'tq-badge-err',
+  CANCELADO: 'tq-badge-neutro',
 };
 
 /** Números con 6 cifras; si pasan de 999 999, con las que tengan (RN-NUM-04). */

@@ -136,6 +136,19 @@ public class HistorialJdbc {
             .param(boletaId).update() == 1;
     }
 
+    /** Aumenta el número de copia y lo devuelve; vacío si la boleta está anulada. */
+    public Optional<Integer> nuevaCopia(long boletaId) {
+        return jdbc.sql("""
+                UPDATE boletas SET copia_actual = copia_actual + 1 WHERE id = ? AND estado = 'EMITIDA'
+                RETURNING copia_actual""")
+            .param(boletaId).query(Integer.class).optional();
+    }
+
+    public boolean rifaTerminada(long rifaId) {
+        return jdbc.sql("SELECT estado IN ('SORTEADA', 'CANCELADA') FROM rifas WHERE id = ?")
+            .param(rifaId).query(Boolean.class).single();
+    }
+
     public void insertarAnulacion(long boletaId, String motivo, long usuarioId) {
         jdbc.sql("INSERT INTO anulaciones (boleta_id, motivo, usuario_id) VALUES (?, ?, ?)")
             .param(boletaId).param(motivo).param(usuarioId).update();

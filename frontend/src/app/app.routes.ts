@@ -85,11 +85,36 @@ export const routes: Routes = [
         canActivate: [rolGuard('ADM')],
         loadComponent: () => import('./features/configuracion/configuracion.layout').then((m) => m.ConfiguracionLayout),
         children: [
-          { path: '', pathMatch: 'full', redirectTo: 'usuarios' },
+          { path: '', pathMatch: 'full', redirectTo: 'boleta' },
+          {
+            path: 'boleta',
+            title: 'Boleta · Tiqueo',
+            loadComponent: () => import('./features/configuracion/boleta.page').then((m) => m.BoletaPage),
+          },
+          {
+            path: 'general',
+            title: 'General · Tiqueo',
+            loadComponent: () => import('./features/configuracion/general.page').then((m) => m.GeneralPage),
+          },
+          {
+            path: 'impresora',
+            title: 'Impresora · Tiqueo',
+            loadComponent: () => import('./features/configuracion/impresora.page').then((m) => m.ImpresoraPage),
+          },
+          {
+            path: 'respaldos',
+            title: 'Respaldos · Tiqueo',
+            loadComponent: () => import('./features/configuracion/respaldos.page').then((m) => m.RespaldosPage),
+          },
           {
             path: 'usuarios',
             title: 'Usuarios · Tiqueo',
             loadComponent: () => import('./features/configuracion/usuarios.page').then((m) => m.UsuariosPage),
+          },
+          {
+            path: 'acceso',
+            title: 'Acceso desde otros dispositivos · Tiqueo',
+            loadComponent: () => import('./features/configuracion/acceso.page').then((m) => m.AccesoPage),
           },
           {
             path: 'auditoria',

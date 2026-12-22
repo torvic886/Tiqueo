@@ -228,7 +228,7 @@ Una fila por operación de "imprime N boletas" (D-11).
 | tipo | varchar(11) | NOT NULL, CHECK `IN ('ORIGINAL','REIMPRESION','PRUEBA')` |
 | numero_copia | smallint | NULL si es PRUEBA; si no, NOT NULL |
 | motivo | varchar(200) | Obligatorio si `tipo = 'REIMPRESION'` (CHECK) |
-| estado | varchar(10) | NOT NULL, CHECK `IN ('PENDIENTE','EN_PROCESO','IMPRESO','FALLIDO')` |
+| estado | varchar(10) | NOT NULL, CHECK `IN ('PENDIENTE','EN_PROCESO','IMPRESO','FALLIDO','CANCELADO')`. CANCELADO: se anuló la boleta, se vació la cola o se restauró un respaldo (F6) |
 | intentos | smallint | NOT NULL DEFAULT 0 |
 | estacion_id | bigint | FK → estaciones_impresion, NULL |
 | tomado_en | timestamptz | NULL |
@@ -243,7 +243,7 @@ Una fila por operación de "imprime N boletas" (D-11).
 - `UNIQUE (boleta_id, numero_copia)`: una copia corresponde a un solo trabajo. Un reintento reutiliza el mismo trabajo (RF-PRN-04).
 - CHECK de coherencia por tipo: un ORIGINAL tiene `numero_copia = 1`, una REIMPRESION `> 1` con motivo, y una PRUEBA no tiene boleta.
 
-**Índice parcial** para la cola: `(id) WHERE estado IN ('PENDIENTE','EN_PROCESO')`. La consulta del agente es instantánea aunque haya millones de trabajos históricos.
+**Índice parcial** para la cola: `(id) WHERE estado IN ('PENDIENTE','EN_PROCESO')`. La consulta del agente es instantánea aunque haya millones de trabajos históricos. Otro índice parcial, `(id) WHERE estado = 'FALLIDO'`, sirve para el aviso de la barra superior.
 
 ### 3.8 `estaciones_impresion`
 
@@ -254,10 +254,11 @@ Control de acceso del agente (RNF-10).
 | id | bigint identity | PK |
 | nombre | varchar(60) | NOT NULL, UNIQUE |
 | token_hash | varchar(100) | NOT NULL (el token nunca se guarda en claro) |
-| impresora_nombre | varchar(120) | NOT NULL (nombre de la impresora en Windows) |
+| impresora_nombre | varchar(120) | NOT NULL DEFAULT '' (nombre de la impresora en Windows; vacío hasta que el ADM la elige) |
 | activa | boolean | NOT NULL DEFAULT true |
-| ultimo_contacto | timestamptz | NULL. Se usa para "Agente sin conexión" (RF-PRN-08) |
 | creado_en | timestamptz | NOT NULL |
+
+El último contacto del agente (RF-PRN-08) se guarda en memoria: cambia cada 5 s y no hace falta conservarlo.
 
 ### 3.9 `anulaciones` (RF-HIS-03, RN-ANU)
 
@@ -436,6 +437,7 @@ Supuesto: 500 boletas al día durante un año ≈ 180 000 boletas y 190 000 trab
 | V5 | claves_firma, entregas, boletas, trabajos_impresion (sin la FK a estaciones, que llega en F6) y la vista `vista_boleta_impresion` |
 | V6 | anulaciones |
 | V7 | ganadores |
+| V8 | estaciones_impresion, estado CANCELADO en trabajos_impresion (F6) |
 | Siguiente libre | estaciones_impresion (F6) |
 
 Se agrupan por módulo para que cada fase de construcción traiga su propia migración.

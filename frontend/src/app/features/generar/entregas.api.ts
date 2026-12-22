@@ -1,7 +1,8 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
+import { SIN_AVISO } from '../../core/http/contexto';
 import { ConteoBoletas, DetalleEntrega, ResumenEntrega } from './entregas.models';
 
 /** Endpoints de /api/entregas (04_ARQUITECTURA §4). OPE y ADM; el OPE solo ve sus entregas. */
@@ -16,6 +17,11 @@ export class EntregasApi {
 
   detalle(id: number): Observable<DetalleEntrega> {
     return this.http.get<DetalleEntrega>(`${this.base}/${id}`);
+  }
+
+  /** Igual que {@link detalle}, para consultarlo repetidamente: no avisa si falla. */
+  seguimiento(id: number): Observable<DetalleEntrega> {
+    return this.http.get<DetalleEntrega>(`${this.base}/${id}`, { context: new HttpContext().set(SIN_AVISO, true) });
   }
 
   deHoy(rifaId: number, limite = 10): Observable<ResumenEntrega[]> {

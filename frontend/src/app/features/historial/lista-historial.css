@@ -1,5 +1,5 @@
 :host { display: block; }
-.contenedor-tabla { overflow-x: auto; transition: opacity 0.15s; }
+.contenedor-tabla { position: relative; overflow-x: auto; transition: opacity 0.15s; }
 .contenedor-tabla.cargando { opacity: 0.55; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 14px; border-bottom: 1px solid var(--color-borde); }
 .fuerte { font-weight: 600; }
@@ -13,8 +13,8 @@
 .vacio { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 44px 16px; color: var(--color-texto-2); text-align: center; }
 .vacio p { margin: 0; }
 
-/* Celular: cada fila es una tarjeta (D-36) */
-@media (max-width: 640px) {
+/* Celular y tablet vertical: cada fila es una tarjeta (D-36) */
+@media (max-width: 1080px) {
   .chips { flex-wrap: nowrap; overflow-x: auto; }
   .tq-tabla thead { display: none; }
   .tq-tabla, .tq-tabla tbody { display: block; }

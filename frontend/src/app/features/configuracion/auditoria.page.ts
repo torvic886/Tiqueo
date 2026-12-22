@@ -53,7 +53,7 @@ import { UsuariosApi } from './usuarios.api';
                 @for (e of r.elementos; track e.id) {
                   <tr>
                     <td class="tq-num">{{ e.ocurridoEn | date: 'dd/MM/yyyy HH:mm:ss' : zona }}</td>
-                    <td>{{ e.usuario ?? 'Sin identificar' }}</td>
+                    <td>{{ e.usuario ?? (e.entidad === 'RESPALDO' ? 'Tiqueo (automático)' : 'Sin identificar') }}</td>
                     <td><b>{{ accion(e.accion) }}</b></td>
                     <td>{{ e.referencia ?? '' }}</td>
                     <td class="detalle">{{ detalle(e.detalle) }}</td>

@@ -81,6 +81,38 @@ npm --prefix frontend start
 
 ---
 
+## Abrir Tiqueo desde un celular (opcional)
+
+El celular no usa el puerto 4200: entra por el backend, que muestra las pantallas ya compiladas.
+
+1. Compila las pantallas. Repítelo cada vez que cambien:
+   ```powershell
+   npm --prefix frontend run build
+   ```
+2. En Tiqueo, entra como administrador a **Configuración → Acceso** y enciende el interruptor. Hazlo solo en una red de confianza. Si Windows pregunta por el firewall, marca **solo redes privadas**.
+3. Sigue los pasos de esa pantalla: certificado, dirección y, si no conecta, red y firewall.
+4. Al terminar, apaga el interruptor.
+
+---
+
+## Imprimir sin impresora: el agente simulado (opcional)
+
+Sin el agente, las boletas quedan "En cola". En modo simulación, cada una se guarda como imagen en `deploy-dev\agente\boletas`.
+
+1. Con el backend encendido, abre otra terminal (terminal 4). Compila el agente, solo la primera vez o si cambió:
+   ```powershell
+   .\mvnw.cmd -pl agente package
+   ```
+2. Enciéndelo:
+   ```powershell
+   java -jar agente/target/tiqueo-agente.jar --config deploy-dev/agente.properties --simular deploy-dev/agente/boletas
+   ```
+3. La barra superior de Tiqueo debe decir **"Simulación"**. Para apagarlo, pulsa **`Ctrl + C`**.
+
+Necesita Java 21: compruébalo con `java -version`.
+
+---
+
 ## 6. Apagar todo
 
 1. En la terminal 3 (frontend), pulsa **`Ctrl + C`**.

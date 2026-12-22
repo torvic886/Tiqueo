@@ -13,6 +13,8 @@ import { AuthStore } from '../../core/auth/auth.store';
 import { problemaDe } from '../../core/models/api';
 import { FORMATO_FECHA_HORA, ZONA_COLOMBIA } from '../../shared/formato/formato';
 import { BADGE_IMPRESION, ETIQUETA_IMPRESION, numeroBoleta, rangoBoletas } from '../generar/entregas.models';
+import { ReimprimirDialogo } from '../impresion/reimprimir.dialogo';
+import { ImpresionApi } from '../../core/impresora/impresion.api';
 import { HistorialApi } from './historial.api';
 import { DetalleBoleta } from './historial.models';
 
@@ -20,7 +22,7 @@ import { DetalleBoleta } from './historial.models';
 @Component({
   selector: 'tq-boleta-detalle',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, FormsModule, RouterLink, Button, Dialog, Skeleton, Textarea],
+  imports: [DatePipe, FormsModule, RouterLink, Button, Dialog, Skeleton, Textarea, ReimprimirDialogo],
   // PrimeNG ignora Esc mientras haya un aviso (toast) por encima del diálogo.
   host: { '(document:keydown.escape)': 'escape()' },
   styles: `
@@ -95,9 +97,18 @@ import { DetalleBoleta } from './historial.models';
                 <p class="tq-ayuda">Sin trabajos de impresión.</p>
               }
             </div>
-            @if (auth.esAdmin() && !b.anulacion && !b.ganadora) {
-              <div class="flex justify-end">
-                <p-button label="Anular boleta…" severity="danger" [outlined]="true" (onClick)="pedirMotivo()" />
+            @if (!b.anulacion && !b.ganadora) {
+              <div class="flex flex-wrap justify-end gap-2">
+                @if (auth.esAdmin()) {
+                  <p-button label="Anular boleta…" severity="danger" [outlined]="true" (onClick)="pedirMotivo()" />
+                }
+                @if (b.trabajos.at(-1); as t) {
+                  @if (t.estado === 'FALLIDO' || t.estado === 'CANCELADO') {
+                    <p-button label="Reintentar impresión" [loading]="ocupado()" (onClick)="reintentar(b, t.id)" />
+                  } @else if (t.estado === 'IMPRESO') {
+                    <p-button label="Reimprimir…" [outlined]="true" (onClick)="reimprimiendo.set([b])" />
+                  }
+                }
               </div>
             }
           </div>
@@ -108,16 +119,18 @@ import { DetalleBoleta } from './historial.models';
         </div>
       }
     </p-dialog>
+    <tq-reimprimir [boletas]="reimprimiendo()" (cerrar)="reimprimiendo.set(null)" (hecho)="reimpresa()" />
   `,
 })
 export class BoletaDetalleDialogo {
   private readonly api = inject(HistorialApi);
+  private readonly impresion = inject(ImpresionApi);
   private readonly avisos = inject(MessageService);
   protected readonly auth = inject(AuthStore);
 
   readonly boletaId = input.required<number | null>();
   readonly cerrar = output<void>();
-  readonly anulada = output<void>();
+  readonly cambio = output<void>();
 
   protected readonly numero = numeroBoleta;
   protected readonly rango = rangoBoletas;
@@ -129,6 +142,7 @@ export class BoletaDetalleDialogo {
   protected readonly boleta = signal<DetalleBoleta | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly anulando = signal(false);
+  protected readonly reimprimiendo = signal<DetalleBoleta[] | null>(null);
   protected readonly ocupado = signal(false);
   protected readonly errorMotivo = signal<string | null>(null);
   protected motivo = '';
@@ -140,6 +154,7 @@ export class BoletaDetalleDialogo {
         this.boleta.set(null);
         this.error.set(null);
         this.anulando.set(false);
+        this.reimprimiendo.set(null);
         if (id !== null) {
           void this.cargar(id);
         }
@@ -148,7 +163,7 @@ export class BoletaDetalleDialogo {
   }
 
   protected escape(): void {
-    if (this.boletaId() !== null && !this.ocupado()) {
+    if (this.boletaId() !== null && !this.ocupado() && this.reimprimiendo() === null) {
       this.cerrar.emit();
     }
   }
@@ -173,13 +188,42 @@ export class BoletaDetalleDialogo {
       this.boleta.set(await firstValueFrom(this.api.anular(b.id, this.motivo)));
       this.anulando.set(false);
       this.avisos.add({ severity: 'success', summary: 'Boleta anulada', detail: `${numeroBoleta(b.numero)} · ${b.cliente}`, key: 'global' });
-      this.anulada.emit();
+      this.cambio.emit();
     } catch (e) {
       const problema = problemaDe(e);
       this.errorMotivo.set(problema.errores?.[0]?.mensaje ?? problema.detail);
     } finally {
       this.ocupado.set(false);
     }
+  }
+
+  protected reimpresa(): void {
+    this.reimprimiendo.set(null);
+    this.cambio.emit();
+    const id = this.boletaId();
+    if (id !== null) {
+      void this.cargar(id);
+    }
+  }
+
+  protected async reintentar(b: DetalleBoleta, trabajo: number): Promise<void> {
+    if (this.ocupado()) {
+      return;
+    }
+    this.ocupado.set(true);
+    try {
+      await firstValueFrom(this.impresion.reintentar(trabajo));
+      this.avisos.add({ severity: 'success', summary: 'De nuevo en la cola', detail: numeroBoleta(b.numero), key: 'global' });
+      this.cambio.emit();
+    } catch (e) {
+      const problema = problemaDe(e);
+      if (problema.status === 404 || problema.status === 409) {
+        this.avisos.add({ severity: 'warn', summary: 'No se reintentó', detail: problema.detail, key: 'global' });
+      }
+    } finally {
+      this.ocupado.set(false);
+    }
+    await this.cargar(b.id);
   }
 
   private async cargar(id: number): Promise<void> {

@@ -57,6 +57,13 @@
       <version>6.0.1</version>
     </dependency>
 
+    <!-- Autoridad de certificación propia para HTTPS en la red local (D-37); el JDK no sabe emitir certificados -->
+    <dependency>
+      <groupId>org.bouncycastle</groupId>
+      <artifactId>bcpkix-jdk18on</artifactId>
+      <version>1.87</version>
+    </dependency>
+
     <!-- Pruebas (08_PLAN_PRUEBAS) -->
     <dependency>
       <groupId>org.springframework.boot</groupId>

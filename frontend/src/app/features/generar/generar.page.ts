@@ -26,6 +26,9 @@ import { Message } from 'primeng/message';
 import { Skeleton } from 'primeng/skeleton';
 import { firstValueFrom } from 'rxjs';
 
+import { ImpresionApi } from '../../core/impresora/impresion.api';
+import { terminado } from '../../core/impresora/impresion.models';
+import { ImpresoraStore } from '../../core/impresora/impresora.store';
 import { problemaDe } from '../../core/models/api';
 import { RifaActivaStore } from '../../core/rifas/rifa-activa.store';
 import { RifasApi } from '../../core/rifas/rifas.api';
@@ -35,6 +38,8 @@ import { SoloDigitosDirective } from '../../shared/formato/solo-digitos.directiv
 import { ClienteFormulario, PATRON_CEDULA } from '../clientes/cliente-formulario';
 import { ClientesApi } from '../clientes/clientes.api';
 import { FichaCliente, NuevoCliente } from '../clientes/clientes.models';
+import { ConfiguracionApi } from '../configuracion/configuracion.api';
+import { BoletaReimprimible, ReimprimirDialogo } from '../impresion/reimprimir.dialogo';
 import { EntregasApi } from './entregas.api';
 import {
   BADGE_IMPRESION,
@@ -49,8 +54,8 @@ import {
 /** Momento del flujo F1 (05_FLUJOS). */
 type Paso = 'cedula' | 'buscando' | 'nuevo' | 'sinAutorizacion' | 'listo';
 
-/** Desde cuántas boletas se pide confirmar, por si fue un error al digitar (RF-GEN-06). */
-export const CONFIRMAR_DESDE = 21;
+/** Si no se pudo leer el ajuste de Configuración → General (RF-GEN-06). */
+const CONFIRMAR_MAYOR_A = 20;
 const CANTIDADES_RAPIDAS = [1, 2, 5, 10];
 const CLAVE_ULTIMO_PREMIO = 'tiqueo.ultimo-premio';
 const INTERVALO_SEGUIMIENTO_MS = 1500;
@@ -74,6 +79,7 @@ const INTERVALO_SEGUIMIENTO_MS = 1500;
     Message,
     Skeleton,
     ClienteFormulario,
+    ReimprimirDialogo,
     SoloDigitosDirective,
     LucidePrinter,
     LucideTicket,
@@ -88,6 +94,8 @@ export class GenerarPage {
   private readonly rifasApi = inject(RifasApi);
   private readonly clientesApi = inject(ClientesApi);
   private readonly entregasApi = inject(EntregasApi);
+  private readonly impresionApi = inject(ImpresionApi);
+  protected readonly impresora = inject(ImpresoraStore);
   private readonly confirmar = inject(ConfirmationService);
   private readonly avisos = inject(MessageService);
   private readonly router = inject(Router);
@@ -112,6 +120,8 @@ export class GenerarPage {
   /** Se digita como texto (solo dígitos); {@link valorCantidad} lo convierte. */
   protected readonly cantidad = new FormControl('1', { nonNullable: true, validators: [Validators.required, Validators.pattern(/^[1-9]\d*$/)] });
   private readonly cantidadTexto = signal('1');
+  /** Por encima de esta cantidad se pide confirmar, por si fue un error al digitar. */
+  private readonly confirmarMayorA = signal(CONFIRMAR_MAYOR_A);
   protected readonly valorCantidad = computed(() => Number(this.cantidadTexto()) || 0);
 
   protected readonly paso = signal<Paso>('cedula');
@@ -133,10 +143,19 @@ export class GenerarPage {
   protected readonly ultimas = signal<ResumenEntrega[] | null>(null);
   protected readonly siguienteNumero = signal<number | null>(null);
 
-  /** Cuántas boletas del lote ya terminaron de imprimirse (bien o mal). */
-  protected readonly loteTerminadas = computed(
-    () => this.lote()?.boletas.filter((b) => b.impresion === 'IMPRESO' || b.impresion === 'FALLIDO').length ?? 0,
+  /** Cuántas boletas del lote ya se imprimieron. */
+  protected readonly loteImpresas = computed(
+    () => this.lote()?.boletas.filter((b) => b.impresion === 'IMPRESO').length ?? 0,
   );
+  /** Las fallidas van primero: en un lote largo quedarían escondidas al final de la lista. */
+  protected readonly loteOrdenado = computed(() => {
+    const boletas = this.lote()?.boletas ?? [];
+    const fallida = (b: (typeof boletas)[number]) => b.impresion === 'FALLIDO';
+    return [...boletas.filter(fallida), ...boletas.filter((b) => !fallida(b))];
+  });
+  protected readonly loteFallidas = computed(() => this.lote()?.boletas.filter((b) => b.impresion === 'FALLIDO') ?? []);
+  protected readonly reimprimiendo = signal<readonly BoletaReimprimible[] | null>(null);
+  protected readonly resolviendo = signal(false);
   protected readonly loteImpreso = computed(() => {
     const lote = this.lote();
     return lote !== null && lote.boletas.every((b) => b.impresion === 'IMPRESO');
@@ -149,6 +168,7 @@ export class GenerarPage {
   private seguimiento: ReturnType<typeof setInterval> | null = null;
 
   constructor() {
+    inject(ConfiguracionApi).operacion().subscribe({ next: (o) => this.confirmarMayorA.set(o.confirmarCantidadMayorA), error: () => undefined });
     this.cantidad.valueChanges.subscribe((valor) => this.cantidadTexto.set(valor));
     // Al cambiar la rifa de trabajo: sus premios, sus entregas de hoy y una operación limpia.
     effect(() => {
@@ -182,6 +202,10 @@ export class GenerarPage {
       return;
     }
     const cedula = soloDigitos(this.cedula.value);
+    if (!cedula && this.loteImpreso()) {
+      this.salieronBien(); // Enter responde "Sí" sin soltar el teclado.
+      return;
+    }
     this.cedula.setValue(cedula);
     if (!PATRON_CEDULA.test(cedula)) {
       this.errorCedula.set('La cédula debe tener entre 4 y 10 dígitos.');
@@ -331,7 +355,7 @@ export class GenerarPage {
       this.cantidad.markAsTouched();
       return;
     }
-    if (cantidad >= CONFIRMAR_DESDE) {
+    if (cantidad > this.confirmarMayorA()) {
       this.confirmar.confirm({
         header: 'Confirmar cantidad',
         message: `¿Seguro que son ${cantidad} boletas?`,
@@ -385,25 +409,76 @@ export class GenerarPage {
     this.enfocarCedula();
   }
 
+  protected pedirReimprimir(): void {
+    this.reimprimiendo.set(this.lote()?.boletas.filter((b) => b.estado === 'EMITIDA') ?? null);
+  }
+
+  protected reimpresas(): void {
+    this.reimprimiendo.set(null);
+    const lote = this.lote();
+    if (lote) {
+      this.seguir(lote.id);
+    }
+    this.enfocarCedula();
+  }
+
+  /** Devuelve las fallidas a la cola con su mismo número, o las da por impresas si el papel sí salió (RF-GEN-10). */
+  protected async resolverFallidas(accion: 'reintentar' | 'confirmar'): Promise<void> {
+    const lote = this.lote();
+    if (!lote || this.resolviendo()) {
+      return;
+    }
+    this.resolviendo.set(true);
+    try {
+      for (const b of this.loteFallidas()) {
+        if (b.trabajoId !== null) {
+          await firstValueFrom(this.impresionApi[accion](b.trabajoId));
+        }
+      }
+    } catch (error) {
+      const problema = problemaDe(error);
+      if (problema.status === 404 || problema.status === 409) {
+        this.avisos.add({ severity: 'warn', summary: 'Revise la cola de impresión', detail: problema.detail, key: 'global' });
+      }
+    } finally {
+      this.resolviendo.set(false);
+      this.seguir(lote.id);
+      this.enfocarCedula();
+    }
+  }
+
+  /** Muestra otra vez una entrega de hoy, para resolver o reimprimir sus boletas. */
+  protected async verEntrega(id: number): Promise<void> {
+    try {
+      this.lote.set(await firstValueFrom(this.entregasApi.detalle(id)));
+      this.seguir(id);
+    } catch (error) {
+      this.avisos.add({ severity: 'error', summary: 'No se abrió la entrega', detail: problemaDe(error).detail, key: 'global' });
+    }
+  }
+
   // ───────────── seguimiento de impresión ─────────────
 
   /** Consulta el estado del lote mientras haya boletas sin terminar (RF-GEN-08, polling de 04_ARQUITECTURA §8). */
   private seguir(entregaId: number): void {
     this.detenerSeguimiento();
-    this.seguimiento = setInterval(async () => {
+    const consultar = async () => {
       try {
-        const actual = await firstValueFrom(this.entregasApi.detalle(entregaId));
+        const actual = await firstValueFrom(this.entregasApi.seguimiento(entregaId));
         if (this.lote()?.id !== entregaId) {
           return;
         }
         this.lote.set(actual);
-        if (actual.boletas.every((b) => b.impresion === 'IMPRESO' || b.impresion === 'FALLIDO')) {
+        if (actual.boletas.every((b) => terminado(b.impresion))) {
           this.detenerSeguimiento();
+          void this.cargarUltimas(actual.rifaId);
         }
       } catch {
-        this.detenerSeguimiento();
+        // Un corte breve no detiene el seguimiento: se intenta de nuevo en la siguiente vuelta.
       }
-    }, INTERVALO_SEGUIMIENTO_MS);
+    };
+    void consultar();
+    this.seguimiento = setInterval(() => void consultar(), INTERVALO_SEGUIMIENTO_MS);
   }
 
   private detenerSeguimiento(): void {
@@ -425,6 +500,13 @@ export class GenerarPage {
     } else if (evento.key === 'F9') {
       evento.preventDefault();
       this.solicitarGenerar();
+    } else if (evento.altKey && evento.key.toLowerCase() === 'r') {
+      evento.preventDefault();
+      if (this.loteFallidas().length) {
+        void this.resolverFallidas('reintentar');
+      } else if (this.loteImpreso()) {
+        this.pedirReimprimir();
+      }
     } else if (evento.key === 'Escape') {
       this.reiniciar();
     } else if (/^[1-9]$/.test(evento.key) && !this.escribiendo(evento)) {

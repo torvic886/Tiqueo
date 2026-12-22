@@ -1,0 +1,9 @@
+/* En celular y tablet vertical cada usuario es una ficha: la tabla no cabe. */
+@media (max-width: 960px) {
+  .tq-tabla thead { display: none; }
+  .tq-tabla, .tq-tabla tbody, .tq-tabla tr, .tq-tabla td { display: block; }
+  .tq-tabla tr { padding: 12px 14px; border-bottom: 1px solid var(--color-borde); }
+  .tq-tabla tr:last-child { border-bottom: 0; }
+  .tq-tabla td { padding: 2px 0; border: 0; text-align: left; }
+  .tq-tabla td:last-child { margin-left: -10px; white-space: normal; }
+}

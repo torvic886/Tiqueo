@@ -56,6 +56,20 @@ tiqueo:
     # D-42: límite de inicios de sesión fallidos por dirección IP, además del bloqueo por cuenta
     intentos-por-ip: 20
     ventana-ip: 15m
+  respaldos:
+    # RF-CFG-02: respaldo diario; la hora y la carpeta se cambian en Configuración → Respaldos
+    automatico: true
+    carpeta: ${TIQUEO_RESPALDOS:C:/ProgramData/Tiqueo/respaldos}
+    # Carpeta de pg_dump, pg_restore y psql; vacía si están en el PATH
+    programas: ${TIQUEO_PG_PROGRAMAS:}
+  impresion:
+    # 04_ARQUITECTURA §5: Tiqueo deja aquí el token y el agente lo lee
+    token: ${TIQUEO_AGENTE_TOKEN:C:/ProgramData/Tiqueo/config/agente.token}
+  acceso:
+    # D-37: HTTPS para celulares y tablets; se enciende en Configuración → Acceso
+    puerto: ${TIQUEO_PUERTO_RED:8443}
+    direccion: ${TIQUEO_DIRECCION_RED:0.0.0.0}
+    carpeta: ${TIQUEO_CERTIFICADOS:C:/ProgramData/Tiqueo/certificados}
 
 logging:
   level:

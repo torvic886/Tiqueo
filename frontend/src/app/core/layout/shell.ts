@@ -17,6 +17,8 @@ import { Menu } from 'primeng/menu';
 
 import { AuthStore } from '../auth/auth.store';
 import { InactividadService } from '../auth/inactividad.service';
+import { ImpresoraStore } from '../impresora/impresora.store';
+import { AvisoRespaldoStore } from '../respaldos/aviso-respaldo.store';
 import { RifaActivaStore } from '../rifas/rifa-activa.store';
 import { BloqueoPantalla } from './bloqueo-pantalla';
 import { BusquedaUniversal } from './busqueda-universal';
@@ -29,6 +31,8 @@ const DESTINOS = [
   { ruta: '/clientes', etiqueta: 'Clientes', exacto: false, principal: false },
   { ruta: '/reportes', etiqueta: 'Reportes', exacto: false, principal: false },
 ] as const;
+
+const REVISAR_RESPALDO_MS = 15 * 60_000;
 
 /**
  * Estructura de la aplicación: barra superior (rifa activa, destinos, búsqueda, impresora y usuario),
@@ -68,6 +72,8 @@ export class Shell implements OnInit {
   protected readonly destinos = DESTINOS;
   protected readonly buscando = signal(false);
   protected readonly rifaActiva = inject(RifaActivaStore);
+  protected readonly respaldo = inject(AvisoRespaldoStore);
+  protected readonly impresora = inject(ImpresoraStore);
   protected readonly menuUsuario: MenuItem[] = this.crearMenuUsuario();
 
   /** Rifas activas para elegir la de trabajo, y acceso a la lista completa. */
@@ -94,6 +100,12 @@ export class Shell implements OnInit {
   ngOnInit(): void {
     this.inactividad.vigilar(this.destroyRef);
     void this.rifaActiva.recargar();
+    this.impresora.vigilar(this.destroyRef, () => !this.inactividad.bloqueada());
+    if (this.auth.esAdmin()) {
+      void this.respaldo.recargar();
+      const reloj = setInterval(() => void this.respaldo.recargar(), REVISAR_RESPALDO_MS);
+      this.destroyRef.onDestroy(() => clearInterval(reloj));
+    }
   }
 
   /** Ctrl+K (o ⌘K) abre la búsqueda, salvo con la pantalla bloqueada o un diálogo abierto. */

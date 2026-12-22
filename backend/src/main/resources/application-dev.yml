@@ -9,6 +9,22 @@ spring:
 server:
   port: ${TIQUEO_PORT:8090}
 
+tiqueo:
+  respaldos:
+    carpeta: ../deploy-dev/respaldos
+    # En desarrollo los programas de PostgreSQL están dentro del contenedor
+    prefijo: [docker, exec, -i, -e, PGPASSWORD, tiqueo-dev-db-1]
+    servidor: localhost
+    puerto: 5432
+
+  impresion:
+    token: ../deploy-dev/agente/agente.token
+  acceso:
+    carpeta: ../deploy-dev/certificados
+  web:
+    # Pantallas compiladas con "npm run build", para abrir Tiqueo desde un celular
+    paginas: file:../frontend/dist/frontend/browser/
+
 logging:
   level:
     com.tiqueo: DEBUG

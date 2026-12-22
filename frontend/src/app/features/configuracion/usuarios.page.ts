@@ -27,6 +27,7 @@ type Dialogo = { tipo: 'nuevo' } | { tipo: 'editar'; usuario: VistaUsuario } | {
   imports: [DatePipe, ReactiveFormsModule, Button, Dialog, InputText, Message, SelectButton, ToggleSwitch, LucideUserPlus,
     EsqueletoTabla],
   templateUrl: './usuarios.page.html',
+  styleUrl: './usuarios.page.css',
 })
 export class UsuariosPage implements OnInit {
   private readonly api = inject(UsuariosApi);

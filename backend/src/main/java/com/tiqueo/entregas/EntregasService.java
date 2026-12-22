@@ -24,6 +24,7 @@ import com.tiqueo.firma.FirmaService;
 import com.tiqueo.firma.dominio.CodigoQr;
 import com.tiqueo.impresion.ImpresionService;
 import com.tiqueo.impresion.ImpresionService.EstadoImpresion;
+import com.tiqueo.impresion.ImpresionService.UltimoTrabajo;
 import com.tiqueo.rifas.RifasService;
 
 /**
@@ -58,8 +59,9 @@ public class EntregasService {
         this.clock = clock;
     }
 
+    /** {@code trabajoId} y {@code errorImpresion} son del trabajo de impresión más reciente. */
     public record BoletaEntregada(long id, long numero, String estado, int copia, EstadoImpresion impresion,
-                                  String qr) {
+                                  Long trabajoId, String errorImpresion, String qr) {
     }
 
     public record DetalleEntrega(long id, long rifaId, String rifa, long premioId, String premio, long clienteId,
@@ -118,12 +120,16 @@ public class EntregasService {
         FilaEntrega fila = entregas.entrega(id).filter(EntregasService::visible)
             .orElseThrow(() -> new ErrorNegocio(HttpStatus.NOT_FOUND, "ENTREGA_NO_ENCONTRADA", "La entrega no existe."));
         List<FilaBoleta> boletas = entregas.boletas(id);
-        Map<Long, EstadoImpresion> estados = impresion.estados(boletas.stream().map(FilaBoleta::id).toList());
+        Map<Long, UltimoTrabajo> trabajos = impresion.ultimos(boletas.stream().map(FilaBoleta::id).toList());
         String nombreQr = CodigoQr.nombreParaQr(fila.nombres(), fila.apellidos());
         List<BoletaEntregada> lista = boletas.stream()
-            .map(b -> new BoletaEntregada(b.id(), b.numero(), b.estado(), b.copia(), estados.get(b.id()),
-                firma.codigo(new CodigoQr(fila.rifaId(), b.numero(), fila.cedula(), nombreQr, b.copia(),
-                    b.claveFirmaId()))))
+            .map(b -> {
+                UltimoTrabajo t = trabajos.get(b.id());
+                return new BoletaEntregada(b.id(), b.numero(), b.estado(), b.copia(), t == null ? null : t.estado(),
+                    t == null ? null : t.id(), t == null ? null : t.error(),
+                    firma.codigo(new CodigoQr(fila.rifaId(), b.numero(), fila.cedula(), nombreQr, b.copia(),
+                        b.claveFirmaId())));
+            })
             .toList();
         return new DetalleEntrega(fila.id(), fila.rifaId(), fila.rifa(), fila.premioId(), fila.premio(),
             fila.clienteId(), fila.cedula(), fila.nombres() + " " + fila.apellidos(), fila.usuario(), fila.cantidad(),

@@ -140,6 +140,7 @@
       <div class="atajos tq-ayuda">
         <span><span class="tq-kbd">F2</span> cédula</span><span><span class="tq-kbd">F9</span> generar</span>
         <span><span class="tq-kbd">Esc</span> cancelar</span><span><span class="tq-kbd">1-9</span> premio</span>
+        <span><span class="tq-kbd">Alt R</span> reintentar o reimprimir</span>
       </div>
     </div>
 
@@ -157,18 +158,22 @@
           <h3>Impresión en curso</h3>
           @if (lote(); as l) {
             <span class="tq-badge" [class]="loteImpreso() ? 'tq-badge-ok' : 'tq-badge-pend'">
-              {{ loteTerminadas() }} de {{ l.boletas.length }}
+              {{ loteImpresas() }} de {{ l.boletas.length }}
             </span>
           } @else {
             <span class="tq-badge tq-badge-neutro">Sin lote activo</span>
           }
         </div>
         @if (lote(); as l) {
-          <div class="progreso"><i [style.width.%]="(loteTerminadas() / l.boletas.length) * 100"></i></div>
+          <div class="progreso"><i [style.width.%]="(loteImpresas() / l.boletas.length) * 100"></i></div>
           <ul class="lote">
-            @for (b of l.boletas; track b.id) {
+            @for (b of loteOrdenado(); track b.id) {
               <li>
-                <span class="tq-numero">{{ numero(b.numero) }}</span>
+                <span>
+                  <span class="tq-numero">{{ numero(b.numero) }}</span>
+                  @if (b.copia > 1) { <span class="tq-ayuda"> copia {{ b.copia }}</span> }
+                  @if (b.impresion === 'FALLIDO' && b.errorImpresion) { <small class="tq-error-campo block">{{ b.errorImpresion }}</small> }
+                </span>
                 @if (b.impresion; as estado) {
                   <span class="tq-badge" [class]="badgeImpresion[estado]">{{ etiquetaImpresion[estado] }}</span>
                 }
@@ -177,13 +182,24 @@
           </ul>
           @if (loteImpreso()) {
             <div class="salieron">
-              <span>¿Salieron bien las {{ l.boletas.length }} boletas?</span>
-              <p-button label="Sí" (onClick)="salieronBien()" />
+              <span>{{ l.boletas.length === 1 ? '¿Salió bien la boleta?' : '¿Salieron bien las ' + l.boletas.length + ' boletas?' }}</span>
+              <span class="flex flex-wrap gap-2">
+                <p-button [label]="l.boletas.length === 1 ? 'Reimprimir' : 'Reimprimir alguna'" severity="secondary" [text]="true" (onClick)="pedirReimprimir()" />
+                <p-button (onClick)="salieronBien()">Sí <span class="tq-kbd kbd-claro">⏎</span></p-button>
+              </span>
             </div>
-          } @else if (loteTerminadas() === 0) {
-            <p class="tq-ayuda px-[18px] pb-3 m-0">
-              Las boletas quedaron en la cola de impresión y se imprimirán cuando el agente de impresión las tome.
-            </p>
+          } @else if (loteFallidas().length; as n) {
+            <div class="fallaron" role="alert">
+              <span>{{ n === 1 ? '1 boleta no se imprimió.' : n + ' boletas no se imprimieron.' }} Conservan su número. Si el papel sí salió, no la reintente.</span>
+              <span class="flex flex-wrap gap-2">
+                <p-button label="Sí salió" severity="secondary" [text]="true" [disabled]="resolviendo()" (onClick)="resolverFallidas('confirmar')" />
+                <p-button [loading]="resolviendo()" (onClick)="resolverFallidas('reintentar')">Reintentar <span class="tq-kbd kbd-claro">Alt R</span></p-button>
+              </span>
+            </div>
+          } @else if (impresora.estado(); as e) {
+            @if (e.situacion !== 'LISTA') {
+              <p class="espera">{{ e.detalle }} Se imprimirán solas cuando esté lista.</p>
+            }
           }
         } @else {
           <div class="vacio">
@@ -201,7 +217,7 @@
           } @else {
             <ul class="ultimas">
               @for (e of lista; track e.id) {
-                <li>
+                <li role="button" tabindex="0" [attr.aria-label]="'Ver la entrega de ' + e.cliente" (click)="verEntrega(e.id)" (keydown.enter)="verEntrega(e.id)">
                   <div class="min-w-0">
                     <div class="font-semibold truncate">{{ e.cliente }}</div>
                     <div class="tq-ayuda m-0 truncate">{{ e.premio }} · {{ e.creadoEn | date: 'HH:mm' : zona }}</div>
@@ -228,3 +244,4 @@
   </div>
 }
 <p-confirmdialog />
+<tq-reimprimir [boletas]="reimprimiendo()" (cerrar)="reimprimiendo.set(null)" (hecho)="reimpresas()" />

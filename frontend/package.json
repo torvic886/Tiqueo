@@ -23,6 +23,7 @@
     "@primeuix/themes": "~2.0.3",
     "jsqr": "^1.4.0",
     "primeng": "21.1.10",
+    "qrcode-generator": "2.0.4",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
