@@ -65,6 +65,7 @@ Estados posibles: **APROBADA** (la decidiste tú), **PROPUESTA** (consecuencia q
 | D-49 | Las 6 decisiones de F10 (entregadas incluye anuladas, filtros comunes, alcance del operador, topes de 5 000 filas en PDF y 200 000 en Excel, cédula completa, gráfico por meses en periodos largos). | 01_DECISIONES «Decisiones de F10» | 2026-12-22 |
 | D-50 | Las 10 decisiones de F11 (restauración en una sola transacción sin base temporal ni reinicio, que reemplaza ese punto de D-33; cierre de sesiones; respaldo previo; retención por días y semanas con respaldo; 08:00 y reintento a la hora; carpeta y hora por equipo; respaldos sin cifrar; solo USB extraíbles; logo de 576 × 200 en blanco y negro; umbral de confirmación configurable). | 01_DECISIONES «Decisiones de F11» | 2026-12-22 |
 | D-51 | Las 9 decisiones de F12 (nombre del equipo en Windows en lugar de `tiqueo.local`, que reemplaza ese punto de D-37; certificado descargado por la misma dirección segura; autoridad limitada a redes privadas, con su clave fuera de los respaldos; interruptor propio de cada equipo; renovación al cambiar la IP; confirmación al encender; firewall con un comando que ejecuta el administrador; fichas en tablet y botones de 44 px). | Decisiones de F12 | 2026-12-22 |
+| D-52 | Las 10 decisiones de F6 (boleta interrumpida no se repite sola; "Sí salió"; estado Cancelada; restaurar cancela la cola; vaciar la cola; límites de la reimpresión; una boleta por vez y latido de 5 s, que reemplaza ese punto de D-33; Alt+R; clave del agente renovable; página de códigos 850, por confirmar en F1). | Decisiones de F6 | 2026-12-22 |
 
 ---
 
@@ -284,7 +285,7 @@ Detalles que no estaban en los documentos, o que cambian lo aprobado, y que se r
 8. **Tiqueo no cambia el firewall:** muestra el estado y el comando, que un administrador de Windows ejecuta una vez. Solo admite equipos de la misma red. En F13 lo hará el instalador.
 9. **En tablet vertical, Historial y Usuarios se ven como fichas,** no como tablas. En pantallas táctiles, los botones miden al menos 44 px.
 
-## Decisiones de F6 por aprobar
+## Decisiones de F6 (aprobadas el 2026-12-22, D-52)
 
 Detalles que no estaban en los documentos, o que cambian lo aprobado, y que se resolvieron al construir la fase:
 

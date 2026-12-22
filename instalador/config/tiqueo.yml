@@ -1,0 +1,32 @@
+# Configuración de Tiqueo en el negocio. El instalador reemplaza los valores entre @@ y la deja en
+# C:\ProgramData\Tiqueo\config, donde solo la leen los servicios y los administradores de Windows.
+spring:
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:@@PUERTO_BD@@/tiqueo
+    password: "@@CLAVE_APP@@"
+  flyway:
+    password: "@@CLAVE_OWNER@@"
+
+server:
+  port: @@PUERTO@@
+
+tiqueo:
+  respaldos:
+    carpeta: "@@DATOS@@/respaldos"
+    programas: "@@PROGRAMA@@/pgsql/bin"
+  impresion:
+    token: "@@DATOS@@/config/agente.token"
+  acceso:
+    carpeta: "@@DATOS@@/certificados"
+  web:
+    paginas: "file:///@@PROGRAMA@@/paginas/"
+
+# 04_ARQUITECTURA §9.4: un archivo por día, 30 días
+logging:
+  file:
+    name: "@@DATOS@@/logs/tiqueo.log"
+  logback:
+    rollingpolicy:
+      file-name-pattern: "@@DATOS@@/logs/tiqueo-%d{yyyy-MM-dd}.%i.log"
+      max-file-size: 20MB
+      max-history: 30

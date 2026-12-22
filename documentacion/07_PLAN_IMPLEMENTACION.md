@@ -101,7 +101,7 @@ flowchart LR
 | **Terminado cuando** | Un lote de 20 boletas se imprime completo. Las pruebas de fallo pasan: sin papel, impresora apagada, agente detenido a mitad de un lote, PC reiniciado. **Ningún número cambia y ningún trabajo se pierde.** |
 | **Requisitos** | RF-PRN-01 a 09, RF-BOL-01 a 04, RN-PRN-01 a 05, RNF-13 |
 | **Depende de** | F1 (resultados de la prueba física) |
-| **Estado (2026-12-22)** | **Construida en modo simulación; decisiones por aprobar** (01_DECISIONES, «Decisiones de F6»); **abierta hasta hacer F1**. Migración **V8**. Backend: 155 pruebas pasan (12 nuevas de impresión). Agente: 13. Frontend: 58. En el navegador, con el agente simulado: un lote de 20 en el que se detuvo el agente en la boleta 14 terminó con 20 impresas, una vez cada una y sin cambiar números; también sin papel, atasco con reintento, "Sí salió", reimpresión, clave renovada, Tiqueo reiniciado y vista de celular. **Pendiente (F1):** tildes, QR en papel, corte, logo, qué informa Windows sin papel o con la tapa abierta, y reiniciar el PC con la impresora real. |
+| **Estado (2026-12-22)** | **Construida en modo simulación; decisiones aprobadas (D-52)** (01_DECISIONES, «Decisiones de F6»); **abierta hasta hacer F1**. Migración **V8**. Backend: 155 pruebas pasan (12 nuevas de impresión). Agente: 13. Frontend: 58. En el navegador, con el agente simulado: un lote de 20 en el que se detuvo el agente en la boleta 14 terminó con 20 impresas, una vez cada una y sin cambiar números; también sin papel, atasco con reintento, "Sí salió", reimpresión, clave renovada, Tiqueo reiniciado y vista de celular. **Pendiente (F1):** tildes, QR en papel, corte, logo, qué informa Windows sin papel o con la tapa abierta, y reiniciar el PC con la impresora real. |
 
 ### F7 · Historial, anulaciones y auditoría (M)
 
@@ -165,6 +165,7 @@ flowchart LR
 | **Entregables** | `TiqueoSetup.exe` (Inno Setup, WinSW, jpackage y PostgreSQL en ZIP), procedimiento de actualización con respaldo previo, manual breve de uso y de recuperación. |
 | **Terminado cuando** | (1) La instalación funciona en un **Windows limpio** (máquina virtual) con 8 GB de RAM. (2) Una actualización simulada de la versión N a la N+1 conserva los datos. (3) El consumo total es menor de 1,5 GB. (4) **Piloto en el negocio:** una jornada real atendiendo clientes sin incidentes bloqueantes. |
 | **Requisitos** | D-30, RNF-06, RNF-07, RNF-19 |
+| **Estado (2026-12-22)** | **En curso.** Hecho sin descargar nada: `instalador/empaquetar.ps1` arma el programa con su propio Java (144 MB) y arrancó con una base vacía (Flyway V1 a V8, pantallas y agente simulado; unos 380 MB de RAM entre los dos, sin contar PostgreSQL). Manual en [09_MANUAL_DE_USO.md](09_MANUAL_DE_USO.md). **Por aprobar:** Java reducido con `jlink` en lugar de `jpackage`. **Pendiente:** descargar Inno Setup, WinSW y PostgreSQL para Windows, `TiqueoSetup.exe`, actualización, prueba en un Windows limpio y piloto. |
 
 ---
 
