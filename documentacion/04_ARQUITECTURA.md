@@ -160,7 +160,7 @@ Prefijo `/api`. JSON en UTF-8. Paginación `?page=&size=&sort=` en las listas. L
 | Entregas | `POST /entregas` · `GET /entregas?rifa=&limite=` (las de hoy) · `GET /entregas/historial?rifa=&premio=&cliente=&usuario=&q=&desde=&hasta=&pagina=&tamano=` · `GET /entregas/{id}` (con boletas, QR y estado de impresión) · `GET /entregas/conteo?cliente=&rifa=` | OPE y ADM (el OPE solo ve las suyas) |
 | Boletas | `GET /boletas?rifa=&premio=&cliente=&usuario=&q=&desde=&hasta=&estado=&pagina=&tamano=` · `GET /boletas/{id}` · `POST /boletas/{id}/reimprimir` · `POST /boletas/{id}/anular` · `POST /boletas/verificar` (contenido del QR) | Reimprimir: OPE y ADM. Anular: ADM |
 | Impresión | `GET /impresion/estado` (indicador de la barra) · `GET /impresion/trabajos?…` · `POST /impresion/trabajos/{id}/reintentar` · `POST /impresion/prueba` | Todos · prueba: ADM |
-| Sorteo | `POST /rifas/{id}/sorteo/validar` · `POST /rifas/{id}/sorteo/ganadores` · `GET /rifas/{id}/ganadores` · `GET /rifas/{id}/acta.pdf` | ADM |
+| Sorteo | `GET /rifas/{id}/sorteo` (premios, ganadores y registro) · `POST /rifas/{id}/sorteo/validar` · `POST /rifas/{id}/sorteo/ganadores` · `GET /rifas/{id}/acta.pdf` | ADM |
 | Reportes | `GET /reportes/{tipo}?formato=xlsx\|pdf&…` | ADM (el OPE solo ve los suyos) |
 | Búsqueda | Ctrl+K usa `GET /clientes` y `GET /boletas`; no tiene endpoint propio (F7) | Todos |
 | Configuración | `GET/PUT /configuracion` · `PUT /configuracion/logo` · `GET /respaldos` · `POST /respaldos` · `POST /respaldos/{id}/copiar-usb` · `POST /respaldos/{id}/restaurar` · `GET /auditoria` | ADM |

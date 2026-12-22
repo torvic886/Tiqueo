@@ -281,6 +281,7 @@ La anulación cambia `boletas.estado` a `ANULADA` y se registra aquí **en la mi
 | boleta_id | bigint | NOT NULL, **UNIQUE**: una boleta gana una sola vez |
 | cliente_id | bigint | NOT NULL |
 | numero_copia | smallint | NOT NULL: la copia que salió de la urna |
+| verificado_qr | boolean | NOT NULL: `false` si se digitó el número y no se comprobó la firma; consta en el acta |
 | usuario_id | bigint | NOT NULL, FK → usuarios |
 | creado_en | timestamptz | NOT NULL |
 
@@ -433,10 +434,9 @@ Supuesto: 500 boletas al día durante un año ≈ 180 000 boletas y 190 000 trab
 | V3 | `usuarios.password_temporal_vence_en` |
 | V4 | rifas, premios |
 | V5 | claves_firma, entregas, boletas, trabajos_impresion (sin la FK a estaciones, que llega en F6) y la vista `vista_boleta_impresion` |
-| V3 | rifas, premios |
-| V4 | entregas, boletas, claves_firma, anulaciones |
-| V5 | estaciones_impresion, trabajos_impresion |
-| V6 | ganadores |
+| V6 | anulaciones |
+| V7 | ganadores |
+| Siguiente libre | estaciones_impresion (F6) |
 
 Se agrupan por módulo para que cada fase de construcción traiga su propia migración.
 

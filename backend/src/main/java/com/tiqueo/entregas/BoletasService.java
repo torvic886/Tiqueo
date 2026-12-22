@@ -73,12 +73,12 @@ public class BoletasService {
         DetalleBoleta b = historial.detalle(id, usuarioVisible()).orElseThrow(BoletasService::noEncontrada);
         return new DetalleBoleta(b.id(), b.numero(), b.estado(), b.copia(), b.rifaId(), b.rifa(), b.premio(),
             b.clienteId(), b.cedula(), b.cliente(), b.entregaId(), b.entregaCantidad(), b.entregaDesde(),
-            b.entregaHasta(), b.usuario(), b.creadoEn(), b.anulacion(), impresion.trabajos(id));
+            b.entregaHasta(), b.usuario(), b.creadoEn(), b.anulacion(), b.ganadora(), impresion.trabajos(id));
     }
 
     /**
      * Anula una boleta (RF-HIS-03). No se puede deshacer y su número no se reutiliza (RN-ANU-01, RN-NUM-02).
-     * Que la boleta no sea ganadora (RN-ANU-02) se comprobará aquí cuando exista el sorteo (F8).
+     * Una boleta ganadora no se anula (RN-ANU-02).
      */
     @Transactional
     public DetalleBoleta anular(long id, String motivoSolicitado) {
@@ -90,6 +90,10 @@ public class BoletasService {
             throw ErrorNegocio.validacion(Map.of("motivo", "Máximo " + MAXIMO_MOTIVO + " caracteres."));
         }
         DetalleBoleta boleta = historial.detalle(id, usuarioVisible()).orElseThrow(BoletasService::noEncontrada);
+        if (historial.bloquearYVerSiGano(id)) {
+            throw new ErrorNegocio(HttpStatus.CONFLICT, "BOLETA_GANADORA",
+                "La boleta ganó un premio: no se puede anular.");
+        }
         if (!historial.marcarAnulada(id)) {
             throw new ErrorNegocio(HttpStatus.CONFLICT, "BOLETA_YA_ANULADA", "La boleta ya estaba anulada.");
         }

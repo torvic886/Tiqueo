@@ -212,6 +212,19 @@ Detalles que no estaban en los documentos y que se resolvieron al construir Hist
 7. **La auditoría no muestra datos técnicos** (identificadores internos) y es de solo lectura también para el administrador.
 8. **Quedan para otras fases:** la pestaña "Cola de impresión", el filtro "Reimpresas" y reimprimir (F6); impedir que se anule una boleta ganadora (F8, cuando existan los ganadores); exportar (F10); "Verificar boleta" en Ctrl+K (F8).
 
+## Decisiones de F8 por aprobar
+
+Detalles que no estaban en los documentos y que se resolvieron al construir el sorteo:
+
+1. **Un ganador registrado no se puede cambiar ni borrar.** Antes de registrarlo, Tiqueo muestra los datos y pide confirmar.
+2. **Con un ganador registrado, la rifa ya no se puede reabrir** para entregar más boletas. Sí se puede cancelar, con motivo.
+3. **Un premio sin boletas vigentes no impide terminar el sorteo.** La rifa queda "Sorteada" cuando todos los premios que tienen boletas tienen ganador, y el acta indica que ese premio quedó sin ganador.
+4. **Se puede sortear un día distinto al programado**, con un aviso en la pantalla. El acta lleva la fecha programada y la hora real.
+5. **El acta solo se descarga cuando el sorteo terminó.** Incluye la cédula completa de los ganadores y espacio para la firma del responsable y de un testigo.
+6. **"Verificar boleta" solo acepta el QR, no el número digitado.** Con el número no se comprueba nada, y permitiría a un operador consultar datos de cualquier participante.
+7. **Escanear nunca confirma al ganador:** hay que pulsar "Confirmar ganador". Así, un segundo escaneo accidental no registra a nadie.
+8. **Los PDF se hacen con OpenPDF** (licencia libre LGPL/MPL) en la versión 3.0.x, porque la 4 exige Java 25. También se usará en los reportes de F10. El QR se lee con `jsQR` (Apache 2.0), sin internet.
+
 ## Preguntas que siguen abiertas
 
 | ID | Pregunta | Impacto |

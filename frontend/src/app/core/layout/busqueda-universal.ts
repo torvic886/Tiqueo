@@ -94,7 +94,7 @@ export class BusquedaUniversal {
 
   private readonly acciones = computed<Resultado[]>(() => {
     const accion = (titulo: string, ...ruta: string[]): Resultado => ({ grupo: 'Acciones', titulo, pista: 'Ir', ruta });
-    const comunes = [accion('Generar boletas', '/'), accion('Historial', '/historial'), accion('Rifas y premios', '/rifas'), accion('Clientes', '/clientes')];
+    const comunes = [accion('Generar boletas', '/'), accion('Historial', '/historial'), accion('Rifas y premios', '/rifas'), accion('Clientes', '/clientes'), accion('Verificar boleta', '/verificar')];
     return this.auth.esAdmin()
       ? [...comunes, accion('Usuarios', '/configuracion', 'usuarios'), accion('Auditoría', '/configuracion', 'auditoria')]
       : comunes;

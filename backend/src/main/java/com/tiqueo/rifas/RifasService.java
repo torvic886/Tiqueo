@@ -26,6 +26,7 @@ import com.tiqueo.rifas.dominio.EstadoRifa;
 import com.tiqueo.rifas.dominio.Premio;
 import com.tiqueo.rifas.dominio.Rifa;
 import com.tiqueo.rifas.infra.BoletasDePremioJdbc;
+import com.tiqueo.rifas.infra.GanadoresDeRifaJdbc;
 import com.tiqueo.rifas.infra.PremioRepository;
 import com.tiqueo.rifas.infra.RifaRepository;
 
@@ -42,12 +43,14 @@ public class RifasService {
     private final RifaRepository rifas;
     private final PremioRepository premios;
     private final BoletasDePremioJdbc boletasDePremio;
+    private final GanadoresDeRifaJdbc ganadores;
     private final AuditoriaService auditoria;
     private final Clock clock;
 
     RifasService(RifaRepository rifas, PremioRepository premios, BoletasDePremioJdbc boletasDePremio,
-                 AuditoriaService auditoria, Clock clock) {
+                 GanadoresDeRifaJdbc ganadores, AuditoriaService auditoria, Clock clock) {
         this.boletasDePremio = boletasDePremio;
+        this.ganadores = ganadores;
         this.rifas = rifas;
         this.premios = premios;
         this.auditoria = auditoria;
@@ -122,13 +125,18 @@ public class RifasService {
     /** Cambia el estado según RN-RIF-02. Cancelar una rifa con boletas exige un motivo (05_FLUJOS F7). */
     @Transactional
     public DetalleRifa cambiarEstado(Long id, EstadoRifa nuevo, String motivo, int versionEsperada) {
-        Rifa rifa = obtener(id);
+        // Bloquea la rifa: no se puede reabrir mientras se registra un ganador.
+        Rifa rifa = rifas.bloquear(id).orElseThrow(RifasService::rifaNoEncontrada);
         verificarVersion(rifa.getVersion(), versionEsperada);
         EstadoRifa actual = rifa.getEstado();
         if (!actual.transicionesManuales().contains(nuevo)) {
             throw new ErrorNegocio(HttpStatus.CONFLICT, "TRANSICION_INVALIDA", nuevo == EstadoRifa.SORTEADA
                 ? "La rifa queda sorteada cuando se registra el ganador de todos sus premios."
                 : "Una rifa " + actual.etiqueta() + " no puede quedar " + nuevo.etiqueta() + ".");
+        }
+        if (nuevo == EstadoRifa.ACTIVA && ganadores.tieneGanadores(id)) {
+            throw new ErrorNegocio(HttpStatus.CONFLICT, "RIFA_CON_GANADORES",
+                "El sorteo ya empezó: la rifa tiene ganadores y no se puede reabrir.");
         }
         if (nuevo == EstadoRifa.ACTIVA && premios.contarVigentes(id) == 0) {
             throw new ErrorNegocio(HttpStatus.CONFLICT, "RIFA_SIN_PREMIOS",
@@ -235,7 +243,37 @@ public class RifasService {
         }
     }
 
+    /** El sorteo solo se hace con la rifa CERRADA: ya no se entregan más boletas (RN-GAN-05). */
+    @Transactional(readOnly = true)
+    public void verificarCerradaParaSorteo(Long id) {
+        verificarCerrada(obtener(id));
+    }
+
+    /** Como {@link #verificarCerradaParaSorteo}, y bloquea la rifa hasta el final de la transacción. */
+    @Transactional
+    public void bloquearParaSorteo(Long id) {
+        verificarCerrada(rifas.bloquear(id).orElseThrow(RifasService::rifaNoEncontrada));
+    }
+
+    /** CERRADA → SORTEADA, cuando el módulo de sorteo registró el último ganador (RF-GAN-06). */
+    @Transactional
+    public void marcarSorteada(Long id) {
+        Rifa rifa = obtener(id);
+        verificarCerrada(rifa);
+        rifa.cambiarEstado(EstadoRifa.SORTEADA, clock.instant());
+        auditoria.registrar("RIFA_SORTEADA", ENTIDAD_RIFA, id, Map.of());
+        rifas.flush();
+    }
+
     // ───────────── apoyo ─────────────
+
+    private static void verificarCerrada(Rifa rifa) {
+        if (rifa.getEstado() != EstadoRifa.CERRADA) {
+            throw new ErrorNegocio(HttpStatus.CONFLICT, "RIFA_NO_CERRADA", rifa.getEstado() == EstadoRifa.ACTIVA
+                ? "Para sortear, primero cierre la rifa: no se podrán entregar más boletas."
+                : "Una rifa " + rifa.getEstado().etiqueta() + " no se puede sortear.");
+        }
+    }
 
     private List<ResumenRifa> resumir(List<Rifa> lista) {
         Map<Long, Long> conteos = lista.isEmpty() ? Map.of()
@@ -251,6 +289,9 @@ public class RifasService {
                 p.getVersion()))
             .toList();
         List<EstadoRifa> transiciones = new ArrayList<>(rifa.getEstado().transicionesManuales());
+        if (rifa.getEstado() == EstadoRifa.CERRADA && ganadores.tieneGanadores(rifa.getId())) {
+            transiciones.remove(EstadoRifa.ACTIVA);
+        }
         return new DetalleRifa(rifa.getId(), rifa.getNombre(), rifa.getDescripcion(), rifa.getFechaSorteo(),
             rifa.getAutorizacion(), rifa.getEstado(), rifa.getUltimoNumero(), rifa.tieneBoletas(), rifa.getCreadoEn(),
             rifa.getActualizadoEn(), rifa.getVersion(), lista, transiciones);

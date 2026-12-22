@@ -95,6 +95,7 @@ export interface DetalleBoleta {
   entregaHasta: number;
   usuario: string;
   creadoEn: string;
+  ganadora: boolean;
   anulacion: { motivo: string; usuario: string; creadoEn: string } | null;
   trabajos: TrabajoImpresion[];
 }

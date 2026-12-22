@@ -51,6 +51,17 @@ export const routes: Routes = [
         loadComponent: () => import('./features/rifas/rifa-ficha.page').then((m) => m.RifaFichaPage),
       },
       {
+        path: 'rifas/:id/sorteo',
+        title: 'Sorteo · Tiqueo',
+        canActivate: [rolGuard('ADM')],
+        loadComponent: () => import('./features/sorteo/sorteo.page').then((m) => m.SorteoPage),
+      },
+      {
+        path: 'verificar',
+        title: 'Verificar boleta · Tiqueo',
+        loadComponent: () => import('./features/verificar/verificar.page').then((m) => m.VerificarPage),
+      },
+      {
         path: 'clientes',
         title: 'Clientes · Tiqueo',
         loadComponent: () => import('./features/clientes/clientes.page').then((m) => m.ClientesPage),

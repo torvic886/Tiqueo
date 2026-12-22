@@ -22,6 +22,9 @@
         @if (r.estado === 'ACTIVA' && rifaActiva.rifa()?.id !== r.id) {
           <p-button label="Usar como rifa de trabajo" severity="secondary" [outlined]="true" (onClick)="usarDeTrabajo()" />
         }
+        @if (auth.esAdmin() && (r.estado === 'CERRADA' || r.estado === 'SORTEADA')) {
+          <p-button [label]="r.estado === 'CERRADA' ? 'Ir al sorteo' : 'Ver sorteo y acta'" [routerLink]="['/rifas', r.id, 'sorteo']" />
+        }
         @if (editable()) {
           <p-button label="Editar" severity="secondary" [outlined]="true" (onClick)="abrirEdicion()" />
         }

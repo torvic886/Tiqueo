@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, numberAttribute, signal, untracked, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { Button } from 'primeng/button';
 import { LucideSearch } from '@lucide/angular';
 import { DatePicker } from 'primeng/datepicker';
 import { InputText } from 'primeng/inputtext';
@@ -29,7 +30,7 @@ interface Opcion {
 @Component({
   selector: 'tq-historial-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, DatePicker, InputText, Select, LucideSearch, BoletasLista, EntregasLista, BoletaDetalleDialogo, EntregaDetalleDialogo],
+  imports: [FormsModule, RouterLink, Button, DatePicker, InputText, Select, LucideSearch, BoletasLista, EntregasLista, BoletaDetalleDialogo, EntregaDetalleDialogo],
   templateUrl: './historial.page.html',
   styleUrl: './historial.page.css',
 })

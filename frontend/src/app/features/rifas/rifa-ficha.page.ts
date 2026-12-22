@@ -99,7 +99,7 @@ export class RifaFichaPage {
       .map((estado) => ({
         estado,
         etiqueta: estado === 'ACTIVA' ? (r.estado === 'CERRADA' ? 'Reabrir' : 'Activar rifa') : 'Cerrar rifa',
-        severidad: estado === 'ACTIVA' ? 'primary' : 'secondary',
+        severidad: estado === 'ACTIVA' && r.estado === 'BORRADOR' ? 'primary' : 'secondary',
       }));
   });
 
@@ -123,7 +123,7 @@ export class RifaFichaPage {
       ACTIVA: r.estado === 'CERRADA'
         ? 'Se podrán entregar boletas de nuevo.'
         : 'Desde ahora se podrán entregar boletas de esta rifa.',
-      CERRADA: 'No se entregarán más boletas. Podrá reabrirla mientras no se haya sorteado.',
+      CERRADA: 'No se entregarán más boletas. Podrá reabrirla mientras no haya ganadores.',
     };
     this.confirmar.confirm({
       header: `${accion.etiqueta}: ${r.nombre}`,

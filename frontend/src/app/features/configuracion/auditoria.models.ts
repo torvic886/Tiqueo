@@ -27,6 +27,11 @@ export const ENTIDADES = [
 
 const ACCIONES: Record<string, string> = {
   BOLETA_ANULADA: 'Boleta anulada',
+  BOLETA_VERIFICADA: 'Boleta verificada',
+  SORTEO_BOLETA_DEVUELTA: 'Sorteo: boleta devuelta a la urna',
+  SORTEO_BOLETA_RECHAZADA: 'Sorteo: boleta rechazada',
+  GANADOR_REGISTRADO: 'Ganador registrado',
+  RIFA_SORTEADA: 'Rifa sorteada',
   ENTREGA_CREADA: 'Boletas entregadas',
   CLIENTE_CREADO: 'Cliente registrado',
   CLIENTE_EDITADO: 'Cliente editado',
@@ -55,6 +60,23 @@ const ACCIONES: Record<string, string> = {
   DESBLOQUEO_FALLIDO: 'Desbloqueo fallido',
 };
 
+/** Códigos que guarda el servidor, en palabras. */
+const VALORES: Record<string, string> = {
+  BORRADOR: 'borrador',
+  ACTIVA: 'activa',
+  CERRADA: 'cerrada',
+  SORTEADA: 'sorteada',
+  CANCELADA: 'cancelada',
+  VALIDA: 'válida',
+  NO_ES_TIQUEO: 'código ajeno a Tiqueo',
+  FIRMA_INVALIDA: 'firma inválida',
+  NO_EXISTE: 'no existe',
+  OTRA_RIFA: 'es de otra rifa',
+  ANULADA: 'anulada',
+  COPIA_SUPERADA: 'copia superada',
+  OTRO_PREMIO: 'premio distinto',
+};
+
 const CAMPOS: Record<string, string> = {
   numero: 'Número',
   cantidad: 'Cantidad',
@@ -71,6 +93,9 @@ const CAMPOS: Record<string, string> = {
   rol: 'Rol',
   activo: 'Activo',
   minutos: 'Minutos',
+  premio: 'Premio',
+  conQr: 'Con QR',
+  resultado: 'Resultado',
   fechaSorteo: 'Fecha del sorteo',
   descripcion: 'Descripción',
   autorizacion: 'Autorización',
@@ -105,5 +130,5 @@ function valor(v: unknown): string {
   if (Array.isArray(v)) {
     return v.map((x) => CAMPOS[String(x)]?.toLowerCase() ?? String(x)).join(', ');
   }
-  return typeof v === 'object' ? JSON.stringify(v) : String(v);
+  return typeof v === 'object' ? JSON.stringify(v) : VALORES[String(v)] ?? String(v);
 }

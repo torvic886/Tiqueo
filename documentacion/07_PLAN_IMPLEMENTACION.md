@@ -118,6 +118,7 @@ flowchart LR
 | **Entregables** | Migración **V7**. Pantalla de sorteo (flujo F5 de los flujos), validaciones (firma, anulada, copia superada y otro premio), registro del ganador, paso a SORTEADA, acta PDF, pantalla Verificar boleta y lectura con la cámara. |
 | **Terminado cuando** | Un simulacro con boletas impresas reales cubre todos los casos: válida, de otro premio, copia superada, anulada y QR falsificado a mano. El acta PDF refleja el simulacro. Mientras no haya impresora (D-45), el simulacro se hace con el QR en pantalla y se repite con boletas impresas al cerrar F6. |
 | **Requisitos** | RF-GAN-01 a 08, RN-GAN-01 a 05, RF-CFG-09 |
+| **Estado (2026-12-22)** | **Construida; falta aprobar sus decisiones** (01_DECISIONES, «Decisiones de F8 por aprobar»). Backend: 95 pruebas pasan (8 nuevas del sorteo: sorteo completo con acta, boletas falsas, anuladas, superadas, inexistentes y de otra rifa, **un solo ganador con registros simultáneos**, una boleta no puede quedar ganadora y anulada a la vez, permisos). Frontend: 39 pruebas pasan. Probado en el navegador en PC y celular con el QR de una boleta sintética y una cámara simulada. **Pendiente:** el simulacro con boletas impresas (al cerrar F6), un lector USB real (con teclado en español puede cambiar `|` y `=`: hay que configurarlo) y la cámara de un celular real (necesita HTTPS, F12). |
 
 ### F9 · Importación Excel (M)
 
@@ -132,7 +133,7 @@ flowchart LR
 
 | | |
 |---|---|
-| **Entregables** | Pantalla de Reportes con indicadores y gráfico, los 8 reportes en Excel (Apache POI) y PDF (JasperReports u OpenPDF, según lo que resulte más simple al implementar), y el filtro "solo lo propio" para OPE. |
+| **Entregables** | Pantalla de Reportes con indicadores y gráfico, los 8 reportes en Excel (Apache POI) y PDF (OpenPDF, el mismo del acta de F8), y el filtro "solo lo propio" para OPE. |
 | **Terminado cuando** | Cada reporte cuadra con el conteo de la base de datos sobre datos sintéticos conocidos. |
 | **Requisitos** | RF-REP-01 a 09 |
 
@@ -178,5 +179,5 @@ flowchart LR
 
 1. **El orden de las fases** (F2 a F13), con **F1 en cuanto la impresora esté conectada**. Clientes (F3) va antes que Rifas (F4) para que las migraciones Flyway V2 y V3 se apliquen en orden.
 2. **La definición de "terminado"** de la sección 1.
-3. **Los reportes PDF:** elegir entre JasperReports y OpenPDF al implementar F10, según cuál resulte más simple.
+3. **Los reportes PDF:** se eligió OpenPDF al construir el acta del sorteo (F8).
 4. **Piloto de una jornada** como último criterio antes de usar Tiqueo en producción.

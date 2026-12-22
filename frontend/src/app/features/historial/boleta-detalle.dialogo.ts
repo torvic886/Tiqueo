@@ -65,6 +65,7 @@ import { DetalleBoleta } from './historial.models';
               } @else {
                 <span class="tq-badge tq-badge-ok">Emitida</span>
               }
+              @if (b.ganadora) { <span class="tq-badge tq-badge-ok">Ganadora</span> }
               @if (b.copia > 1) { <span class="tq-badge tq-badge-pend">Copia {{ b.copia }}</span> }
             </div>
             @if (b.anulacion; as a) {
@@ -94,7 +95,7 @@ import { DetalleBoleta } from './historial.models';
                 <p class="tq-ayuda">Sin trabajos de impresión.</p>
               }
             </div>
-            @if (auth.esAdmin() && !b.anulacion) {
+            @if (auth.esAdmin() && !b.anulacion && !b.ganadora) {
               <div class="flex justify-end">
                 <p-button label="Anular boleta…" severity="danger" [outlined]="true" (onClick)="pedirMotivo()" />
               </div>

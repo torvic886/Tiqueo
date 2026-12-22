@@ -5,7 +5,7 @@ import java.util.Set;
 
 /**
  * Ciclo de vida de una rifa (RN-RIF-02, 05_FLUJOS F7). SORTEADA no se elige a mano: se alcanza al registrar
- * el ganador de todos los premios (F7).
+ * el ganador de todos los premios (F8).
  */
 public enum EstadoRifa {
     BORRADOR, ACTIVA, CERRADA, SORTEADA, CANCELADA;

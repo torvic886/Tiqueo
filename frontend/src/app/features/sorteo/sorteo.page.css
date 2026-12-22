@@ -1,0 +1,30 @@
+.volver { display: inline-flex; align-items: center; gap: 6px; color: var(--color-texto-2); text-decoration: none; font-size: 13px; }
+.volver:hover { color: var(--color-accion-600); }
+.acta { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 8px; background: var(--color-accion);
+        color: #fff; font-weight: 600; text-decoration: none; }
+.acta:hover { background: var(--color-accion-600); }
+.columnas { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; gap: 20px; align-items: start; }
+.columnas.una { grid-template-columns: 1fr; }
+h2 { margin: 0; padding: 14px 18px; font-size: 15px; font-weight: 650; border-bottom: 1px solid var(--color-borde); }
+.premios > div { display: flex; flex-direction: column; gap: 10px; padding: 14px; }
+.premio { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; text-align: left; font: inherit; color: inherit;
+          border: 1px solid var(--color-borde-2); border-radius: 10px; background: #fff; }
+button.premio { cursor: pointer; }
+button.premio:hover:enabled { border-color: var(--color-accion); }
+button.premio:disabled { cursor: default; opacity: .65; }
+button.premio[aria-checked='true'] { border-color: var(--color-accion); background: var(--color-accion-50); opacity: 1; }
+.premio > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.premio small { color: var(--color-texto-2); font-size: 12.5px; }
+.premio.ganado { border-color: transparent; background: var(--color-ok-bg); }
+.copa { width: 22px; height: 22px; flex-shrink: 0; color: var(--color-ok); }
+.orden { display: grid; place-items: center; width: 26px; height: 26px; flex-shrink: 0; border-radius: 7px; background: var(--color-noche-800);
+         color: #fff; font-size: 13px; font-weight: 600; }
+.aviso { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--color-pend-bg); color: var(--color-pend); }
+.evento { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 11px 18px; border-bottom: 1px solid var(--color-borde); }
+.evento:last-child { border-bottom: 0; }
+.hora, .texto { color: var(--color-texto-2); font-size: 13px; }
+.vacio { margin: 0; padding: 20px 18px; color: var(--color-texto-2); }
+
+@media (max-width: 860px) {
+  .columnas { grid-template-columns: 1fr; }
+}

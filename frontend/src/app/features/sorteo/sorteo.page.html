@@ -1,0 +1,124 @@
+@if (error(); as mensaje) {
+  <section class="tq-tarjeta p-10 text-center">
+    <p class="m-0 mb-4 text-[var(--color-texto-2)]">{{ mensaje }}</p>
+    <p-button label="Volver a Rifas" severity="secondary" [outlined]="true" routerLink="/rifas" />
+  </section>
+} @else if (sorteo(); as s) {
+  <section class="flex flex-col gap-5">
+    <a [routerLink]="['/rifas', s.rifaId]" class="volver"><svg lucideArrowLeft class="h-4 w-4"></svg> {{ s.rifa }}</a>
+    <header class="tq-cabecera">
+      <div>
+        <h1>Sorteo</h1>
+        <p>
+          {{ s.rifa }} · {{ s.fechaSorteo | date: 'dd/MM/yyyy' : 'UTC' }} ·
+          {{ s.boletasEnUrna.toLocaleString('es-CO') }} {{ s.boletasEnUrna === 1 ? 'boleta' : 'boletas' }} en la urna
+        </p>
+      </div>
+      @if (s.estado === 'SORTEADA') {
+        <a class="acta" [href]="urlActa(s.rifaId)" download><svg lucideDownload class="h-4 w-4"></svg> Descargar acta PDF</a>
+      }
+    </header>
+
+    @if (s.estado === 'ACTIVA') {
+      <section class="tq-tarjeta p-6 flex flex-col items-start gap-4">
+        <p class="m-0">Para sortear, primero cierre la rifa: no se podrán entregar más boletas.</p>
+        <p-button label="Cerrar rifa" [loading]="ocupado()" (onClick)="cerrarRifa()" />
+      </section>
+    } @else if (s.estado === 'BORRADOR' || s.estado === 'CANCELADA') {
+      <p-message severity="info">Una rifa {{ s.estado === 'BORRADOR' ? 'en borrador' : 'cancelada' }} no se puede sortear.</p-message>
+    } @else {
+      @if (s.estado === 'SORTEADA') {
+        <p-message severity="success">El sorteo terminó. La rifa quedó sorteada.</p-message>
+      } @else if (fechaDistinta()) {
+        <p-message severity="warn">Hoy no es la fecha programada del sorteo ({{ s.fechaSorteo | date: 'dd/MM/yyyy' : 'UTC' }}).</p-message>
+      }
+      <div class="columnas" [class.una]="s.estado === 'SORTEADA'">
+        <section class="tq-tarjeta premios">
+          <h2>{{ s.estado === 'SORTEADA' ? 'Ganadores' : 'Premio que se sortea' }}</h2>
+          <div [attr.role]="s.estado === 'CERRADA' ? 'radiogroup' : null" aria-label="Premio que se sortea">
+            @for (p of s.premios; track p.id) {
+              @if (p.ganador; as g) {
+                <div class="premio ganado">
+                  <svg lucideTrophy class="copa"></svg>
+                  <div>
+                    <b>{{ p.nombre }}</b>
+                    <span><span class="tq-numero">{{ numero(g.numero) }}</span> · {{ g.cliente }}</span>
+                    <small>C.C. {{ g.cedula }} · {{ g.telefono | telefono }} · {{ g.creadoEn | date: 'dd/MM/yyyy HH:mm' : zona }}</small>
+                    @if (!g.verificadoQr) { <small>Número digitado, sin comprobar la firma</small> }
+                  </div>
+                </div>
+              } @else {
+                <button type="button" class="premio" role="radio" [attr.aria-checked]="premio()?.id === p.id"
+                        [disabled]="s.estado !== 'CERRADA' || p.boletas === 0 || ocupado()" (click)="elegir(p)">
+                  <span class="orden">{{ p.orden }}</span>
+                  <div>
+                    <b>{{ p.nombre }}</b>
+                    <small>{{ p.boletas === 0 ? 'Sin boletas: no se puede sortear' : p.boletas.toLocaleString('es-CO') + (p.boletas === 1 ? ' boleta' : ' boletas') + ' · sin ganador' }}</small>
+                  </div>
+                </button>
+              }
+            }
+          </div>
+        </section>
+
+        @if (s.estado === 'CERRADA') {
+          <div class="flex flex-col gap-4 min-w-0">
+            @if (premio(); as p) {
+              <tq-lector-qr titulo="Escanee la boleta sacada de la urna" ayuda="o digite el número y pulse Enter (sin comprobar la firma)"
+                            marcador="000000" (leido)="revisar($event)" />
+              <div aria-live="polite">
+                @if (revision(); as r) {
+                  <tq-resultado-revision [revision]="r">
+                    @if (r.motivo === 'VALIDA') {
+                      <p class="m-0">Gana el premio <b>{{ p.nombre }}</b>. Al confirmar, no se puede deshacer.</p>
+                      @if (!r.conQr) {
+                        <p class="aviso">
+                          Verificación sin QR: confirme la boleta a la vista.
+                          @if ((r.boleta?.copiaVigente ?? 1) > 1) {
+                            El papel debe decir <b>REIMPRESIÓN</b> y ser la copia {{ r.boleta?.copiaVigente }}.
+                          }
+                          Quedará anotado en el acta.
+                        </p>
+                      }
+                      <div class="flex flex-wrap gap-2">
+                        <p-button severity="success" [loading]="ocupado()" (onClick)="confirmar()">
+                          <svg lucideTrophy class="h-4 w-4"></svg> Confirmar ganador
+                        </p-button>
+                        <p-button label="Cancelar" severity="secondary" [outlined]="true" [disabled]="ocupado()" (onClick)="limpiar()" />
+                      </div>
+                    }
+                  </tq-resultado-revision>
+                }
+              </div>
+            } @else {
+              <p-message severity="warn">Ningún premio pendiente tiene boletas vigentes.</p-message>
+            }
+          </div>
+        }
+      </div>
+
+      <section class="tq-tarjeta registro">
+        <h2>Registro del sorteo</h2>
+        @for (e of s.eventos; track $index) {
+          <div class="evento">
+            <span class="tq-num hora">{{ e.ocurridoEn | date: 'dd/MM HH:mm:ss' : zona }}</span>
+            <span class="tq-numero">{{ e.numero === null ? '—' : numero(e.numero) }}</span>
+            @switch (e.accion) {
+              @case ('GANADOR_REGISTRADO') { <span class="tq-badge tq-badge-ok">Ganadora</span> }
+              @case ('SORTEO_BOLETA_DEVUELTA') { <span class="tq-badge tq-badge-pend">Devuelta a la urna</span> }
+              @default { <span class="tq-badge tq-badge-err">Rechazada</span> }
+            }
+            <span class="texto">{{ e.motivo ? e.motivo + ' · ' : '' }}se sorteaba {{ e.premio }}</span>
+          </div>
+        } @empty {
+          <p class="vacio">Aquí quedará cada boleta devuelta, rechazada o ganadora. Todo aparece en el acta.</p>
+        }
+      </section>
+    }
+  </section>
+} @else {
+  <div role="status" aria-label="Cargando" class="flex flex-col gap-4">
+    <p-skeleton width="160px" height="28px" /><p-skeleton width="min(360px, 80%)" height="16px" />
+    <div class="columnas"><p-skeleton height="180px" /><p-skeleton height="240px" /></div>
+  </div>
+}

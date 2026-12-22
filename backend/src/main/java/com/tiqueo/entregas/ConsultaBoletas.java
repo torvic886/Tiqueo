@@ -55,6 +55,7 @@ public final class ConsultaBoletas {
     public record DetalleBoleta(long id, long numero, String estado, int copia, long rifaId, String rifa,
                                 String premio, long clienteId, String cedula, String cliente, long entregaId,
                                 int entregaCantidad, long entregaDesde, long entregaHasta, String usuario,
-                                Instant creadoEn, Anulacion anulacion, List<Trabajo> trabajos) {
+                                Instant creadoEn, Anulacion anulacion, boolean ganadora,
+                                List<Trabajo> trabajos) {
     }
 }

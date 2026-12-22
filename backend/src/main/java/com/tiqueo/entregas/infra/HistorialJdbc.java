@@ -99,7 +99,8 @@ public class HistorialJdbc {
                 SELECT b.id, b.numero, b.estado, b.copia_actual, b.rifa_id, r.nombre AS rifa, p.nombre AS premio,
                        b.cliente_id, c.cedula, c.nombres || ' ' || c.apellidos AS cliente, e.id AS entrega_id,
                        e.cantidad, e.numero_desde, e.numero_hasta, u.nombre_completo AS usuario, b.creado_en,
-                       a.motivo, ua.nombre_completo AS anulada_por, a.creado_en AS anulada_en
+                       a.motivo, ua.nombre_completo AS anulada_por, a.creado_en AS anulada_en,
+                       EXISTS (SELECT 1 FROM ganadores g WHERE g.boleta_id = b.id) AS ganadora
                 """ + DESDE_BOLETAS + """
                  JOIN rifas r    ON r.id = b.rifa_id
                  JOIN premios p  ON p.id = b.premio_id
@@ -115,8 +116,18 @@ public class HistorialJdbc {
                 f.getTimestamp("creado_en").toInstant(),
                 f.getString("motivo") == null ? null : new Anulacion(f.getString("motivo"),
                     f.getString("anulada_por"), f.getTimestamp("anulada_en").toInstant()),
-                List.of()))
+                f.getBoolean("ganadora"), List.of()))
             .optional();
+    }
+
+    /**
+     * Bloquea la boleta y dice si ganó un premio. Son dos instrucciones a propósito: la segunda ve al ganador
+     * que otra transacción acabe de confirmar mientras esta esperaba el bloqueo.
+     */
+    public boolean bloquearYVerSiGano(long boletaId) {
+        jdbc.sql("SELECT id FROM boletas WHERE id = ? FOR UPDATE").param(boletaId).query(Long.class).single();
+        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM ganadores WHERE boleta_id = ?)").param(boletaId)
+            .query(Boolean.class).single();
     }
 
     /** Pasa la boleta a ANULADA. {@code false} si ya lo estaba: dos anulaciones simultáneas no pasan ambas. */

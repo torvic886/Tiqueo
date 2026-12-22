@@ -3,6 +3,7 @@
     <h1>Historial</h1>
     <p>{{ auth.esAdmin() ? 'Boletas y entregas de todos los operadores.' : 'Boletas y entregas que usted ha hecho.' }}</p>
   </div>
+  <p-button label="Verificar boleta" severity="secondary" [outlined]="true" routerLink="/verificar" />
 </header>
 
 <section class="tq-tarjeta">

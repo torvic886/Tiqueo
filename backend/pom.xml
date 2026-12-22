@@ -43,6 +43,13 @@
       <scope>runtime</scope>
     </dependency>
 
+    <!-- Acta del sorteo en PDF (RF-GAN-07). La 4.x exige Java 25; la 3.0.x es la línea para Java 21. -->
+    <dependency>
+      <groupId>com.github.librepdf</groupId>
+      <artifactId>openpdf</artifactId>
+      <version>3.0.8</version>
+    </dependency>
+
     <!-- Pruebas (08_PLAN_PRUEBAS) -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
