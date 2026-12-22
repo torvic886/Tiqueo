@@ -1,0 +1,74 @@
+<header class="tq-cabecera">
+  <div>
+    <h1>Reportes</h1>
+    <p>{{ auth.esAdmin() ? 'Boletas de todos los operadores.' : 'Boletas que usted ha entregado.' }} Los filtros también se aplican a las descargas.</p>
+  </div>
+</header>
+
+<section class="tq-tarjeta filtros" aria-label="Filtros">
+  <p-select [options]="rifas()" optionLabel="nombre" optionValue="id" placeholder="Rifa: todas" [showClear]="true"
+            ariaLabel="Rifa" appendTo="body" [ngModel]="rifa()" (ngModelChange)="elegirRifa($event)" />
+  <p-select [options]="premios()" optionLabel="nombre" optionValue="id" placeholder="Premio: todos" [showClear]="true"
+            ariaLabel="Premio" appendTo="body" [disabled]="rifa() === null" [ngModel]="premio()" (ngModelChange)="premio.set($event)" />
+  <p-datepicker selectionMode="range" [readonlyInput]="true" [showButtonBar]="true" placeholder="Cualquier fecha" ariaLabel="Fechas"
+                dateFormat="dd/mm/yy" appendTo="body" [fluid]="true" [ngModel]="fechas()" (ngModelChange)="fechas.set($event)" />
+  @if (auth.esAdmin()) {
+    <p-select [options]="operadores()" optionLabel="nombre" optionValue="id" placeholder="Operador: todos" [showClear]="true"
+              ariaLabel="Operador" appendTo="body" [ngModel]="operador()" (ngModelChange)="operador.set($event)" />
+  }
+  <input pInputText type="search" inputmode="numeric" placeholder="Cédula" aria-label="Cédula" [fluid]="true" autocomplete="off"
+         [value]="texto()" (input)="escribir($any($event.target).value)" />
+</section>
+
+@if (error()) {
+  <section class="tq-tarjeta vacio">
+    <p>No se pudieron cargar los indicadores.</p>
+    <p-button label="Reintentar" [outlined]="true" (onClick)="cargar()" />
+  </section>
+} @else {
+  <div class="indicadores" [class.cargando]="cargando() && resumen()">
+    @if (tarjetas(); as lista) {
+      @for (t of lista; track t.nombre) {
+        <div class="tq-tarjeta indicador"><span>{{ t.nombre }}</span><b>{{ t.valor }}</b><small>{{ t.nota }}</small></div>
+      }
+    } @else {
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="tq-tarjeta indicador"><p-skeleton width="60%" /><p-skeleton width="45%" height="2rem" /><p-skeleton width="50%" /></div>
+      }
+    }
+  </div>
+}
+
+<div class="cuerpo">
+  @if (!error()) {
+    <section class="tq-tarjeta" [class.cargando]="cargando() && resumen()">
+      <h2>Boletas entregadas por {{ resumen()?.agrupacion === 'MES' ? 'mes' : 'día' }}</h2>
+      @if (resumen(); as r) {
+        @if (r.serie.length) {
+          <tq-grafico-boletas [serie]="r.serie" [agrupacion]="r.agrupacion" />
+        } @else {
+          <div class="vacio"><p>No hay boletas con estos filtros.</p></div>
+        }
+      } @else {
+        <div class="p-4"><p-skeleton height="200px" /></div>
+      }
+    </section>
+  }
+
+  <section class="tq-tarjeta">
+    <h2>Descargar</h2>
+    <ul>
+      @for (r of reportes; track r.ruta) {
+        <li>
+          <div><b>{{ r.titulo }}</b><span>{{ r.descripcion }}</span></div>
+          <div class="acciones">
+            <p-button label="Excel" size="small" severity="secondary" [outlined]="true" [ariaLabel]="r.titulo + ' en Excel'"
+                      [loading]="descargando() === r.ruta + '.xlsx'" [disabled]="descargando() !== null" (onClick)="descargar(r, 'xlsx')" />
+            <p-button label="PDF" size="small" severity="secondary" [outlined]="true" [ariaLabel]="r.titulo + ' en PDF'"
+                      [loading]="descargando() === r.ruta + '.pdf'" [disabled]="descargando() !== null" (onClick)="descargar(r, 'pdf')" />
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+</div>

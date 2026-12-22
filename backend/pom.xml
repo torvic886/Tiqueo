@@ -50,6 +50,13 @@
       <version>3.0.8</version>
     </dependency>
 
+    <!-- Importación de clientes desde Excel, .xlsx y .xls (RF-IMP) -->
+    <dependency>
+      <groupId>org.apache.poi</groupId>
+      <artifactId>poi-ooxml</artifactId>
+      <version>6.0.1</version>
+    </dependency>
+
     <!-- Pruebas (08_PLAN_PRUEBAS) -->
     <dependency>
       <groupId>org.springframework.boot</groupId>

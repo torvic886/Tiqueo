@@ -22,6 +22,11 @@ spring:
       hibernate.jdbc.time_zone: UTC
   jackson:
     time-zone: America/Bogota
+  servlet:
+    multipart:
+      # RN-IMP-03: archivos de hasta 10 MB
+      max-file-size: 10MB
+      max-request-size: 11MB
 
 server:
   address: 127.0.0.1
@@ -29,6 +34,9 @@ server:
   error:
     include-stacktrace: never
     include-message: never
+  tomcat:
+    # Deja llegar la respuesta "archivo muy grande" en lugar de cortar la conexión
+    max-swallow-size: 30MB
   servlet:
     session:
       timeout: 8h

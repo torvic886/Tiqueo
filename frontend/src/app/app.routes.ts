@@ -2,8 +2,6 @@ import { Routes } from '@angular/router';
 
 import { authGuard, bienvenidaGuard, invitadoGuard, rolGuard } from './core/auth/auth.guards';
 
-const pendiente = () => import('./shared/ui/pantalla-pendiente').then((m) => m.PantallaPendiente);
-
 /** Rutas (04_ARQUITECTURA §8.2). Todas las pantallas se cargan de forma diferida. */
 export const routes: Routes = [
   {
@@ -67,6 +65,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/clientes/clientes.page').then((m) => m.ClientesPage),
       },
       {
+        path: 'clientes/importar',
+        title: 'Importar clientes · Tiqueo',
+        canActivate: [rolGuard('ADM')],
+        loadComponent: () => import('./features/clientes/importacion/importacion.page').then((m) => m.ImportacionPage),
+      },
+      {
         path: 'clientes/:id',
         title: 'Cliente · Tiqueo',
         loadComponent: () => import('./features/clientes/cliente-ficha.page').then((m) => m.ClienteFichaPage),
@@ -74,8 +78,7 @@ export const routes: Routes = [
       {
         path: 'reportes',
         title: 'Reportes · Tiqueo',
-        loadComponent: pendiente,
-        data: { titulo: 'Reportes', descripcion: 'Indicadores y exportación a Excel y PDF.', fase: 'F10' },
+        loadComponent: () => import('./features/reportes/reportes.page').then((m) => m.ReportesPage),
       },
       {
         path: 'configuracion',

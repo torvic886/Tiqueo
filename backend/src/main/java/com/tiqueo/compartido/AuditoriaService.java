@@ -26,6 +26,11 @@ public class AuditoriaService {
         registrarComo(SesionActual.usuarioId().orElse(null), accion, entidad, entidadId, detalle);
     }
 
+    /** Registra la misma acción sobre varios registros, con el detalle de cada uno (operaciones en bloque). */
+    public void registrarVarios(String accion, String entidad, Map<Long, ? extends Map<String, ?>> detallePorId) {
+        auditoriaJdbc.insertarVarios(SesionActual.usuarioId().orElse(null), accion, entidad, detallePorId);
+    }
+
     /** Registra el evento a nombre de un usuario explícito (por ejemplo, durante el inicio de sesión). */
     public void registrarComo(Long usuarioId, String accion, String entidad, Long entidadId, Map<String, ?> detalle) {
         auditoriaJdbc.insertar(usuarioId, accion, entidad, entidadId, detalle);

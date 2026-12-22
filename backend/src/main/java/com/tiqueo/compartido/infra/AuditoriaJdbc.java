@@ -40,4 +40,20 @@ public class AuditoriaJdbc {
             .param("detalle", detalleJson)
             .update();
     }
+
+    /** Un evento por identificador, en una sola sentencia. */
+    public void insertarVarios(Long usuarioId, String accion, String entidad,
+                               Map<Long, ? extends Map<String, ?>> detallePorId) {
+        if (detallePorId.isEmpty()) {
+            return;
+        }
+        Long[] ids = detallePorId.keySet().toArray(Long[]::new);
+        String[] detalles = detallePorId.values().stream().map(json::writeValueAsString).toArray(String[]::new);
+        jdbc.sql("""
+                INSERT INTO auditoria (ocurrido_en, usuario_id, accion, entidad, entidad_id, detalle)
+                SELECT ?, ?, ?, ?, f.id, CAST(f.detalle AS jsonb)
+                  FROM unnest(CAST(? AS bigint[]), CAST(? AS text[])) AS f(id, detalle)""")
+            .param(OffsetDateTime.now(clock)).param(usuarioId).param(accion).param(entidad).param(ids)
+            .param(detalles).update();
+    }
 }

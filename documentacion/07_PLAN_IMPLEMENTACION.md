@@ -118,7 +118,7 @@ flowchart LR
 | **Entregables** | Migración **V7**. Pantalla de sorteo (flujo F5 de los flujos), validaciones (firma, anulada, copia superada y otro premio), registro del ganador, paso a SORTEADA, acta PDF, pantalla Verificar boleta y lectura con la cámara. |
 | **Terminado cuando** | Un simulacro con boletas impresas reales cubre todos los casos: válida, de otro premio, copia superada, anulada y QR falsificado a mano. El acta PDF refleja el simulacro. Mientras no haya impresora (D-45), el simulacro se hace con el QR en pantalla y se repite con boletas impresas al cerrar F6. |
 | **Requisitos** | RF-GAN-01 a 08, RN-GAN-01 a 05, RF-CFG-09 |
-| **Estado (2026-12-22)** | **Construida; falta aprobar sus decisiones** (01_DECISIONES, «Decisiones de F8 por aprobar»). Backend: 95 pruebas pasan (8 nuevas del sorteo: sorteo completo con acta, boletas falsas, anuladas, superadas, inexistentes y de otra rifa, **un solo ganador con registros simultáneos**, una boleta no puede quedar ganadora y anulada a la vez, permisos). Frontend: 39 pruebas pasan. Probado en el navegador en PC y celular con el QR de una boleta sintética y una cámara simulada. **Pendiente:** el simulacro con boletas impresas (al cerrar F6), un lector USB real (con teclado en español puede cambiar `|` y `=`: hay que configurarlo) y la cámara de un celular real (necesita HTTPS, F12). |
+| **Estado (2026-12-22)** | **Construida; decisiones aprobadas (D-47)** (01_DECISIONES, «Decisiones de F8»). Backend: 95 pruebas pasan (8 nuevas del sorteo: sorteo completo con acta, boletas falsas, anuladas, superadas, inexistentes y de otra rifa, **un solo ganador con registros simultáneos**, una boleta no puede quedar ganadora y anulada a la vez, permisos). Frontend: 39 pruebas pasan. Probado en el navegador en PC y celular con el QR de una boleta sintética y una cámara simulada. **Pendiente:** el simulacro con boletas impresas (al cerrar F6), un lector USB real (con teclado en español puede cambiar `|` y `=`: hay que configurarlo) y la cámara de un celular real (necesita HTTPS, F12). |
 
 ### F9 · Importación Excel (M)
 
@@ -128,6 +128,7 @@ flowchart LR
 | **Terminado cuando** | Un archivo de prueba con todos los casos (nuevas, iguales, con cambios, duplicadas, incompletas, inválidas, XLS antiguo, archivo dañado y archivo demasiado grande) da el resultado esperado. **No se sobrescribe nada sin una decisión.** |
 | **Requisitos** | RF-IMP-01 a 07, RN-IMP-01 a 03, RNF-12 |
 | **Necesita de ti** | Un Excel de ejemplo **con datos ficticios** y la estructura real (P-16). |
+| **Estado (2026-12-22)** | **Construida; decisiones aprobadas (D-48)** (01_DECISIONES, «Decisiones de F9»). No necesitó migración: la tabla `importaciones` existe desde V2. Backend: 106 pruebas pasan (11 nuevas: todas las clases de fila, nada se sobrescribe sin decisión, cliente editado durante la revisión, doble confirmación, `.xls` antiguo, archivos dañados o maliciosos, límites y permisos). Con 50 000 filas, leer y revisar tarda unos 2,4 s y guardar unos 2,9 s. Frontend: 44 pruebas pasan. Probado en el navegador en PC y, hasta la vista previa, en celular. **Pendiente:** probar con un archivo con la estructura real del negocio (P-16). |
 
 ### F10 · Reportes (M)
 
@@ -136,6 +137,7 @@ flowchart LR
 | **Entregables** | Pantalla de Reportes con indicadores y gráfico, los 8 reportes en Excel (Apache POI) y PDF (OpenPDF, el mismo del acta de F8), y el filtro "solo lo propio" para OPE. |
 | **Terminado cuando** | Cada reporte cuadra con el conteo de la base de datos sobre datos sintéticos conocidos. |
 | **Requisitos** | RF-REP-01 a 09 |
+| **Estado (2026-12-22)** | **Construida; decisiones aprobadas (D-49)** (01_DECISIONES, «Decisiones de F10»). Sin migración: solo consultas. Backend: 115 pruebas pasan (8 nuevas: cada reporte cuadra con datos conocidos, hora de Colombia, PDF, permisos y topes). Con 200 000 boletas, los indicadores tardan 0,3 s y el Excel completo 6 s. Frontend: 47 pruebas pasan. Probado en el navegador en PC y celular. De paso se corrigió la barra superior, que se salía de la pantalla a 1366 px. **Pendiente:** el reporte de impresión solo tendrá resultados reales al cerrar F6. |
 
 ### F11 · Configuración y respaldos (M)
 

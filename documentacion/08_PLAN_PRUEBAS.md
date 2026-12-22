@@ -122,7 +122,7 @@ Cada fase registra en la documentación técnica **qué se ejecutó y el resulta
 ## 6. Datos de prueba
 
 - **Generador de datos sintéticos** (perfil `dev`): 50 000 clientes ficticios, 3 rifas en distintos estados y 20 000 boletas, para pruebas de rendimiento y para la revisión visual.
-- **Archivos Excel de prueba** versionados en el repositorio, con todos los casos de F9 (y uno `.xls` antiguo).
+- **Archivos Excel de prueba** generados por las propias pruebas (`ImportacionApiTest`), con todos los casos de F9 (y uno `.xls` antiguo).
 - **Archivos de referencia del agente:** los bytes esperados de cada tipo de boleta (original, reimpresión y prueba), para detectar cambios no deseados en la plantilla.
 
 ---

@@ -11,7 +11,7 @@
   </div>
   <div class="flex gap-2">
     @if (auth.esAdmin()) {
-      <p-button severity="secondary" [outlined]="true" [disabled]="true" title="La importación desde Excel llega en la fase F9">
+      <p-button severity="secondary" [outlined]="true" routerLink="/clientes/importar" aria-label="Importar Excel">
         <svg lucideUpload class="h-4 w-4"></svg>
         <span class="max-sm:hidden">Importar Excel</span>
       </p-button>

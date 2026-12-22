@@ -46,6 +46,7 @@ public class ConsultaAuditoriaJdbc {
                                                 FROM boletas WHERE id = a.entidad_id)
                          WHEN 'ENTREGA' THEN (SELECT c.nombres || ' ' || c.apellidos FROM entregas e
                                                 JOIN clientes c ON c.id = e.cliente_id WHERE e.id = a.entidad_id)
+                         WHEN 'IMPORTACION' THEN (SELECT archivo_nombre FROM importaciones WHERE id = a.entidad_id)
                        END AS referencia,
                        a.detalle::text AS detalle
                   FROM auditoria a LEFT JOIN usuarios u ON u.id = a.usuario_id

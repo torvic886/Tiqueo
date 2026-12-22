@@ -1,0 +1,199 @@
+<section class="flex flex-col gap-5">
+  <a routerLink="/clientes" class="volver"><svg lucideArrowLeft class="h-4 w-4"></svg> Clientes</a>
+  <header class="tq-cabecera m-0">
+    <div>
+      <h1>Importar clientes desde Excel</h1>
+      @if (archivo(); as a) {
+        <p>{{ a.nombre }} · hoja «{{ a.hoja }}» · {{ n(a.totalFilas) }} {{ a.totalFilas === 1 ? 'fila' : 'filas' }}</p>
+      } @else {
+        <p>Nada se guarda hasta que revise y confirme.</p>
+      }
+    </div>
+    @if (paso() === 2 || paso() === 3) {
+      <p-button label="Cancelar" severity="secondary" [outlined]="true" [disabled]="ocupado()" (onClick)="reiniciar()" />
+    }
+  </header>
+
+  <ol class="pasos" aria-label="Pasos de la importación">
+    @for (nombre of pasos; track nombre; let i = $index) {
+      <li [class.hecho]="paso() > i + 1 || paso() === 4" [class.actual]="paso() === i + 1 && paso() !== 4" [attr.aria-current]="paso() === i + 1 ? 'step' : null">
+        <i>{{ paso() > i + 1 || paso() === 4 ? '✓' : i + 1 }}</i><span>{{ nombre }}</span>
+      </li>
+    }
+  </ol>
+
+  @if (error(); as mensaje) {
+    <p-message severity="error">{{ mensaje }}</p-message>
+  }
+
+  @switch (paso()) {
+    @case (1) {
+      <label class="zona" [class.encima]="arrastrando()" [class.ocupada]="ocupado()"
+             (dragover)="$event.preventDefault(); arrastrando.set(true)" (dragleave)="arrastrando.set(false)" (drop)="soltar($event)">
+        <input #campo type="file" class="sr-only" accept=".xlsx,.xls" [disabled]="ocupado()" (change)="elegir(campo)" />
+        <svg lucideFileSpreadsheet class="h-9 w-9 text-[var(--color-accion)]"></svg>
+        <b role="status">{{ ocupado() ? 'Leyendo el archivo…' : 'Elija un archivo de Excel o arrástrelo aquí' }}</b>
+        <span class="tq-ayuda m-0">.xlsx o .xls · hasta 10 MB y 50 000 filas · con cédula, nombres, apellidos y teléfono en columnas separadas</span>
+      </label>
+      <tq-importaciones-historial />
+    }
+
+    @case (2) {
+      <section class="tq-tarjeta">
+        @if (archivo(); as a) {
+          <div class="barra">
+            @if (a.hojas.length > 1) {
+              <label for="hoja" class="font-semibold">Hoja</label>
+              <p-select inputId="hoja" [options]="a.hojas" [ngModel]="a.hoja" (ngModelChange)="cambiarHoja($event)" [disabled]="ocupado()" appendTo="body" />
+            }
+            <span class="tq-ayuda m-0">Los títulos están en la fila {{ a.filaEncabezado }}. Compruebe que cada campo tenga la columna correcta.</span>
+          </div>
+        }
+        <div class="relaciones">
+          @for (c of campos; track c.campo) {
+            <label [for]="'col-' + c.campo">
+              <b>{{ c.etiqueta }}</b>
+              @if (!c.obligatorio) { <span class="tq-ayuda m-0">Opcional</span> }
+            </label>
+            <div>
+              <p-select [inputId]="'col-' + c.campo" [options]="columnas()" optionLabel="nombre" optionValue="indice" [fluid]="true"
+                        placeholder="Elija la columna" [showClear]="!c.obligatorio" appendTo="body" [disabled]="ocupado()"
+                        [invalid]="!!erroresMapeo()[c.campo]"
+                        [ngModel]="mapeo()[c.campo] ?? null" (ngModelChange)="relacionar(c.campo, $event)" />
+              @if (erroresMapeo()[c.campo]; as mensaje) { <small class="tq-error-campo">{{ mensaje }}</small> }
+            </div>
+            <span class="ejemplos">
+              @if (ejemplos(c.campo); as e) { {{ e }} }
+              @else if (c.campo === 'autorizacion') { Si no hay columna, se pedirá la primera vez que reciban boletas. }
+            </span>
+          }
+        </div>
+        <div class="pie">
+          <p-button label="Atrás" severity="secondary" [outlined]="true" [disabled]="ocupado()" (onClick)="reiniciar()" />
+          <p-button label="Revisar filas" [loading]="ocupado()" (onClick)="revisar()" />
+        </div>
+      </section>
+    }
+
+    @case (3) {
+      <section class="tq-tarjeta">
+        <div class="barra">
+          <div class="chips" role="group" aria-label="Filtrar por clase de fila">
+            @for (f of filtros(); track f.estado) {
+              <button type="button" class="tq-chip" [attr.aria-pressed]="estado() === f.estado" (click)="verEstado(f.estado)">
+                {{ f.etiqueta }} <span class="tq-chip-n">{{ n(f.n) }}</span>
+              </button>
+            }
+          </div>
+          @if (estado() === 'CON_CAMBIOS' && (vista()?.contadores?.CON_CAMBIOS ?? 0) > 0) {
+            <div class="flex gap-2">
+              <p-button label="Omitir todas" size="small" severity="secondary" [outlined]="true" (onClick)="decidirTodas(false)" />
+              <p-button label="Actualizar todas" size="small" severity="secondary" [outlined]="true" (onClick)="decidirTodas(true)" />
+            </div>
+          }
+        </div>
+
+        @if (errorFilas()) {
+          <div class="vacio">
+            <p>No se pudieron cargar las filas.</p>
+            <p-button label="Reintentar" [outlined]="true" (onClick)="pedirFilas(0)" />
+          </div>
+        } @else if (filas(); as r) {
+          @if (r.elementos.length === 0) {
+            <div class="vacio"><p>No hay filas de esta clase.</p></div>
+          } @else {
+            <div class="overflow-x-auto">
+              <table class="tq-tabla">
+                <thead>
+                  <tr>
+                    <th>Fila</th><th>Cédula</th>
+                    @if (estado() === 'CON_CAMBIOS') { <th>Cambios (actual → nuevo)</th><th>Decisión</th> }
+                    @else {
+                      <th>Nombres</th><th>Apellidos</th><th>Teléfono</th>
+                      @if (r.elementos[0].motivo) { <th>Motivo</th> }
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (f of r.elementos; track f.numero) {
+                    <tr>
+                      <td class="tq-num tenue"><span class="sm:hidden">Fila </span>{{ f.numero }}</td>
+                      <td class="tq-num font-semibold">{{ f.cedula || '—' }}</td>
+                      @if (f.estado === 'CON_CAMBIOS') {
+                        <td class="ancho">
+                          @for (c of f.cambios; track c.campo) {
+                            <div>{{ c.etiqueta }}: <s>{{ valorCambio(c.campo, c.actual) }}</s> → <b>{{ valorCambio(c.campo, c.nuevo) }}</b></div>
+                          }
+                        </td>
+                        <td class="ancho">
+                          <div class="flex gap-2" role="group" [attr.aria-label]="'Decisión de la fila ' + f.numero">
+                            <button type="button" class="tq-chip" [attr.aria-pressed]="actualiza(f.numero)" (click)="decidir(f.numero, true)">Actualizar</button>
+                            <button type="button" class="tq-chip" [attr.aria-pressed]="!actualiza(f.numero)" (click)="decidir(f.numero, false)">Omitir</button>
+                          </div>
+                        </td>
+                      } @else {
+                        <td>{{ f.nombres || '—' }}</td>
+                        <td>{{ f.apellidos || '—' }}</td>
+                        <td class="tq-num">{{ telefono(f.telefono) || '—' }}</td>
+                        @if (f.motivo) { <td class="ancho motivo">{{ f.motivo }}</td> }
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            @if (r.totalElementos > r.tamano) {
+              <p-paginator [rows]="r.tamano" [totalRecords]="r.totalElementos" [first]="r.pagina * r.tamano" [pageLinkSize]="3"
+                           (onPageChange)="pedirFilas($event.page ?? 0)" />
+            }
+          }
+        } @else {
+          <tq-esqueleto-tabla [filas]="8" [columnas]="5" />
+        }
+
+        <div class="pie">
+          <span class="nota">
+            @if (conError()) {
+              {{ n(conError()) }} {{ conError() === 1 ? 'fila no se importará' : 'filas no se importarán' }}.
+              <a [href]="urlErrores()" download>Descargarlas en Excel</a>
+            } @else if (vista()?.contadores?.CON_CAMBIOS) {
+              Por defecto se omiten los cambios: nada se sobrescribe sin su decisión.
+            }
+          </span>
+          <p-button label="Atrás" severity="secondary" [outlined]="true" [disabled]="ocupado()" (onClick)="volver(2)" />
+          <p-button [label]="textoImportar()" [loading]="ocupado()" [disabled]="nuevas() + actualizaciones() === 0" (onClick)="pedirImportar()" />
+        </div>
+      </section>
+    }
+
+    @case (4) {
+      @if (resultado(); as r) {
+        <section class="tq-tarjeta resultado">
+          <svg lucideCircleCheck class="h-10 w-10 text-[var(--color-ok)]"></svg>
+          <h2>Importación terminada</h2>
+          <dl>
+            <div><dt>Creados</dt><dd>{{ n(r.creados) }}</dd></div>
+            <div><dt>Actualizados</dt><dd>{{ n(r.actualizados) }}</dd></div>
+            <div><dt>Omitidos</dt><dd>{{ n(r.omitidos) }}</dd></div>
+            <div><dt>Con error</dt><dd>{{ n(r.conError) }}</dd></div>
+          </dl>
+          @if (r.omitidosPorCambio) {
+            <p-message severity="warn">
+              {{ n(r.omitidosPorCambio) }} {{ r.omitidosPorCambio === 1 ? 'cliente se omitió' : 'clientes se omitieron' }}
+              porque alguien los registró o editó mientras usted revisaba el archivo.
+            </p-message>
+          }
+          <div class="flex flex-wrap justify-center gap-2">
+            @if (r.conError) {
+              <a class="descargar" [href]="urlErrores()" download><svg lucideDownload class="h-4 w-4"></svg> Descargar filas con error</a>
+            }
+            <p-button label="Importar otro archivo" severity="secondary" [outlined]="true" (onClick)="reiniciar()" />
+            <p-button label="Ir a Clientes" routerLink="/clientes" />
+          </div>
+        </section>
+      }
+    }
+  }
+</section>
+
+<p-confirmdialog [style]="{ width: '26rem' }" />

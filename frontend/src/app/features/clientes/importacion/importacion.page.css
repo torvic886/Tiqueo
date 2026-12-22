@@ -1,0 +1,66 @@
+.volver { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; color: var(--color-texto-2); text-decoration: none; font-size: 13px; }
+.volver:hover { color: var(--color-accion); }
+
+.pasos { display: flex; gap: 22px; margin: 0; padding: 0; list-style: none; flex-wrap: wrap; }
+.pasos li { display: flex; align-items: center; gap: 8px; color: var(--color-texto-3); font-weight: 500; }
+.pasos i {
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  border: 1px solid var(--color-borde-2); background: #fff; font-style: normal; font-size: 12px; font-weight: 700;
+}
+.pasos .actual { color: var(--color-texto); font-weight: 600; }
+.pasos .actual i { border-color: var(--color-accion); background: var(--color-accion); color: #fff; }
+.pasos .hecho i { border-color: var(--color-ok-bg); background: var(--color-ok-bg); color: var(--color-ok); }
+
+.zona {
+  display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 44px 20px; text-align: center;
+  border: 2px dashed var(--color-borde-2); border-radius: 14px; background: #fff; cursor: pointer;
+}
+.zona b { font-size: 16px; }
+.zona:hover, .zona.encima { border-color: var(--color-accion); background: var(--color-accion-50); }
+.zona:focus-within { outline: 2px solid var(--color-accion); outline-offset: 2px; }
+.zona.ocupada { opacity: 0.6; cursor: progress; }
+
+.barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px; border-bottom: 1px solid var(--color-borde); }
+.barra label + p-select { margin-right: auto; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.relaciones { display: grid; grid-template-columns: 180px minmax(0, 320px) minmax(0, 1fr); gap: 16px 20px; align-items: center; padding: 20px 14px; }
+.ejemplos { color: var(--color-texto-3); font-size: 13px; overflow-wrap: anywhere; }
+
+.tenue { color: var(--color-texto-3); }
+.motivo { color: var(--color-err); }
+s { color: var(--color-texto-3); }
+
+.pie { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; padding: 12px 14px; border-top: 1px solid var(--color-borde); }
+.nota { flex: 1 1 260px; color: var(--color-texto-2); font-size: 13px; }
+.nota a { color: var(--color-accion-600); font-weight: 600; }
+
+.vacio { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 44px 16px; color: var(--color-texto-2); }
+.vacio p { margin: 0; }
+
+.resultado { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 36px 20px; }
+.resultado h2 { margin: 0; font-size: 18px; }
+.resultado dl { display: grid; grid-template-columns: repeat(4, minmax(110px, 1fr)); gap: 12px; margin: 0; }
+.resultado dl div { display: flex; flex-direction: column-reverse; padding: 12px 16px; border: 1px solid var(--color-borde); border-radius: 10px; text-align: center; }
+.resultado dt { color: var(--color-texto-2); font-size: 13px; }
+.resultado dd { margin: 0; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.descargar {
+  display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; min-height: 38px; border: 1px solid var(--color-borde-2);
+  border-radius: 8px; color: var(--color-texto); font-weight: 500; text-decoration: none;
+}
+.descargar:hover { border-color: var(--color-accion); }
+
+/* Celular: cada fila es una tarjeta (D-36) */
+@media (max-width: 640px) {
+  .pasos { gap: 12px; }
+  .pasos li:not(.actual) span { display: none; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 8px; }
+  .relaciones { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .relaciones .ejemplos { margin-bottom: 14px; }
+  .tq-tabla thead { display: none; }
+  .tq-tabla, .tq-tabla tbody { display: block; }
+  .tq-tabla tr { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 12px 14px; border-bottom: 1px solid var(--color-borde); }
+  .tq-tabla td { padding: 0; border: 0; }
+  .tq-tabla td.ancho { flex: 1 0 100%; }
+  .resultado dl { grid-template-columns: repeat(2, minmax(110px, 1fr)); }
+}

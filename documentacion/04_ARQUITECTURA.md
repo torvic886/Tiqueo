@@ -155,13 +155,13 @@ Prefijo `/api`. JSON en UTF-8. Paginación `?page=&size=&sort=` en las listas. L
 | Sesión | `POST /auth/login` · `POST /auth/logout` · `GET /auth/yo` · `POST /auth/cambiar-password` | Todos |
 | Usuarios | `GET/POST /usuarios` · `PUT /usuarios/{id}` · `POST /usuarios/{id}/restablecer-password` | ADM |
 | Clientes | `GET /clientes?q=&filtro=&orden=&pagina=&tamano=` · `GET /clientes/{id}` · `GET /clientes/cedula/{cedula}` · `POST /clientes` · `PUT /clientes/{id}` · `POST /clientes/{id}/activar` · `POST /clientes/{id}/desactivar` (ADM) · `POST /clientes/{id}/autorizacion-datos` · `GET /clientes/{id}/boletas` (F5) | OPE: buscar, crear, activar y autorizar. ADM: todo |
-| Importación | `POST /importaciones/analizar` (multipart) → vista previa · `POST /importaciones/{token}/confirmar` · `GET /importaciones` | ADM |
+| Importación | `POST /importaciones/analizar` (multipart) → hojas, columnas y relación propuesta · `POST /importaciones/{token}/columnas` → conteos · `GET /importaciones/{token}/filas` · `POST /importaciones/{token}/confirmar` · `GET /importaciones/{token}/errores.xlsx` · `GET /importaciones` (historial) | ADM |
 | Rifas | `GET /rifas[?activas=true]` · `POST /rifas` · `GET/PUT /rifas/{id}` · `POST /rifas/{id}/estado` · `POST /rifas/{id}/premios` · `PUT /rifas/{id}/premios/{pid}` · `POST /rifas/{id}/premios/{pid}/retirar` · `GET /rifas/{id}/resumen` (F5) | Lectura: todos. Escritura: ADM |
 | Entregas | `POST /entregas` · `GET /entregas?rifa=&limite=` (las de hoy) · `GET /entregas/historial?rifa=&premio=&cliente=&usuario=&q=&desde=&hasta=&pagina=&tamano=` · `GET /entregas/{id}` (con boletas, QR y estado de impresión) · `GET /entregas/conteo?cliente=&rifa=` | OPE y ADM (el OPE solo ve las suyas) |
 | Boletas | `GET /boletas?rifa=&premio=&cliente=&usuario=&q=&desde=&hasta=&estado=&pagina=&tamano=` · `GET /boletas/{id}` · `POST /boletas/{id}/reimprimir` · `POST /boletas/{id}/anular` · `POST /boletas/verificar` (contenido del QR) | Reimprimir: OPE y ADM. Anular: ADM |
 | Impresión | `GET /impresion/estado` (indicador de la barra) · `GET /impresion/trabajos?…` · `POST /impresion/trabajos/{id}/reintentar` · `POST /impresion/prueba` | Todos · prueba: ADM |
 | Sorteo | `GET /rifas/{id}/sorteo` (premios, ganadores y registro) · `POST /rifas/{id}/sorteo/validar` · `POST /rifas/{id}/sorteo/ganadores` · `GET /rifas/{id}/acta.pdf` | ADM |
-| Reportes | `GET /reportes/{tipo}?formato=xlsx\|pdf&…` | ADM (el OPE solo ve los suyos) |
+| Reportes | `GET /reportes/resumen` · `GET /reportes/{tipo}?formato=xlsx\|pdf&…` | ADM (el OPE solo ve los suyos) |
 | Búsqueda | Ctrl+K usa `GET /clientes` y `GET /boletas`; no tiene endpoint propio (F7) | Todos |
 | Configuración | `GET/PUT /configuracion` · `PUT /configuracion/logo` · `GET /respaldos` · `POST /respaldos` · `POST /respaldos/{id}/copiar-usb` · `POST /respaldos/{id}/restaurar` · `GET /auditoria` | ADM |
 | **Agente** | `POST /agente/trabajos/tomar` · `POST /agente/trabajos/{id}/resultado` · `GET /agente/logo` · `POST /agente/latido` | Token de estación |

@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { LucideChevronRight, LucideSearch, LucideUpload, LucideUserPlus, LucideUsers } from '@lucide/angular';
 import { MessageService } from 'primeng/api';
 import { Button } from 'primeng/button';
@@ -32,6 +32,7 @@ interface Consulta {
   imports: [
     DatePipe,
     TelefonoPipe,
+    RouterLink,
     Button,
     InputText,
     Paginator,

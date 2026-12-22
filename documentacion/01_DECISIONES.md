@@ -60,6 +60,9 @@ Estados posibles: **APROBADA** (la decidiste tú), **PROPUESTA** (consecuencia q
 | D-44 | Las 8 decisiones de F5 (tope técnico de 1 000 boletas por entrega, clave de firma creada sola, nombre del QR en mayúsculas y sin tildes, últimas entregas del día, último premio recordado por equipo, autorización sin marcar por defecto, fecha del sorteo en el selector, reimpresión y «¿Salieron bien?» en F6). | 01_DECISIONES «Decisiones de F5» | 2026-12-20 |
 | D-45 | **La impresión (F1 y F6) se deja para el final**, antes del instalador y el piloto (F13), porque todavía no hay impresora disponible. Modifica el orden de D-38. | Pedido del usuario | 2026-12-22 |
 | D-46 | Las 8 decisiones de F7 (Historial filtrado por la rifa de trabajo, búsqueda por número o cédula exactos, motivo escrito al anular, la anulada deja de contar, el operador solo ve lo que entregó, Ctrl+K sin endpoint propio, auditoría sin datos técnicos y de solo lectura, pendientes para F6, F8 y F10). | 01_DECISIONES «Decisiones de F7» | 2026-12-22 |
+| D-47 | Las 8 decisiones de F8 (ganador definitivo, sin reabrir la rifa con ganadores, premio sin boletas no bloquea el sorteo, aviso si la fecha es distinta, acta al terminar con cédula completa, verificar solo con QR, escanear no confirma, OpenPDF y jsQR). | 01_DECISIONES «Decisiones de F8» | 2026-12-22 |
+| D-48 | **Decisiones de F9 aprobadas:** las 9 de «Decisiones de F9» (columnas separadas, títulos en las primeras 10 filas, duplicadas, inválidas, comparación exacta, autorización solo se agrega, cambios durante la revisión, 30 minutos por usuario, fórmulas sin ejecutar). | 01_DECISIONES | 2026-12-22 |
+| D-49 | Las 6 decisiones de F10 (entregadas incluye anuladas, filtros comunes, alcance del operador, topes de 5 000 filas en PDF y 200 000 en Excel, cédula completa, gráfico por meses en periodos largos). | 01_DECISIONES «Decisiones de F10» | 2026-12-22 |
 
 ---
 
@@ -212,7 +215,7 @@ Detalles que no estaban en los documentos y que se resolvieron al construir Hist
 7. **La auditoría no muestra datos técnicos** (identificadores internos) y es de solo lectura también para el administrador.
 8. **Quedan para otras fases:** la pestaña "Cola de impresión", el filtro "Reimpresas" y reimprimir (F6); impedir que se anule una boleta ganadora (F8, cuando existan los ganadores); exportar (F10); "Verificar boleta" en Ctrl+K (F8).
 
-## Decisiones de F8 por aprobar
+## Decisiones de F8 (aprobadas el 2026-12-22, D-47)
 
 Detalles que no estaban en los documentos y que se resolvieron al construir el sorteo:
 
@@ -224,6 +227,31 @@ Detalles que no estaban en los documentos y que se resolvieron al construir el s
 6. **"Verificar boleta" solo acepta el QR, no el número digitado.** Con el número no se comprueba nada, y permitiría a un operador consultar datos de cualquier participante.
 7. **Escanear nunca confirma al ganador:** hay que pulsar "Confirmar ganador". Así, un segundo escaneo accidental no registra a nadie.
 8. **Los PDF se hacen con OpenPDF** (licencia libre LGPL/MPL) en la versión 3.0.x, porque la 4 exige Java 25. También se usará en los reportes de F10. El QR se lee con `jsQR` (Apache 2.0), sin internet.
+
+## Decisiones de F9 (aprobadas el 2026-12-22, D-48)
+
+Detalles que no estaban en los documentos y que se resolvieron al construir la importación de Excel:
+
+1. **Los datos personales deben venir en columnas separadas:** cédula, nombres, apellidos y teléfono. Un archivo con el nombre completo en una sola columna no se puede importar sin separarlo antes en Excel, porque adivinar dónde termina el nombre produciría errores.
+2. **Los títulos se buscan en las primeras 10 filas con datos,** así que el archivo puede tener un encabezado decorativo encima. Las filas vacías se ignoran.
+3. **Cédula repetida dentro del archivo:** cuenta la primera fila con datos completos y válidos; las demás quedan como duplicadas y no se importan.
+4. **"Inválida" incluye también** un teléfono que no tenga de 7 a 10 dígitos (por ejemplo, con +57) y nombres o apellidos de más de 80 caracteres.
+5. **Los nombres se comparan exactamente:** "PÉREZ" frente a "Pérez" aparece como cambio y espera su decisión.
+6. **La autorización de datos solo se puede agregar desde el Excel, nunca quitar.** Si no hay columna, se pide la primera vez que el cliente reciba boletas (D-31).
+7. **Si alguien registra o edita un cliente mientras se revisa el archivo, esa fila se omite** y el resultado lo indica. Mientras se guarda, registrar o editar clientes espera unos segundos; las entregas de boletas continúan.
+8. **La revisión dura 30 minutos y hay una por usuario.** Vive en memoria: si vence o se reinicia Tiqueo, se vuelve a elegir el archivo y nada queda a medias.
+9. **Las fórmulas no se ejecutan:** se usa el último resultado guardado en el archivo. Los archivos con contraseña se rechazan.
+
+## Decisiones de F10 (aprobadas el 2026-12-22, D-49)
+
+Detalles que no estaban en los documentos y que se resolvieron al construir los reportes:
+
+1. **"Boletas entregadas" incluye las anuladas;** participantes, promedio y máximo por persona cuentan solo las vigentes, como en la ficha del cliente (D-46).
+2. **Los filtros de la pantalla valen para todo:** indicadores, gráfico y descargas. La fecha es la del hecho de cada reporte: entrega, anulación, solicitud de impresión, registro del ganador o importación. El de importaciones solo usa las fechas.
+3. **El operador ve lo relacionado con las boletas que él entregó,** también en anuladas, impresión y ganadores. El reporte de importaciones es solo para el administrador, igual que importar.
+4. **Topes por archivo:** 5 000 filas en PDF y 200 000 en Excel. Si se pasa, Tiqueo avisa y no entrega un archivo cortado.
+5. **Los reportes llevan la cédula completa,** porque sirven para identificar a las personas. Quien descarga un archivo responde por cuidarlo.
+6. **El gráfico pasa de días a meses** cuando hay más de dos meses entre la primera y la última entrega.
 
 ## Preguntas que siguen abiertas
 

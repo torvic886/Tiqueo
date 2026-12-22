@@ -16,6 +16,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
@@ -48,6 +49,11 @@ public class ManejadorErrores {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     ProblemDetail ilegible(HttpMessageNotReadableException error) {
         return problema(HttpStatus.BAD_REQUEST, "SOLICITUD_INVALIDA", "La solicitud no tiene un formato válido.");
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    ProblemDetail archivoGrande(MaxUploadSizeExceededException error) {
+        return problema(HttpStatus.CONTENT_TOO_LARGE, "ARCHIVO_GRANDE", "El archivo supera el máximo de 10 MB.");
     }
 
     /** Parámetro con un valor no admitido (por ejemplo, un filtro o un identificador mal escrito). */
