@@ -8,12 +8,14 @@ import {
   effect,
   ElementRef,
   inject,
+  input,
+  numberAttribute,
   signal,
   untracked,
   viewChild,
 } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { LucidePrinter, LucideTicket, LucideUserPlus } from '@lucide/angular';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { Button } from 'primeng/button';
@@ -88,7 +90,11 @@ export class GenerarPage {
   private readonly entregasApi = inject(EntregasApi);
   private readonly confirmar = inject(ConfirmationService);
   private readonly avisos = inject(MessageService);
+  private readonly router = inject(Router);
   protected readonly rifaActiva = inject(RifaActivaStore);
+
+  /** /?cliente=ID: cliente elegido en la búsqueda Ctrl+K. Se usa el id para no poner la cédula en la dirección. */
+  readonly clienteElegido = input(null, { alias: 'cliente', transform: (v: unknown) => (v == null ? null : numberAttribute(v)) });
 
   protected readonly numero = numeroBoleta;
   protected readonly rango = rangoBoletas;
@@ -158,6 +164,13 @@ export class GenerarPage {
         }
       });
     });
+    // Va después del efecto anterior, que limpia la operación.
+    effect(() => {
+      const id = this.clienteElegido();
+      if (id !== null && this.rifaActiva.rifa()) {
+        untracked(() => void this.traerCliente(id));
+      }
+    });
     inject(DestroyRef).onDestroy(() => this.detenerSeguimiento());
   }
 
@@ -191,6 +204,20 @@ export class GenerarPage {
         this.paso.set('cedula');
         this.errorCedula.set(problemaDe(error).detail);
       }
+    }
+  }
+
+  private async traerCliente(id: number): Promise<void> {
+    this.errorCedula.set(null);
+    this.paso.set('buscando');
+    void this.router.navigate([], { queryParams: {}, replaceUrl: true });
+    try {
+      const cliente = await firstValueFrom(this.clientesApi.ficha(id));
+      this.cedula.setValue(cliente.cedula);
+      await this.continuarCon(cliente);
+    } catch (error) {
+      this.paso.set('cedula');
+      this.errorCedula.set(problemaDe(error).detail);
     }
   }
 

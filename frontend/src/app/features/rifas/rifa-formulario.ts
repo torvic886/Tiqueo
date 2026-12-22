@@ -7,7 +7,7 @@ import { Message } from 'primeng/message';
 import { Textarea } from 'primeng/textarea';
 
 import { DatosRifa } from '../../core/rifas/rifas.models';
-import { aIso, deIso } from './fecha-iso';
+import { aIso, deIso } from '../../shared/formato/fecha-iso';
 
 type Campo = 'nombre' | 'fechaSorteo' | 'autorizacion' | 'descripcion';
 

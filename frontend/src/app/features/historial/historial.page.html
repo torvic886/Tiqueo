@@ -1,0 +1,43 @@
+<header class="tq-cabecera">
+  <div>
+    <h1>Historial</h1>
+    <p>{{ auth.esAdmin() ? 'Boletas y entregas de todos los operadores.' : 'Boletas y entregas que usted ha hecho.' }}</p>
+  </div>
+</header>
+
+<section class="tq-tarjeta">
+  <div class="pestanas" role="tablist" aria-label="Historial">
+    <button type="button" role="tab" [attr.aria-selected]="pestana() === 'boletas'" (click)="pestana.set('boletas')">Boletas</button>
+    <button type="button" role="tab" [attr.aria-selected]="pestana() === 'entregas'" (click)="pestana.set('entregas')">Entregas</button>
+    <button type="button" role="tab" aria-selected="false" disabled title="Llega con el agente de impresión (fase F6)">Cola de impresión</button>
+  </div>
+
+  <div class="filtros">
+    <div class="buscador">
+      <svg lucideSearch class="h-4 w-4 lupa"></svg>
+      <input pInputText type="search" inputmode="numeric" placeholder="Número o cédula" aria-label="Buscar por número o cédula"
+             [fluid]="true" [value]="texto()" (input)="escribir($any($event.target).value)" autocomplete="off" />
+    </div>
+    <p-select [options]="rifas()" optionLabel="nombre" optionValue="id" placeholder="Rifa: todas" [showClear]="true"
+              ariaLabel="Rifa" appendTo="body" [ngModel]="rifa()" (ngModelChange)="elegirRifa($event)" />
+    <p-select [options]="premios()" optionLabel="nombre" optionValue="id" placeholder="Premio: todos" [showClear]="true"
+              ariaLabel="Premio" appendTo="body" [disabled]="rifa() === null" [ngModel]="premio()" (ngModelChange)="premio.set($event)" />
+    <p-datepicker selectionMode="range" [readonlyInput]="true" [showButtonBar]="true" placeholder="Cualquier fecha" ariaLabel="Fechas"
+                  dateFormat="dd/mm/yy" appendTo="body" [fluid]="true" [ngModel]="fechas()" (ngModelChange)="fechas.set($event)" />
+    @if (auth.esAdmin()) {
+      <p-select [options]="operadores()" optionLabel="nombre" optionValue="id" placeholder="Operador: todos" [showClear]="true"
+                ariaLabel="Operador" appendTo="body" [ngModel]="operador()" (ngModelChange)="operador.set($event)" />
+    }
+  </div>
+
+  @if (listo()) {
+    @if (pestana() === 'boletas') {
+      <tq-boletas-lista [filtros]="filtros()" [conRifa]="rifa() === null" (abrir)="abrirBoleta($event)" />
+    } @else {
+      <tq-entregas-lista [filtros]="filtros()" [conRifa]="rifa() === null" (abrir)="entregaAbierta.set($event)" />
+    }
+  }
+</section>
+
+<tq-entrega-detalle [entregaId]="entregaAbierta()" (cerrar)="entregaAbierta.set(null)" (abrirBoleta)="desdeEntrega($event)" />
+<tq-boleta-detalle [boletaId]="boleta()" (cerrar)="cerrarBoleta()" (anulada)="actualizar()" />

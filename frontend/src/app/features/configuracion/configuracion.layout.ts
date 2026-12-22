@@ -8,10 +8,10 @@ const SECCIONES = [
   { ruta: 'impresora', etiqueta: 'Impresora', fase: 'F6' },
   { ruta: 'usuarios', etiqueta: 'Usuarios', fase: null },
   { ruta: 'respaldos', etiqueta: 'Respaldos', fase: 'F11' },
-  { ruta: 'auditoria', etiqueta: 'Auditoría', fase: 'F11' },
+  { ruta: 'auditoria', etiqueta: 'Auditoría', fase: null },
 ] as const;
 
-/** Configuración (solo ADM). En F3 solo funciona Usuarios; el resto llega en su fase. */
+/** Configuración (solo ADM). Las secciones con fase todavía no están disponibles. */
 @Component({
   selector: 'tq-configuracion-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,

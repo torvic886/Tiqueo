@@ -1,6 +1,8 @@
 package com.tiqueo.impresion;
 
+import java.time.Instant;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.stereotype.Service;
@@ -19,6 +21,11 @@ public class ImpresionService {
     /** Estado de impresión de una boleta, tomado de su trabajo más reciente. */
     public enum EstadoImpresion { PENDIENTE, EN_PROCESO, IMPRESO, FALLIDO }
 
+    /** Un trabajo de impresión de una boleta: el original o una reimpresión (RF-HIS-02). */
+    public record Trabajo(long id, String tipo, int copia, String motivo, EstadoImpresion estado, int intentos,
+                          String error, String solicitadoPor, Instant creadoEn, Instant finalizadoEn) {
+    }
+
     private final TrabajosJdbc trabajos;
 
     ImpresionService(TrabajosJdbc trabajos) {
@@ -36,5 +43,11 @@ public class ImpresionService {
         Map<Long, EstadoImpresion> resultado = new java.util.HashMap<>();
         trabajos.estadoMasReciente(boletas).forEach((boleta, estado) -> resultado.put(boleta, EstadoImpresion.valueOf(estado)));
         return resultado;
+    }
+
+    /** Trabajos de una boleta, del más antiguo al más reciente. */
+    @Transactional(readOnly = true)
+    public List<Trabajo> trabajos(long boletaId) {
+        return trabajos.deBoleta(boletaId);
     }
 }

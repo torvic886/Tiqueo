@@ -78,10 +78,9 @@
     <header class="flex items-center justify-between border-b border-[var(--color-borde)] px-5 py-3.5">
       <h2 class="m-0 text-[15px] font-semibold">Boletas recibidas</h2>
     </header>
-    <div class="flex flex-col items-center gap-2 px-5 py-10 text-center text-[var(--color-texto-2)]">
-      <svg lucideTicket class="h-7 w-7 text-[var(--color-texto-3)]"></svg>
-      <p class="m-0">El historial de boletas y el conteo por rifa aparecen cuando se empiecen a entregar boletas (fase F5).</p>
-    </div>
+    <tq-boletas-lista [filtros]="filtrosBoletas()" [conCliente]="false" [conRifa]="true" [tamano]="10"
+                      [textoVacio]="auth.esAdmin() ? 'Todavía no ha recibido boletas.' : 'Usted no le ha entregado boletas.'"
+                      (abrir)="boletaAbierta.set($event)" />
   </section>
 
   <p-dialog header="Editar cliente" [visible]="editando()" (visibleChange)="editando.set($event)" [modal]="true"
@@ -92,6 +91,7 @@
                              (cancelar)="editando.set(false)" />
     }
   </p-dialog>
+  <tq-boleta-detalle [boletaId]="boletaAbierta()" (cerrar)="boletaAbierta.set(null)" (anulada)="listaBoletas()?.recargar()" />
   <p-confirmdialog />
 } @else {
   <div role="status" aria-label="Cargando" class="flex flex-col gap-4">

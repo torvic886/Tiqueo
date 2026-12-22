@@ -58,6 +58,8 @@ Estados posibles: **APROBADA** (la decidiste tú), **PROPUESTA** (consecuencia q
 | D-42 | **Reglas de seguridad pedidas por el usuario:** rol validado siempre en el servidor; sesión en cookie `HttpOnly` que expira y se borra al cerrar sesión (nunca en `localStorage`); contraseña temporal que vence a los 30 minutos y sirve para un solo ingreso; límite de intentos por cuenta (5) y por IP (20 en 15 min); contraseñas de mínimo 8 caracteres, sin contraseñas comunes o filtradas, guardadas solo como hash BCrypt. En la interfaz: avisos (toast), diálogos, badges y esqueletos de carga. | Pedido del usuario | 2026-12-19 |
 | D-43 | Las 8 decisiones de F4 (premios retirados en lugar de borrados, rifa activa o cerrada siempre con premios, «sorteada» solo al registrar ganadores, autorización fija con boletas, sorteadas y canceladas no editables, motivo al cancelar con boletas, rifa de trabajo recordada en el equipo, imagen y orden de premios para después). | 01_DECISIONES «Decisiones de F4» | 2026-12-19 |
 | D-44 | Las 8 decisiones de F5 (tope técnico de 1 000 boletas por entrega, clave de firma creada sola, nombre del QR en mayúsculas y sin tildes, últimas entregas del día, último premio recordado por equipo, autorización sin marcar por defecto, fecha del sorteo en el selector, reimpresión y «¿Salieron bien?» en F6). | 01_DECISIONES «Decisiones de F5» | 2026-12-20 |
+| D-45 | **La impresión (F1 y F6) se deja para el final**, antes del instalador y el piloto (F13), porque todavía no hay impresora disponible. Modifica el orden de D-38. | Pedido del usuario | 2026-12-22 |
+| D-46 | Las 8 decisiones de F7 (Historial filtrado por la rifa de trabajo, búsqueda por número o cédula exactos, motivo escrito al anular, la anulada deja de contar, el operador solo ve lo que entregó, Ctrl+K sin endpoint propio, auditoría sin datos técnicos y de solo lectura, pendientes para F6, F8 y F10). | 01_DECISIONES «Decisiones de F7» | 2026-12-22 |
 
 ---
 
@@ -196,6 +198,19 @@ Detalles que no estaban en los documentos y que se resolvieron al construir Gene
 6. **La casilla de autorización de datos empieza sin marcar** al registrar desde Generar: el operador debe marcarla al preguntarle al cliente.
 7. **El selector de rifa de trabajo muestra la fecha del sorteo** junto al nombre, para distinguir rifas con el mismo nombre.
 8. **Quedan para F6:** reimprimir (Alt+R) y la pregunta "¿Salieron bien?", que aparece cuando el agente informe que todas salieron. Mientras no haya agente, las boletas quedan "En cola". La búsqueda Ctrl+K llega con el historial (F7).
+
+## Decisiones de F7 (aprobadas el 2026-12-22, D-46)
+
+Detalles que no estaban en los documentos y que se resolvieron al construir Historial:
+
+1. **Historial empieza filtrado por la rifa de trabajo.** Al quitar ese filtro se ven todas las rifas, con una columna más.
+2. **Se busca por número o cédula exactos.** Para buscar por nombre se usa Ctrl+K o Clientes.
+3. **La anulación pide un motivo escrito** (máximo 300 caracteres), sin lista de motivos predefinidos. Se anula de a una boleta.
+4. **Una boleta anulada deja de contar** en las boletas que tiene el cliente. Su trabajo de impresión se conserva, pero el agente no debe imprimirla (se aplica en F6).
+5. **En la ficha del cliente, el operador solo ve las boletas que él entregó**, igual que en Historial. El administrador las ve todas.
+6. **Ctrl+K usa las búsquedas de clientes y boletas que ya existen**, sin el endpoint `/buscar` previsto. Al elegir un participante se abre Generar con sus datos; si no hay rifa de trabajo, se abre su ficha.
+7. **La auditoría no muestra datos técnicos** (identificadores internos) y es de solo lectura también para el administrador.
+8. **Quedan para otras fases:** la pestaña "Cola de impresión", el filtro "Reimpresas" y reimprimir (F6); impedir que se anule una boleta ganadora (F8, cuando existan los ganadores); exportar (F10); "Verificar boleta" en Ctrl+K (F8).
 
 ## Preguntas que siguen abiertas
 

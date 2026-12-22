@@ -79,6 +79,7 @@ public abstract class PruebaIntegracion {
         JdbcClient dueno = comoDueno();
         dueno.sql("DELETE FROM auditoria").update();
         dueno.sql("DELETE FROM trabajos_impresion").update();
+        dueno.sql("DELETE FROM anulaciones").update();
         dueno.sql("DELETE FROM boletas").update();
         dueno.sql("DELETE FROM entregas").update();
         dueno.sql("DELETE FROM claves_firma").update();

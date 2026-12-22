@@ -35,10 +35,13 @@
 
 .derecha { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .busca {
-  display: flex; align-items: center; gap: 8px; width: 230px; padding: 7px 10px; overflow: hidden; white-space: nowrap;
+  display: flex; align-items: center; gap: 8px; width: 250px; padding: 7px 10px; overflow: hidden; white-space: nowrap;
   border-radius: 9px; border: 1px solid rgb(255 255 255 / 8%); background: var(--color-noche-800); color: #aebbd6; font-size: 13px;
 }
-.busca:disabled { cursor: default; opacity: 0.85; }
+.busca { cursor: pointer; }
+.busca:hover { background: var(--color-noche-700); }
+.busca svg, .atajo { flex-shrink: 0; }
+.busca-texto { overflow: hidden; text-overflow: ellipsis; }
 .atajo { margin-left: auto; font-family: var(--font-mono); font-size: 11px; padding: 1px 6px; border-radius: 5px; border: 1px solid rgb(255 255 255 / 18%); }
 .impresora { white-space: nowrap; display: flex; align-items: center; gap: 7px; padding: 6px 10px; font-size: 12.5px; color: #c3cde2; }
 .punto-gris { width: 8px; height: 8px; border-radius: 50%; background: #7c889e; }

@@ -1,0 +1,18 @@
+.pestanas { display: flex; gap: 4px; padding: 0 8px; border-bottom: 1px solid var(--color-borde); overflow-x: auto; scrollbar-width: none; }
+.pestanas button {
+  padding: 13px 14px 11px; border: 0; border-bottom: 2px solid transparent; background: none; white-space: nowrap;
+  color: var(--color-texto-2); font: inherit; font-weight: 500; cursor: pointer;
+}
+.pestanas button[aria-selected='true'] { color: var(--color-accion-600); border-bottom-color: var(--color-accion); }
+.pestanas button:disabled { color: var(--color-texto-3); opacity: 0.6; cursor: default; }
+
+.filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; padding: 14px; border-bottom: 1px solid var(--color-borde); }
+.filtros > * { min-width: 0; }
+.buscador { position: relative; }
+.buscador input { padding-left: 34px; }
+.lupa { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--color-texto-3); pointer-events: none; }
+
+@media (max-width: 640px) {
+  .filtros { grid-template-columns: 1fr 1fr; }
+  .buscador { grid-column: 1 / -1; }
+}

@@ -1,0 +1,26 @@
+:host { display: block; }
+.contenedor-tabla { overflow-x: auto; transition: opacity 0.15s; }
+.contenedor-tabla.cargando { opacity: 0.55; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 14px; border-bottom: 1px solid var(--color-borde); }
+.fuerte { font-weight: 600; }
+.flecha { width: 32px; color: var(--color-texto-3); }
+.enlace { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.anulada .tq-numero, .anulada .fuerte { text-decoration: line-through; color: var(--color-texto-3); }
+.pie {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 8px 14px; border-top: 1px solid var(--color-borde); color: var(--color-texto-3); font-size: 13px;
+}
+.vacio { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 44px 16px; color: var(--color-texto-2); text-align: center; }
+.vacio p { margin: 0; }
+
+/* Celular: cada fila es una tarjeta (D-36) */
+@media (max-width: 640px) {
+  .chips { flex-wrap: nowrap; overflow-x: auto; }
+  .tq-tabla thead { display: none; }
+  .tq-tabla, .tq-tabla tbody { display: block; }
+  .tq-tabla tr { position: relative; display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 12px 40px 12px 14px; border-bottom: 1px solid var(--color-borde); }
+  .tq-tabla td { padding: 0; border: 0; }
+  .tq-tabla td.ancho { flex: 1 0 100%; }
+  .tq-tabla td.menor { font-size: 13px; color: var(--color-texto-2); }
+  .tq-tabla td.flecha { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: auto; }
+}

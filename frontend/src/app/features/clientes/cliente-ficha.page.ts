@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, inject, input, numberAttribute, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, numberAttribute, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { LucideArrowLeft, LucideShieldCheck, LucideTicket } from '@lucide/angular';
+import { LucideArrowLeft, LucideShieldCheck } from '@lucide/angular';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { Button } from 'primeng/button';
 import { ConfirmDialog } from 'primeng/confirmdialog';
@@ -13,16 +13,19 @@ import { AuthStore } from '../../core/auth/auth.store';
 import { problemaDe } from '../../core/models/api';
 import { FORMATO_FECHA, FORMATO_FECHA_HORA, ZONA_COLOMBIA } from '../../shared/formato/formato';
 import { TelefonoPipe } from '../../shared/formato/telefono.pipe';
+import { BoletaDetalleDialogo } from '../historial/boleta-detalle.dialogo';
+import { BoletasLista } from '../historial/boletas-lista';
+import { FiltrosHistorial, SIN_FILTROS } from '../historial/historial.models';
 import { ClienteFormulario } from './cliente-formulario';
 import { ClientesApi } from './clientes.api';
 import { FichaCliente, NuevoCliente } from './clientes.models';
 
-/** Ficha del cliente (RF-CLI-03 a 05). El historial de boletas se agrega en F5. */
+/** Ficha del cliente (RF-CLI-03 a 05). Incluye sus boletas; el OPE solo ve las que él entregó. */
 @Component({
   selector: 'tq-cliente-ficha-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, RouterLink, TelefonoPipe, Button, Dialog, ConfirmDialog, Skeleton, ClienteFormulario,
-    LucideArrowLeft, LucideShieldCheck, LucideTicket],
+    LucideArrowLeft, LucideShieldCheck, BoletasLista, BoletaDetalleDialogo],
   providers: [ConfirmationService],
   templateUrl: './cliente-ficha.page.html',
   styles: `
@@ -48,6 +51,10 @@ export class ClienteFichaPage {
   protected readonly formatoFecha = FORMATO_FECHA;
   protected readonly formatoFechaHora = FORMATO_FECHA_HORA;
   protected readonly zona = ZONA_COLOMBIA;
+
+  protected readonly filtrosBoletas = computed<FiltrosHistorial>(() => ({ ...SIN_FILTROS, cliente: this.id() }));
+  protected readonly boletaAbierta = signal<number | null>(null);
+  protected readonly listaBoletas = viewChild(BoletasLista);
 
   protected readonly ficha = signal<FichaCliente | null>(null);
   protected readonly noExiste = signal(false);

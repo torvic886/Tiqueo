@@ -42,8 +42,8 @@
   </nav>
 
   <div class="derecha">
-    <!-- Búsqueda universal Ctrl+K: fase F7 (RF-CFG-07) -->
-    <button type="button" class="busca" disabled title="La búsqueda universal llega en la fase F7">
+    <!-- Búsqueda universal (RF-CFG-07) -->
+    <button type="button" class="busca" (click)="buscando.set(true)" aria-label="Buscar (Ctrl+K)" title="Buscar (Ctrl+K)">
       <svg lucideSearch class="ico-sm"></svg>
       <span class="busca-texto">Cédula, boleta o acción…</span>
       <span class="atajo">Ctrl K</span>
@@ -89,6 +89,8 @@
     </a>
   }
 </nav>
+
+<tq-busqueda-universal [(visible)]="buscando" />
 
 @if (inactividad.bloqueada()) {
   <tq-bloqueo-pantalla (salir)="cerrarSesion()" />

@@ -34,19 +34,18 @@
 
 ```mermaid
 flowchart LR
-  F1[F1 Prueba de<br/>impresión] --> F6
-  F2[F2 Esqueleto] --> F3[F3 Rifas] --> F5
-  F2 --> F4[F4 Clientes] --> F5[F5 Generar]
-  F5 --> F6[F6 Impresión] --> F7[F7 Historial]
-  F7 --> F8[F8 Sorteo]
-  F3 --> F9[F9 Importación]
-  F7 --> F10[F10 Reportes]
-  F2 --> F11[F11 Configuración<br/>y respaldos]
-  F6 --> F12[F12 Acceso en red]
-  F8 & F9 & F10 & F11 & F12 --> F13[F13 Instalador<br/>y piloto]
+  F2[F2 Esqueleto] --> F3[F3 Clientes] --> F4[F4 Rifas] --> F5[F5 Generar]
+  F5 --> F7[F7 Historial] --> F8[F8 Sorteo] --> F9[F9 Importación] --> F10[F10 Reportes]
+  F10 --> F11[F11 Configuración<br/>y respaldos] --> F12[F12 Acceso en red]
+  F12 --> F1[F1 Prueba de<br/>impresión] --> F6[F6 Impresión] --> F13[F13 Instalador<br/>y piloto]
 ```
 
-F1 puede hacerse en paralelo con F2 a F5 en cuanto la impresora esté conectada a este equipo.
+**Orden vigente (D-45, 2026-12-22):** la impresión (F1 y F6) queda para el final, justo antes del instalador y el piloto. Los números de fase no cambian. Consecuencias:
+
+- Lo que depende de la impresora se completa en F6: cola de impresión, reintentar, reimprimir, "¿Salieron bien?" y la prueba con boletas impresas del sorteo (F8).
+- Mientras tanto, las boletas quedan "En cola". **Antes de conectar el agente** hay que vaciar o confirmar esa cola, para que no se impriman de golpe todas las boletas de prueba.
+- El agente **no debe imprimir boletas ANULADAS** aunque su trabajo siga pendiente.
+- Las migraciones se numeran en el orden en que se construyen.
 
 ### F1 · Prueba de concepto de impresión (S) · **la mayor prioridad de riesgo**
 
@@ -98,7 +97,7 @@ F1 puede hacerse en paralelo con F2 a F5 en cuanto la impresora esté conectada 
 
 | | |
 |---|---|
-| **Entregables** | Migración **V5**. API del agente (tomar, resultado, latido y logo), estación local con token, agente completo (a partir de F1): plantilla ESC/POS, logo, duplicados, latido y modo simulación. Panel de impresión en vivo en Generar, "¿Salieron bien?", reintentar, reimprimir con copia y motivo, indicador de la barra superior y "Prueba de impresora". |
+| **Entregables** | Migración con el siguiente número libre. API del agente (tomar, resultado, latido y logo), estación local con token, agente completo (a partir de F1): plantilla ESC/POS, logo, duplicados, latido y modo simulación. Panel de impresión en vivo en Generar, "¿Salieron bien?", reintentar, reimprimir con copia y motivo, indicador de la barra superior y "Prueba de impresora". |
 | **Terminado cuando** | Un lote de 20 boletas se imprime completo. Las pruebas de fallo pasan: sin papel, impresora apagada, agente detenido a mitad de un lote, PC reiniciado. **Ningún número cambia y ningún trabajo se pierde.** |
 | **Requisitos** | RF-PRN-01 a 09, RF-BOL-01 a 04, RN-PRN-01 a 05, RNF-13 |
 | **Depende de** | F1 (resultados de la prueba física) |
@@ -107,16 +106,17 @@ F1 puede hacerse en paralelo con F2 a F5 en cuanto la impresora esté conectada 
 
 | | |
 |---|---|
-| **Entregables** | Historial (boletas, entregas y cola de impresión con filtros), detalle de boleta, anulación (ADM), consulta de auditoría y búsqueda universal Ctrl+K. |
+| **Entregables** | Migración **V6** (anulaciones). Historial (boletas y entregas con filtros; la cola de impresión se agrega en F6), detalle de boleta, anulación (ADM), consulta de auditoría y búsqueda universal Ctrl+K. |
 | **Terminado cuando** | Una boleta anulada queda tachada y no se puede reimprimir ni anular dos veces. Cada acción crítica aparece en la auditoría. El OPE solo ve sus propias entregas. |
 | **Requisitos** | RF-HIS-01 a 04, RF-CFG-06 y 07, RN-ANU-01 y 02 |
+| **Estado (2026-12-22)** | **Construida; decisiones aprobadas (D-46)** (01_DECISIONES, «Decisiones de F7»). Backend: 86 pruebas pasan (6 nuevas de historial: filtros, motivo obligatorio, número no reutilizado, **8 anulaciones simultáneas registran una sola**, permisos del operador y auditoría). Frontend: 37 pruebas pasan. Con 200 000 boletas y 50 000 clientes sintéticos, las consultas SQL del historial tardan menos de 90 ms. Probado en el navegador como administrador, en PC y celular. **Pendiente:** no reimprimir una boleta anulada (F6) y no anular una ganadora (RN-ANU-02, F8). |
 
 ### F8 · Sorteo y ganadores (M)
 
 | | |
 |---|---|
-| **Entregables** | Migración **V6**. Pantalla de sorteo (flujo F5 de los flujos), validaciones (firma, anulada, copia superada y otro premio), registro del ganador, paso a SORTEADA, acta PDF, pantalla Verificar boleta y lectura con la cámara. |
-| **Terminado cuando** | Un simulacro con boletas impresas reales cubre todos los casos: válida, de otro premio, copia superada, anulada y QR falsificado a mano. El acta PDF refleja el simulacro. |
+| **Entregables** | Migración **V7**. Pantalla de sorteo (flujo F5 de los flujos), validaciones (firma, anulada, copia superada y otro premio), registro del ganador, paso a SORTEADA, acta PDF, pantalla Verificar boleta y lectura con la cámara. |
+| **Terminado cuando** | Un simulacro con boletas impresas reales cubre todos los casos: válida, de otro premio, copia superada, anulada y QR falsificado a mano. El acta PDF refleja el simulacro. Mientras no haya impresora (D-45), el simulacro se hace con el QR en pantalla y se repite con boletas impresas al cerrar F6. |
 | **Requisitos** | RF-GAN-01 a 08, RN-GAN-01 a 05, RF-CFG-09 |
 
 ### F9 · Importación Excel (M)
@@ -166,7 +166,7 @@ F1 puede hacerse en paralelo con F2 a F5 en cuanto la impresora esté conectada 
 
 | Riesgo | Efecto | Mitigación |
 |---|---|---|
-| La impresora no se comporta como se espera | Cambios en la plantilla o en el agente | **F1 primero**, antes de cerrar F6 |
+| La impresora no se comporta como se espera | Cambios en la plantilla o en el agente | F1 antes de F6. Al quedar al final (D-45), un problema se descubriría tarde: conviene hacer F1 en cuanto haya impresora |
 | Cambios de requisitos a mitad de una fase | Retrabajo | Toda nueva regla pasa por una decisión registrada y se agenda en la fase que corresponde |
 | PrimeNG o Angular publican una versión mayor durante el desarrollo | Incompatibilidades | Versiones fijadas; se actualiza solo entre fases y con una decisión |
 | El equipo del negocio es más lento de lo estimado | Mala experiencia | Medir en F5 y F6 con el perfil de producción; prueba en el equipo real antes de F13 |

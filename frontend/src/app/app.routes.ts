@@ -38,8 +38,7 @@ export const routes: Routes = [
       {
         path: 'historial',
         title: 'Historial · Tiqueo',
-        loadComponent: pendiente,
-        data: { titulo: 'Historial', descripcion: 'Boletas, entregas e impresión de la rifa activa.', fase: 'F7' },
+        loadComponent: () => import('./features/historial/historial.page').then((m) => m.HistorialPage),
       },
       {
         path: 'rifas',
@@ -77,6 +76,11 @@ export const routes: Routes = [
             path: 'usuarios',
             title: 'Usuarios · Tiqueo',
             loadComponent: () => import('./features/configuracion/usuarios.page').then((m) => m.UsuariosPage),
+          },
+          {
+            path: 'auditoria',
+            title: 'Auditoría · Tiqueo',
+            loadComponent: () => import('./features/configuracion/auditoria.page').then((m) => m.AuditoriaPage),
           },
         ],
       },

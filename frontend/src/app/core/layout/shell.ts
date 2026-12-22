@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import {
   LucideChartColumn,
@@ -19,6 +19,7 @@ import { AuthStore } from '../auth/auth.store';
 import { InactividadService } from '../auth/inactividad.service';
 import { RifaActivaStore } from '../rifas/rifa-activa.store';
 import { BloqueoPantalla } from './bloqueo-pantalla';
+import { BusquedaUniversal } from './busqueda-universal';
 
 /** Destinos de la navegación (D-09: sin menú lateral; D-36: barra inferior en celular). */
 const DESTINOS = [
@@ -43,6 +44,7 @@ const DESTINOS = [
     RouterLinkActive,
     Menu,
     BloqueoPantalla,
+    BusquedaUniversal,
     LucideTicket,
     LucideClock,
     LucideGift,
@@ -55,6 +57,7 @@ const DESTINOS = [
   ],
   templateUrl: './shell.html',
   styleUrl: './shell.css',
+  host: { '(document:keydown)': 'atajo($event)' },
 })
 export class Shell implements OnInit {
   protected readonly auth = inject(AuthStore);
@@ -63,6 +66,7 @@ export class Shell implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly destinos = DESTINOS;
+  protected readonly buscando = signal(false);
   protected readonly rifaActiva = inject(RifaActivaStore);
   protected readonly menuUsuario: MenuItem[] = this.crearMenuUsuario();
 
@@ -90,6 +94,16 @@ export class Shell implements OnInit {
   ngOnInit(): void {
     this.inactividad.vigilar(this.destroyRef);
     void this.rifaActiva.recargar();
+  }
+
+  /** Ctrl+K (o ⌘K) abre la búsqueda, salvo con la pantalla bloqueada o un diálogo abierto. */
+  protected atajo(evento: KeyboardEvent): void {
+    if ((evento.ctrlKey || evento.metaKey) && evento.key.toLowerCase() === 'k') {
+      evento.preventDefault();
+      if (!this.inactividad.bloqueada() && !document.querySelector('.p-dialog-mask')) {
+        this.buscando.set(true);
+      }
+    }
   }
 
   protected async cerrarSesion(): Promise<void> {
