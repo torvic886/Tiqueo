@@ -10,7 +10,7 @@ const MARGEN = 4;
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host { display: block; width: 184px; }
-    svg { display: block; width: 100%; background: #fff; border: 1px solid var(--color-borde); border-radius: 10px; }
+    svg { display: block; width: 100%; background: #fff; border: var(--qr-borde, 1px solid var(--color-borde)); border-radius: 10px; }
   `,
   template: `
     <svg [attr.viewBox]="dibujo().caja" shape-rendering="crispEdges" role="img" [attr.aria-label]="descripcion()">
@@ -24,7 +24,8 @@ export class CodigoQr {
 
   protected readonly dibujo = computed(() => {
     const qr = qrcode(0, 'M');
-    qr.addData(this.texto());
+    // Con solo mayúsculas, dígitos y algunos signos el código queda más pequeño, como el de la boleta impresa.
+    qr.addData(this.texto(), /^[0-9A-Z $%*+\-./:]+$/.test(this.texto()) ? 'Alphanumeric' : 'Byte');
     qr.make();
     const n = qr.getModuleCount();
     let trazo = '';

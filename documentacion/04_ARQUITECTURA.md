@@ -199,24 +199,24 @@ El contrato detallado (OpenAPI) se genera desde el código con springdoc y solo 
 
 ## 6. Firma y contenido del QR (D-05, D-13, D-14)
 
-**Formato propuesto** (texto compacto, unos 110 caracteres, que cabe en un QR versión 6 o 7):
+**Formato** (unos 80 caracteres; cabe en un QR versión 4 o 5):
 
 ```
-TQ1|r=12|n=101|c=1098765432|nm=JUAN PEREZ|cp=1|k=3|s=Xb4q9JfK2mVt0aLwQe7RzA
+JUAN PEREZ CC 1098765432 TQ2.12.101.1.3.2V6K0QHT9ABM4RD7NE1UGS5CJP
 ```
 
-| Campo | Significado |
+| Parte | Significado |
 |---|---|
-| `TQ1` | Formato y versión |
-| `r`, `n` | Rifa y número |
-| `c`, `nm` | Cédula y nombre (en mayúsculas y sin tildes, para que se lea bien en cualquier lector) |
-| `cp` | Número de copia (D-14) |
-| `k` | Identificador de la clave de firma (permite rotarla, D-32) |
-| `s` | HMAC-SHA256 del texto anterior, truncado a 16 bytes, en Base64URL |
+| `JUAN PEREZ CC 1098765432` | Nombre (en mayúsculas, sin tildes ni signos, máximo 40) y cédula: lo primero que muestra cualquier lector |
+| `TQ2` | Formato y versión |
+| `12`, `101` | Rifa y número |
+| `1` | Número de copia (D-14) |
+| `3` | Identificador de la clave de firma (permite rotarla, D-32) |
+| Últimos 26 caracteres | HMAC-SHA256 de todo lo anterior, truncado a 16 bytes, en base 32 (`0-9A-V`) |
 
-- **Verificar** (sorteo o "verificar boleta") consiste en recalcular la firma con la clave `k` y comparar en tiempo constante.
-- Si la firma es válida, se comprueba contra la base de datos: que exista, que esté EMITIDA, que `cp` sea igual a `copia_actual` y que el premio sea el que se sortea.
-- Los lectores de QR USB funcionan como teclado. Angular captura el texto en un campo enfocado, y el carácter `|` funciona bien en ellos.
+- **Verificar** (sorteo o "verificar boleta") consiste en recalcular la firma con la clave indicada y comparar en tiempo constante.
+- Si la firma es válida, se comprueba contra la base de datos: que exista, que esté EMITIDA, que la copia sea igual a `copia_actual` y que el premio sea el que se sortea.
+- Los lectores de QR USB funcionan como teclado. Angular captura el texto en un campo enfocado. El código solo usa mayúsculas, dígitos, espacio y punto, que se escriben igual con el teclado en español o en inglés.
 
 ---
 
@@ -226,11 +226,11 @@ TQ1|r=12|n=101|c=1098765432|nm=JUAN PEREZ|cp=1|k=3|s=Xb4q9JfK2mVt0aLwQe7RzA
 |---|---|
 | Tecnología | Java 21 **sin Spring**: `java.net.http`, Jackson y `javax.print`. Consumo objetivo: menos de 60 MB de RAM. |
 | Ciclo | Cada **1 s** llama a `tomar` (una boleta por vez, y ninguna si la impresora no está lista). Si no hay trabajos, espera de forma progresiva hasta 3 s. Cada 5 s envía un `latido` con el estado de la impresora; tras 15 s sin latido, Tiqueo muestra "Sin conexión". |
-| Construcción del ticket | Recibe **datos estructurados** (JSON) y arma los bytes ESC/POS: inicialización, página de códigos, logo, textos, número grande con doble ancho y alto, QR nativo (o imagen si falla, análisis 8.4) y corte `GS V`. |
+| Construcción del ticket | Recibe **datos estructurados** (JSON) y **dibuja la boleta completa** (576 puntos de ancho, QR incluido) y la envía como imagen (`GS v 0`, en franjas de 256 líneas), seguida del corte `GS V`. Así las tildes y el QR no dependen del modelo de impresora. |
 | Envío | `javax.print` con `DocFlavor.BYTE_ARRAY.AUTOSENSE` hacia la impresora configurada por nombre: va a la cola de Windows en RAW (D-08). |
 | Resultado | Si la cola acepta el trabajo, informa **IMPRESO**. Si hay excepción, impresora inexistente o que no acepta trabajos, informa **FALLIDO** con el detalle. Lo que no se puede detectar por USB lo cubre la pregunta "¿Salieron bien?" (D-16). |
 | Duplicados | Lleva un diario local con el último trabajo: IMPRIMIENDO antes de enviarlo e IMPRESO después. Si al reiniciar recibe el mismo trabajo y estaba IMPRESO, lo informa sin repetirlo (análisis 8.10). Si estaba IMPRIMIENDO, no se sabe si el papel salió: lo informa FALLIDO y pide revisarlo. |
-| Logo | Lo descarga de `/agente/logo` cuando cambia su versión y lo guarda ya convertido a monocromo, a 576 puntos de ancho como máximo. |
+| Logo | Lo descarga de `/agente/logo` cuando cambia su versión y lo guarda ya convertido a monocromo, a 576 × 96 puntos como máximo. |
 | Configuración | `C:\ProgramData\Tiqueo\config\agente.properties`: URL, nombre de la impresora y ruta del token. |
 | Servicio | WinSW. La impresora debe estar instalada **para todos los usuarios**, porque los servicios no ven impresoras instaladas solo para un usuario. |
 | Modo simulación | `--simular <carpeta>`: escribe un `.bin` por trabajo y genera una imagen de vista previa. Sirve para desarrollar y probar sin papel. Para simular fallos se escribe en `<carpeta>/impresora.txt` un texto (la impresora no está lista) o `falla: texto` (cada boleta falla). |
@@ -244,7 +244,7 @@ TQ1|r=12|n=101|c=1098765432|nm=JUAN PEREZ|cp=1|k=3|s=Xb4q9JfK2mVt0aLwQe7RzA
   "numero": "000101", "cliente": "Juan Pérez", "cedula": "1098765432",
   "fechaSorteo": "2027-01-30", "entregadaEn": "2026-12-19T14:32:10-05:00",
   "autorizacion": null, "mensaje": "¡Gracias por participar!",
-  "qr": "TQ1|r=12|n=101|…|s=…", "logoVersion": 4
+  "qr": "JUAN PEREZ CC 1098765432 TQ2.12.101.1.3.…", "logoVersion": 4
 }
 ```
 
@@ -381,7 +381,7 @@ Logback con rotación diaria y 30 días de retención, en `C:\ProgramData\Tiqueo
 1. **Repositorio único** con POM padre (backend y agente) y el frontend aparte.
 2. **Módulos y dependencias** de la sección 3.1, verificados con una prueba automática.
 3. **Agente sin Spring** con polling cada 1 s y `javax.print` en modo RAW.
-4. **Formato del QR `TQ1|…`** con HMAC truncado a 16 bytes.
+4. **Formato del QR** (`TQ2` desde el 2026-12-23) con HMAC truncado a 16 bytes.
 5. **Polling** (y no SSE) para el estado de impresión en vivo.
 6. **Puertos:** 8080 para la aplicación y 5433 para PostgreSQL.
 7. **Instalador:** Inno Setup, WinSW, `jpackage` y PostgreSQL en ZIP.

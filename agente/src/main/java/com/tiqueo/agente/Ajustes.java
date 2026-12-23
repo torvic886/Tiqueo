@@ -12,10 +12,9 @@ import java.util.Properties;
  * @param url          dirección de Tiqueo ({@code url})
  * @param token        archivo con el token que crea Tiqueo ({@code token})
  * @param datos        carpeta del diario y de los registros ({@code datos})
- * @param qrComoImagen {@code qr=imagen} si la impresora no dibuja bien el QR; {@code qr=nativo} por defecto
  * @param simulacion   carpeta de boletas simuladas ({@code --simular}); {@code null} para imprimir de verdad
  */
-record Ajustes(String url, Path token, Path datos, boolean qrComoImagen, Path simulacion) {
+record Ajustes(String url, Path token, Path datos, Path simulacion) {
 
     private static final Path PREDETERMINADO = Path.of("C:/ProgramData/Tiqueo/config/agente.properties");
 
@@ -41,6 +40,6 @@ record Ajustes(String url, Path token, Path datos, boolean qrComoImagen, Path si
         return new Ajustes(p.getProperty("url", "http://localhost:8080"),
             Path.of(p.getProperty("token", "C:/ProgramData/Tiqueo/config/agente.token")),
             Path.of(p.getProperty("datos", "C:/ProgramData/Tiqueo/agente")),
-            "imagen".equals(p.getProperty("qr")), simulacion);
+            simulacion);
     }
 }

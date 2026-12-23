@@ -19,8 +19,8 @@ import com.tiqueo.compartido.error.ErrorNegocio;
 public final class LogoMonocromo {
 
     public static final int ANCHO_MAXIMO = 576;
-    /** 25 mm de papel: más alto gastaría papel en cada boleta. */
-    public static final int ALTO_MAXIMO = 200;
+    /** 12 mm de papel: más alto gastaría papel en cada boleta. */
+    public static final int ALTO_MAXIMO = 96;
     private static final int MEGAS_MAXIMOS = 2;
 
     private LogoMonocromo() {

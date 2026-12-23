@@ -98,7 +98,7 @@ class SorteoApiTest extends PruebaIntegracion {
     @Test
     void rechazaBoletasFalsasAnuladasSuperadasInexistentesYDeOtraRifa() throws Exception {
         String buena = qr(entregaTelevisor, 1);
-        validar(televisor, buena.replace("|n=1|", "|n=2|")).andExpect(jsonPath("$.motivo").value("FIRMA_INVALIDA"))
+        validar(televisor, buena.replace(".1.1.", ".2.1.")).andExpect(jsonPath("$.motivo").value("FIRMA_INVALIDA"))
             .andExpect(jsonPath("$.boleta").doesNotExist());
         validar(televisor, "https://ejemplo.test/boleta").andExpect(jsonPath("$.motivo").value("NO_ES_TIQUEO"));
         validar(televisor, "999").andExpect(jsonPath("$.motivo").value("NO_EXISTE"));

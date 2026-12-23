@@ -12,20 +12,29 @@
 .muestra img { max-width: 100%; max-height: 58px; }
 
 .titulo-previa { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--color-texto-3); text-align: center; }
-/* 80 mm a 96 ppp, con el margen de 4 mm que la impresora deja a cada lado */
+/* El papel mide 640 puntos (80 mm) y aquí 302 px. Las medidas en puntos son las de Plantilla.java del agente: si
+   cambian allá, hay que cambiarlas aquí. */
 .papel {
-  display: flex; flex-direction: column; align-items: center; gap: 2px; width: 302px; margin: 0 auto; padding: 18px 15px 24px;
-  background: #fff; color: #000; box-shadow: 0 2px 14px rgb(15 27 51 / 14%); font-family: var(--font-mono); font-size: 12px;
-  text-align: center; overflow-wrap: anywhere;
+  --p: calc(302px / 640); width: 302px; margin: 0 auto; padding: 0 calc(32 * var(--p)) calc(96 * var(--p));
+  background: #fff; color: #000; box-shadow: 0 2px 14px rgb(15 27 51 / 14%); font-family: Arial, sans-serif;
+  line-height: 1.14; overflow-wrap: anywhere;
 }
-.papel hr { width: 100%; margin: 8px 0; border: 0; border-top: 1px dashed #000; }
-.papel small { font-size: 10px; }
-.logo-papel { max-width: 100%; max-height: 95px; margin-bottom: 6px; }
-.nombre { font-family: var(--font-sans); font-size: 16px; }
-.numero { font-size: 44px; font-weight: 700; line-height: 1.1; }
-.datos { display: flex; flex-direction: column; align-self: stretch; text-align: left; }
-.qr { width: 120px; height: 120px; margin: 10px 0 4px; stroke-width: 1.5; }
-.gracias { margin-top: 10px; font-family: var(--font-sans); }
+.papel b, .papel span { display: block; }
+.encabezado { display: flex; align-items: flex-start; gap: calc(16 * var(--p)); padding-bottom: calc(6 * var(--p)); border-bottom: 1px solid #000; text-align: center; }
+.encabezado > div { flex: 1; min-width: 0; }
+.encabezado img { max-width: 100%; max-height: calc(96 * var(--p)); }
+.encabezado.apilado { flex-direction: column; align-items: center; gap: 2px; }
+.nombre { font-size: calc(34 * var(--p)); }
+.rifa { font-size: calc(28 * var(--p)); }
+.datos { display: flex; justify-content: space-between; align-items: flex-start; }
+.datos > div { flex: 1; min-width: 0; padding-top: calc(6 * var(--p)); }
+.numero { font-size: calc(100 * var(--p)); }
+.cliente { font-size: calc(32 * var(--p)); }
+.premio { margin-top: calc(4 * var(--p)); font-size: calc(26 * var(--p)); }
+/* 41 módulos de 6 puntos, con el blanco que necesitan los lectores; el de la derecha queda en la orilla del papel. */
+tq-codigo-qr { --qr-borde: 0; flex: none; width: calc(246 * var(--p)); margin-right: calc(-24 * var(--p)); }
+.pie { text-align: center; font-size: calc(22 * var(--p)); }
+.pie b { font-size: calc(24 * var(--p)); }
 
 @media (max-width: 860px) {
   .columnas { grid-template-columns: minmax(0, 1fr); }

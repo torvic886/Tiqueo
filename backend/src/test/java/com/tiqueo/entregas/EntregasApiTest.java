@@ -5,7 +5,7 @@ import static com.tiqueo.soporte.CsrfComoAngular.csrf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
-import static org.hamcrest.Matchers.startsWith;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -62,7 +62,7 @@ class EntregasApiTest extends PruebaIntegracion {
             .andExpect(jsonPath("$.numeroDesde").value(1)).andExpect(jsonPath("$.numeroHasta").value(2))
             .andExpect(jsonPath("$.boletas[*].numero", contains(1, 2)))
             .andExpect(jsonPath("$.boletas[*].impresion", contains("PENDIENTE", "PENDIENTE")))
-            .andExpect(jsonPath("$.boletas[0].qr", startsWith("TQ1|r=" + rifa + "|n=1|c=1098765432|nm=")));
+            .andExpect(jsonPath("$.boletas[0].qr", matchesPattern("[A-Z ]+ CC 1098765432 TQ2\\." + rifa + "\\.1\\.1\\.\\d+\\.[0-9A-V]{26}")));
         // D-28: una sola numeración por rifa aunque cambie el premio.
         entregar(maria, celular, 1).andExpect(status().isCreated()).andExpect(jsonPath("$.numeroDesde").value(3));
         entregar(juan, televisor, 1).andExpect(status().isCreated()).andExpect(jsonPath("$.numeroDesde").value(4));
@@ -120,10 +120,14 @@ class EntregasApiTest extends PruebaIntegracion {
             .andReturn().getResponse().getContentAsString(), "$.boletas[0].qr");
 
         assertThat(firma.verificar(qr).resultado()).isEqualTo(Resultado.VALIDA);
-        assertThat(firma.verificar(qr.replace("|n=1|", "|n=7|")).resultado()).isEqualTo(Resultado.FIRMA_INVALIDA);
-        assertThat(firma.verificar(qr.replace("|c=1098765432|", "|c=1098765433|")).resultado())
+        assertThat(firma.verificar(qr.replace("TQ2." + rifa + ".1.1.", "TQ2." + rifa + ".7.1.")).resultado()).isEqualTo(Resultado.FIRMA_INVALIDA);
+        assertThat(firma.verificar(qr.replace("CC 1098765432", "CC 1098765433")).resultado())
             .isEqualTo(Resultado.FIRMA_INVALIDA);
-        assertThat(firma.verificar(qr.replace("|cp=1|", "|cp=2|")).resultado()).isEqualTo(Resultado.FIRMA_INVALIDA);
+        assertThat(firma.verificar(qr.replace("TQ2." + rifa + ".1.1.", "TQ2." + rifa + ".1.2.")).resultado())
+            .isEqualTo(Resultado.FIRMA_INVALIDA);
+        assertThat(firma.verificar("X" + qr).resultado()).isEqualTo(Resultado.FIRMA_INVALIDA);
+        // Un lector USB con Bloq Mayús escribe en minúsculas.
+        assertThat(firma.verificar(qr.toLowerCase(java.util.Locale.ROOT)).resultado()).isEqualTo(Resultado.VALIDA);
         assertThat(firma.verificar("cualquier texto").resultado()).isEqualTo(Resultado.FORMATO_INVALIDO);
         // La clave vive en la base de datos (D-13): entra en el respaldo.
         assertThat(comoDueno().sql("SELECT count(*) FROM claves_firma WHERE activa").query(Long.class).single())
@@ -227,7 +231,7 @@ class EntregasApiTest extends PruebaIntegracion {
         comoDueno().sql("INSERT INTO claves_firma (clave) VALUES (decode(repeat('ab', 32), 'hex'))").update();
         String nueva = qrDe(entregar(juan, televisor, 1));
 
-        assertThat(anterior.split("\\|k=")[1]).isNotEqualTo(nueva.split("\\|k=")[1]);
+        assertThat(anterior.split("\\.")[4]).isNotEqualTo(nueva.split("\\.")[4]);
         assertThat(firma.verificar(anterior).resultado()).isEqualTo(Resultado.VALIDA);
         assertThat(firma.verificar(nueva).resultado()).isEqualTo(Resultado.VALIDA);
     }

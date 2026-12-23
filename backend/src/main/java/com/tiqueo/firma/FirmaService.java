@@ -1,10 +1,11 @@
 package com.tiqueo.firma;
 
+import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.util.Arrays;
-import java.util.Base64;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -30,6 +31,7 @@ public class FirmaService {
 
     /** La firma se trunca a 16 bytes (128 bits): suficiente y mantiene el QR pequeño. */
     private static final int BYTES_FIRMA = 16;
+    private static final int LETRAS_FIRMA = 26;
 
     private final ClavesFirmaJdbc claves;
     private final Map<Long, byte[]> cache = new ConcurrentHashMap<>();
@@ -103,7 +105,9 @@ public class FirmaService {
             Mac mac = Mac.getInstance("HmacSHA256");
             mac.init(new SecretKeySpec(clave, "HmacSHA256"));
             byte[] completa = mac.doFinal(texto.getBytes(StandardCharsets.UTF_8));
-            return Base64.getUrlEncoder().withoutPadding().encodeToString(Arrays.copyOf(completa, BYTES_FIRMA));
+            // En base 32 (0-9 y A-V): solo letras y dígitos, 26 en total.
+            String firma = new BigInteger(1, Arrays.copyOf(completa, BYTES_FIRMA)).toString(32).toUpperCase(Locale.ROOT);
+            return "0".repeat(LETRAS_FIRMA - firma.length()) + firma;
         } catch (GeneralSecurityException e) {
             throw new IllegalStateException("HMAC-SHA256 no disponible", e);
         }

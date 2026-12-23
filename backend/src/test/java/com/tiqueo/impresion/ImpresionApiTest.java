@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
-import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -70,7 +69,7 @@ class ImpresionApiTest extends PruebaIntegracion {
             .andExpect(jsonPath("$[0].cliente").value("José Muñoz")).andExpect(jsonPath("$[0].cedula").value("1098765432"))
             .andExpect(jsonPath("$[0].fechaSorteo").value("2027-01-30"))
             .andExpect(jsonPath("$[0].autorizacion").value("Res. 123"))
-            .andExpect(jsonPath("$[0].qr", startsWith("TQ1|r=" + rifa + "|n=1|")));
+            .andExpect(jsonPath("$[0].qr", containsString(" TQ2." + rifa + ".1.1.")));
         List<Long> trabajos = trabajos();
         resultado(trabajos.get(0), true, null);
         resultado(trabajos.get(1), false, "Se atascó el papel");
@@ -146,7 +145,7 @@ class ImpresionApiTest extends PruebaIntegracion {
             .andExpect(jsonPath("$[0].copia").value(2)).andExpect(jsonPath("$[0].numero").value("000001"))
             .andReturn().getResponse().getContentAsString(), "$[0].qr");
         assertThat(firma.verificar(qrCopia).valida()).isTrue();
-        assertThat(qrCopia).contains("|cp=2|").isNotEqualTo(qrOriginal);
+        assertThat(qrCopia).contains(" TQ2." + rifa + ".1.2.").isNotEqualTo(qrOriginal);
         verificar(qrOriginal).andExpect(content().string(containsString("COPIA_SUPERADA")));
         assertThat(ultimoNumero()).isEqualTo(1);
         assertThat(acciones()).contains("BOLETA_REIMPRESA");

@@ -69,30 +69,32 @@
     <section aria-label="Vista previa de la boleta">
       <p class="titulo-previa">Vista previa · papel de 80 mm</p>
       <div class="papel">
-        @if (urlLogo(); as url) {
-          <img class="logo-papel" [src]="url" alt="" />
-        }
-        <b class="nombre">{{ nombre() }}</b>
-        <hr />
-        <b>RIFA DE EJEMPLO</b>
-        <span>Premio: Televisor 55"</span>
-        <span>Sorteo: 30 de enero de 2027</span>
-        <hr />
-        <small>NÚMERO</small>
-        <span class="numero">001245</span>
-        <hr />
-        <div class="datos">
-          <span>Participante: JUAN PÉREZ ROJAS</span>
-          <span>Cédula: 1098765432</span>
-          <span>Entregada: 19/12/2026 14:32</span>
+        <div class="encabezado" [class.apilado]="logoAncho()">
+          @if (urlLogo(); as url) {
+            <img [src]="url" alt="" (load)="medirLogo($event)" />
+          }
+          <div>
+            <b class="nombre">{{ nombre() }}</b>
+            <span class="rifa">Rifa de ejemplo</span>
+          </div>
         </div>
-        <svg lucideQrCode class="qr"></svg>
-        <small>Código verificable · copia 1</small>
-        @if (mensaje()) {
-          <b class="gracias">{{ mensaje() }}</b>
-        }
+        <div class="datos">
+          <div>
+            <b class="numero">001245</b>
+            <b class="cliente">Juan Pérez Rojas</b>
+            <b class="cliente">CC 1098765432</b>
+            <span class="premio">Premio: Televisor 55"</span>
+          </div>
+          <tq-codigo-qr [texto]="qrEjemplo" descripcion="Código QR de ejemplo" />
+        </div>
+        <div class="pie">
+          <span>Sorteo: 30/01/2027 · Entregada: 19/12/2026 14:32</span>
+          @if (mensaje()) {
+            <b>{{ mensaje() }}</b>
+          }
+        </div>
       </div>
-      <p class="tq-ayuda text-center">Datos de ejemplo. El tamaño exacto se ajustará al probar la impresora.</p>
+      <p class="tq-ayuda text-center">Datos de ejemplo. Puede escanear el QR: muestra el nombre, la cédula y el código con que Tiqueo comprueba la boleta.</p>
     </section>
   </div>
 }

@@ -69,6 +69,8 @@ Estados posibles: **APROBADA** (la decidiste tú), **PROPUESTA** (consecuencia q
 | D-53 | Java se incluye en el programa con **`jlink`** (un Java reducido) en lugar de `jpackage`, que reemplaza ese punto de D-33: WinSW enciende y apaga `java.exe` directamente, sin un lanzador intermedio. | F13 | 2026-12-22 |
 | D-54 | Las 6 decisiones del instalador (la impresora se elige en Tiqueo, que reemplaza ese punto de D-33; puerto siguiente si está ocupado; servicios con pocos permisos; respaldo obligatorio antes de actualizar; desinstalar conserva los datos; sin firma digital por ahora). | Decisiones de F13 | 2026-12-22 |
 | D-55 | Importar el Excel del negocio (Nombre, Cédula, Cel) con el nombre completo en una columna: Tiqueo propone la separación, conserva la que ya exista y marca como incompleto un nombre de una sola palabra. Reemplaza el punto 1 de D-48. | «Importar el nombre en una sola columna» | 2026-12-22 |
+| D-56 | Se aprueban las 7 decisiones de la revisión de faltantes: resumen de la rifa para el operador, participantes con boleta vigente, imagen y orden de los premios, primer arranque en Configuración, colores con más contraste y registros técnicos sin detalle. | Revisión de faltantes | 2026-12-23 |
+| D-57 | Boleta de unos 62 mm con los datos a la izquierda y el QR a la derecha; QR `TQ2` que empieza por el nombre y la cédula y conserva la firma; la boleta se envía a la impresora como imagen; logo de 12 mm como máximo. Reemplaza el formato `TQ1` (D-33) y el punto 10 de «Decisiones de F6» (D-52). | Pedido del negocio | 2026-12-23 |
 
 ---
 
@@ -324,7 +326,7 @@ El Excel del negocio tiene tres columnas: Nombre, Cédula y Cel, con el nombre c
 4. **Con una sola palabra** la fila queda incompleta, porque faltan los apellidos.
 5. **El nombre debe empezar por los nombres.** Un archivo que empiece por los apellidos quedaría mal separado.
 
-## Decisiones de la revisión de faltantes por aprobar (2026-12-23)
+## Decisiones de la revisión de faltantes (aprobadas el 2026-12-23, D-56)
 
 1. **El operador ve el resumen de la rifa** (entregadas, anuladas, participantes y boletas por premio): son solo cantidades de toda la rifa, sin datos de clientes. En la ficha del cliente sigue contando únicamente las boletas que él entregó.
 2. **Participantes** son los clientes con al menos una boleta vigente; una boleta anulada no cuenta.
@@ -333,6 +335,17 @@ El Excel del negocio tiene tres columnas: Nombre, Cédula y Cel, con el nombre c
 5. **El primer arranque abre Configuración → Boleta**, con un aviso para seguir con la primera rifa.
 6. **Colores un poco más oscuros** en textos grises, azules, verdes y rojos, para cumplir el contraste aprobado (RNF-05).
 7. **Los registros técnicos no guardan el detalle de los errores de la base de datos**, porque podía incluir una cédula. A cambio, diagnosticar un fallo puede exigir reproducirlo.
+
+## Boleta más corta (aprobada el 2026-12-23, D-57)
+
+Pedido del negocio: gastar menos papel, que el QR se pueda leer y muestre el nombre y la cédula, y quitar «Código verificable · copia 1» (ya aplicado).
+
+1. **Datos a la izquierda y QR a la derecha.** Con el mismo contenido, la boleta pasa de unos 155 mm a unos 62 mm, incluidos los 12 mm en blanco que hay entre el cabezal y la cuchilla.
+2. **El QR empieza por el nombre y la cédula**, y termina con un código que Tiqueo necesita para el sorteo y para detectar boletas falsas (D-13). Quitar ese código dejaría el QR sin protección.
+3. **El número de copia ya no se imprime en las boletas originales.** Las reimpresiones conservan su franja «REIMPRESIÓN n.º X», y el QR sigue llevando la copia.
+4. **La boleta se envía a la impresora como imagen**, no como texto. Las tildes y el QR dejan de depender del modelo de impresora; reemplaza la página de códigos, el QR nativo y el ajuste `qr=imagen`.
+5. **El logo mide 12 mm de alto como máximo** (antes 25) y va al lado del nombre, o encima si es muy ancho.
+6. **El formato anterior del QR (`TQ1`) deja de aceptarse.** Todavía no se ha impreso ninguna boleta real.
 
 ## Preguntas que siguen abiertas
 

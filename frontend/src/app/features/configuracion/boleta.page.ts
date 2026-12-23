@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, si
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { LucideImage, LucideQrCode } from '@lucide/angular';
+import { LucideImage } from '@lucide/angular';
 import { MessageService } from 'primeng/api';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
@@ -11,15 +11,18 @@ import { Skeleton } from 'primeng/skeleton';
 import { firstValueFrom, Observable } from 'rxjs';
 
 import { problemaDe } from '../../core/models/api';
+import { CodigoQr } from '../../shared/ui/codigo-qr';
 import { Ajustes, ConfiguracionApi } from './configuracion.api';
 
 const BYTES_LOGO = 2 * 1024 * 1024;
+/** Mismo límite que la plantilla del agente: un logo más ancho va encima del nombre. */
+const ANCHO_LOGO_AL_LADO = 240 / 96;
 
 /** Nombre, mensaje y logo de la boleta, con vista previa del papel de 80 mm (RF-CFG-01, RF-BOL-04). */
 @Component({
   selector: 'tq-boleta-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, Button, InputText, Message, Skeleton, LucideImage, LucideQrCode],
+  imports: [ReactiveFormsModule, RouterLink, Button, InputText, Message, Skeleton, LucideImage, CodigoQr],
   templateUrl: './boleta.page.html',
   styleUrl: './boleta.page.css',
 })
@@ -49,6 +52,15 @@ export class BoletaPage implements OnInit {
     const version = this.ajustes()?.logoActualizadoEn;
     return version ? `/api/configuracion/logo?v=${encodeURIComponent(version)}` : null;
   });
+
+  /** Mismo formato que una boleta real, pero sin una firma válida: Verificar boleta lo rechaza. */
+  protected readonly qrEjemplo = 'JUAN PEREZ ROJAS CC 1098765432 TQ2.0.1245.1.0.2V6K0QHT9ABM4RD7NE1UGS5CJP';
+  protected readonly logoAncho = signal(false);
+
+  protected medirLogo(evento: Event): void {
+    const logo = evento.target as HTMLImageElement;
+    this.logoAncho.set(logo.naturalWidth / logo.naturalHeight > ANCHO_LOGO_AL_LADO);
+  }
 
   ngOnInit(): void {
     void this.cargar();

@@ -22,13 +22,13 @@ class LogoMonocromoTest {
 
     @Test
     void quedaEnBlancoYNegroYCabeEnElPapel() throws IOException {
-        BufferedImage logo = abrir(LogoMonocromo.convertir(imagen("png", 2000, 500, new Color(47, 111, 237), true)));
+        BufferedImage logo = abrir(LogoMonocromo.convertir(imagen("png", 2400, 400, new Color(47, 111, 237), true)));
         assertThat(logo.getWidth()).isEqualTo(576);
-        assertThat(logo.getHeight()).isEqualTo(144);
+        assertThat(logo.getHeight()).isEqualTo(96);
         assertThat(logo.getColorModel().getPixelSize()).isEqualTo(1);
         // Lo transparente sale blanco (no negro) y el dibujo, negro.
         assertThat(logo.getRGB(2, 2)).isEqualTo(Color.WHITE.getRGB());
-        assertThat(logo.getRGB(288, 72)).isEqualTo(Color.BLACK.getRGB());
+        assertThat(logo.getRGB(288, 48)).isEqualTo(Color.BLACK.getRGB());
     }
 
     @Test
@@ -37,7 +37,7 @@ class LogoMonocromoTest {
         assertThat(logo.getWidth()).isEqualTo(120);
         assertThat(logo.getRGB(60, 30)).isEqualTo(Color.BLACK.getRGB());
         assertThat(abrir(LogoMonocromo.convertir(imagen("png", 300, 900, Color.BLACK, false))).getHeight())
-            .isEqualTo(200);
+            .isEqualTo(96);
     }
 
     @Test

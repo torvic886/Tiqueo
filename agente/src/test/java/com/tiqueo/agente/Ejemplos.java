@@ -6,7 +6,7 @@ import java.time.LocalDate;
 /** Trabajos ficticios. */
 public final class Ejemplos {
 
-    public static final String QR = "TQ1|r=12|n=101|c=1098765432|nm=JOSE MUNOZ PENA|cp=1|k=3|s=Xb4q9JfK2mVt0aLwQe7RzA";
+    public static final String QR = "JOSE MUNOZ PENA CC 1098765432 TQ2.12.101.1.3.2V6K0QHT9ABM4RD7NE1UGS5CJP";
 
     private Ejemplos() {
     }

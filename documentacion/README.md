@@ -5,7 +5,7 @@ Tiqueo administra rifas promocionales gratuitas: entrega boletas numeradas, las 
 | # | Documento | Contenido | Estado |
 |---|---|---|---|
 | 00 | [Análisis inicial](00_ANALISIS_INICIAL.md) | Oportunidades, preguntas, conceptos UX, impresora, stack y hoja de ruta | Referencia (prevalecen las decisiones) |
-| 01 | [Decisiones](01_DECISIONES.md) | D-01 a D-55 y sus consecuencias | Vivo |
+| 01 | [Decisiones](01_DECISIONES.md) | D-01 a D-57 y sus consecuencias | Vivo |
 | 02 | [Requisitos](02_REQUISITOS.md) | Funcionales, reglas de negocio y no funcionales | Aprobado |
 | 03 | [Modelo de datos](03_MODELO_DATOS.md) | Tablas, restricciones, índices y operaciones críticas | Aprobado |
 | 04 | [Arquitectura](04_ARQUITECTURA.md) | Componentes, módulos, API, seguridad, agente e instalación | Aprobado |

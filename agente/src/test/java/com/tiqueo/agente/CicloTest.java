@@ -37,7 +37,7 @@ class CicloTest {
 
     @BeforeEach
     void arrancar() throws IOException {
-        ciclo = new Ciclo(tiqueo, impresora, new Plantilla(false), new Diario(carpeta), Clock.systemUTC(), "prueba");
+        ciclo = new Ciclo(tiqueo, impresora, new Plantilla(), new Diario(carpeta), Clock.systemUTC(), "prueba");
     }
 
     @Test

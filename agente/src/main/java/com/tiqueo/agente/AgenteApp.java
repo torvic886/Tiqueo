@@ -56,7 +56,7 @@ public final class AgenteApp {
         String version = Optional.ofNullable(AgenteApp.class.getPackage().getImplementationVersion())
             .orElse("desarrollo");
         Ciclo ciclo = new Ciclo(new ClienteTiqueo(ajustes.url(), ajustes.token()), impresora,
-            new Plantilla(ajustes.qrComoImagen()), new Diario(datos), Clock.systemUTC(), version);
+            new Plantilla(), new Diario(datos), Clock.systemUTC(), version);
         LOG.info(() -> "Agente " + version + " listo para " + ajustes.url()
             + (impresora.simulada() ? " en modo simulación: " + ajustes.simulacion().toAbsolutePath() : ""));
         String avisado = null;
