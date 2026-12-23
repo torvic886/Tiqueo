@@ -18,6 +18,9 @@ public interface PremioRepository extends JpaRepository<Premio, Long> {
     @Query("select count(p) from Premio p where p.rifaId = :rifaId and p.retiradoEn is null")
     long contarVigentes(Long rifaId);
 
+    @Query("select p.id from Premio p where p.rifaId = :rifaId and p.retiradoEn is null order by p.orden")
+    List<Long> idsVigentes(Long rifaId);
+
     @Query("select p.rifaId, count(p) from Premio p where p.rifaId in :rifas and p.retiradoEn is null group by p.rifaId")
     List<Object[]> contarVigentesPorRifa(Collection<Long> rifas);
 }

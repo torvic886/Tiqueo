@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.tiqueo.compartido.AuditoriaService;
 import com.tiqueo.compartido.SesionActual;
 import com.tiqueo.compartido.error.ErrorNegocio;
+import com.tiqueo.entregas.ConsultaBoletas.BoletasRifa;
 import com.tiqueo.entregas.ConsultaBoletas.Contadores;
 import com.tiqueo.entregas.ConsultaBoletas.DetalleBoleta;
 import com.tiqueo.entregas.ConsultaBoletas.FilaHistorial;
@@ -58,6 +59,12 @@ public class BoletasService {
             case ANULADAS -> contadores.anuladas();
         };
         return new PaginaBoletas(conImpresion, total, actual, limite, contadores);
+    }
+
+    /** Cuántas boletas tiene el cliente en cada rifa (RF-CLI-05). El OPE cuenta solo las que él entregó. */
+    @Transactional(readOnly = true)
+    public List<BoletasRifa> porRifa(long clienteId) {
+        return historial.porRifa(clienteId, usuarioVisible());
     }
 
     @Transactional(readOnly = true)

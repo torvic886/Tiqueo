@@ -15,7 +15,9 @@ import { FORMATO_FECHA, FORMATO_FECHA_HORA, ZONA_COLOMBIA } from '../../shared/f
 import { TelefonoPipe } from '../../shared/formato/telefono.pipe';
 import { BoletaDetalleDialogo } from '../historial/boleta-detalle.dialogo';
 import { BoletasLista } from '../historial/boletas-lista';
-import { FiltrosHistorial, SIN_FILTROS } from '../historial/historial.models';
+import { HistorialApi } from '../historial/historial.api';
+import { BoletasRifa, FiltrosHistorial, SIN_FILTROS } from '../historial/historial.models';
+import { BoletasPorRifa } from './boletas-por-rifa';
 import { ClienteFormulario } from './cliente-formulario';
 import { ClientesApi } from './clientes.api';
 import { FichaCliente, NuevoCliente } from './clientes.models';
@@ -25,7 +27,7 @@ import { FichaCliente, NuevoCliente } from './clientes.models';
   selector: 'tq-cliente-ficha-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, RouterLink, TelefonoPipe, Button, Dialog, ConfirmDialog, Skeleton, ClienteFormulario,
-    LucideArrowLeft, LucideShieldCheck, BoletasLista, BoletaDetalleDialogo],
+    LucideArrowLeft, LucideShieldCheck, BoletasLista, BoletasPorRifa, BoletaDetalleDialogo],
   providers: [ConfirmationService],
   templateUrl: './cliente-ficha.page.html',
   styles: `
@@ -40,6 +42,7 @@ import { FichaCliente, NuevoCliente } from './clientes.models';
 })
 export class ClienteFichaPage {
   private readonly api = inject(ClientesApi);
+  private readonly historial = inject(HistorialApi);
   private readonly router = inject(Router);
   private readonly avisos = inject(MessageService);
   private readonly confirmar = inject(ConfirmationService);
@@ -56,6 +59,8 @@ export class ClienteFichaPage {
   protected readonly boletaAbierta = signal<number | null>(null);
   protected readonly listaBoletas = viewChild(BoletasLista);
 
+  protected readonly porRifa = signal<BoletasRifa[] | null>(null);
+
   protected readonly ficha = signal<FichaCliente | null>(null);
   protected readonly noExiste = signal(false);
   protected readonly ocupado = signal(false);
@@ -67,6 +72,7 @@ export class ClienteFichaPage {
     effect(() => {
       const id = this.id();
       void this.cargar(id);
+      void this.cargarPorRifa(id);
     });
   }
 
@@ -127,6 +133,20 @@ export class ClienteFichaPage {
 
   protected volver(): void {
     void this.router.navigate(['/clientes']);
+  }
+
+  /** Al anular una boleta cambian la lista y las cantidades. */
+  protected boletaCambiada(): void {
+    this.listaBoletas()?.recargar();
+    void this.cargarPorRifa(this.id());
+  }
+
+  private async cargarPorRifa(id: number): Promise<void> {
+    try {
+      this.porRifa.set(await firstValueFrom(this.historial.porRifa(id)));
+    } catch {
+      this.porRifa.set([]);
+    }
   }
 
   private async cargar(id: number): Promise<void> {

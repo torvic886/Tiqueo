@@ -86,7 +86,8 @@ export class BienvenidaPage {
     try {
       const { nombreCompleto, usuario, password } = this.formulario.getRawValue();
       await this.auth.configurarInicial({ nombreCompleto, usuario, password });
-      await this.router.navigateByUrl('/');
+      // 05_FLUJOS F8: primero el nombre, el logo y el mensaje de la boleta.
+      await this.router.navigate(['/configuracion/boleta'], { queryParams: { inicio: 1 } });
     } catch (e) {
       const problema = problemaDe(e);
       if (problema.codigo === 'YA_CONFIGURADO') {

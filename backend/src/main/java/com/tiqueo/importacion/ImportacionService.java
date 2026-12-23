@@ -314,9 +314,15 @@ public class ImportacionService {
         Map<Campo, Integer> mapeo = new EnumMap<>(Campo.class);
         Map<String, String> errores = new LinkedHashMap<>();
         Set<Integer> usadas = new HashSet<>();
+        boolean enUnaColumna = relacion != null && relacion.get(Campo.NOMBRE_COMPLETO.clave()) != null;
         for (Campo campo : Campo.values()) {
             Integer columna = relacion == null ? null : relacion.get(campo.clave());
-            if (columna == null) {
+            boolean parteDelNombre = campo == Campo.NOMBRES || campo == Campo.APELLIDOS;
+            if (enUnaColumna && parteDelNombre) {
+                if (columna != null) {
+                    errores.put(campo.clave(), "El nombre completo ya tiene su columna.");
+                }
+            } else if (columna == null) {
                 if (campo.obligatorio()) {
                     errores.put(campo.clave(), "Elija la columna.");
                 }

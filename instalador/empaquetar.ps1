@@ -38,6 +38,7 @@ try {
     Copy-Item -Recurse agente\target\libs "$programa\agente\libs"
     Copy-Item -Recurse frontend\dist\frontend\browser "$programa\paginas"
     Copy-Item "$PSScriptRoot\config\*" "$programa\config"
+    Copy-Item frontend\public\favicon.ico "$programa\tiqueo.ico"
 
     Get-ChildItem $programa -Directory | ForEach-Object {
         $mb = (Get-ChildItem $_.FullName -Recurse -File | Measure-Object Length -Sum).Sum / 1MB

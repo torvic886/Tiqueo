@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Servicio de Windows del agente de impresión (WinSW). El instalador reemplaza los valores entre @@. -->
+<service>
+  <id>TiqueoAgente</id>
+  <name>Tiqueo Agente</name>
+  <description>Envía las boletas de Tiqueo a la impresora.</description>
+  <executable>@@PROGRAMA@@/java/bin/java.exe</executable>
+  <arguments>-Xmx64m -jar "@@PROGRAMA@@/agente/tiqueo-agente.jar" --config "@@DATOS@@/config/agente.properties"</arguments>
+  <workingdirectory>@@DATOS@@</workingdirectory>
+  <depend>Spooler</depend>
+  <startmode>Automatic</startmode>
+  <onfailure action="restart" delay="10 sec"/>
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>20 sec</stoptimeout>
+  <logpath>@@DATOS@@/logs/servicios</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>5120</sizeThreshold>
+    <keepFiles>3</keepFiles>
+  </log>
+</service>

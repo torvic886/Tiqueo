@@ -74,6 +74,15 @@
     </dl>
   </section>
 
+  @if (porRifa()?.length !== 0) {
+    <section class="tq-tarjeta mb-4">
+      <header class="border-b border-[var(--color-borde)] px-5 py-3.5">
+        <h2 class="m-0 text-[15px] font-semibold">Boletas vigentes por rifa</h2>
+      </header>
+      <tq-boletas-por-rifa [rifas]="porRifa()" />
+    </section>
+  }
+
   <section class="tq-tarjeta">
     <header class="flex items-center justify-between border-b border-[var(--color-borde)] px-5 py-3.5">
       <h2 class="m-0 text-[15px] font-semibold">Boletas recibidas</h2>
@@ -91,7 +100,7 @@
                              (cancelar)="editando.set(false)" />
     }
   </p-dialog>
-  <tq-boleta-detalle [boletaId]="boletaAbierta()" (cerrar)="boletaAbierta.set(null)" (cambio)="listaBoletas()?.recargar()" />
+  <tq-boleta-detalle [boletaId]="boletaAbierta()" (cerrar)="boletaAbierta.set(null)" (cambio)="boletaCambiada()" />
   <p-confirmdialog />
 } @else {
   <div role="status" aria-label="Cargando" class="flex flex-col gap-4">

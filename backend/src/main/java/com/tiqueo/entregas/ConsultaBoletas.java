@@ -36,6 +36,10 @@ public final class ConsultaBoletas {
     public record Contadores(long total, long emitidas, long anuladas) {
     }
 
+    /** Boletas de un cliente en una rifa (RF-CLI-05). {@code emitidas} son las que participan. */
+    public record BoletasRifa(long rifaId, String rifa, LocalDate fechaSorteo, long emitidas, long anuladas) {
+    }
+
     public record PaginaBoletas(List<FilaHistorial> elementos, long totalElementos, int pagina, int tamano,
                                 Contadores contadores) {
     }

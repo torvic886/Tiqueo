@@ -7,6 +7,10 @@ spring:
     url: ${TIQUEO_DB_URL:jdbc:postgresql://localhost:5433/tiqueo}
     username: ${TIQUEO_DB_APP_USER:tiqueo_app}
     password: ${TIQUEO_DB_APP_PASSWORD}
+    hikari:
+      data-source-properties:
+        # RNF-16: sin esto, un error de la base puede llevar la cédula de un cliente al registro
+        logServerErrorDetail: false
   flyway:
     # Flyway es la única autoridad del esquema y usa el dueño (03_MODELO_DATOS §1)
     user: ${TIQUEO_DB_OWNER_USER:tiqueo_owner}

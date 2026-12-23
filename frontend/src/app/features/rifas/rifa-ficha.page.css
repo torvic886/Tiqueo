@@ -5,16 +5,33 @@
 .datos dt { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--color-texto-3); }
 .datos dd { margin: 4px 0 0; }
 .datos .ancho { grid-column: 1 / -1; }
+.cifras { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 24px; margin: 0; padding: 16px 18px; }
+.cifras dt { font-size: 13px; color: var(--color-texto-2); }
+.cifras dd { margin: 2px 0 0; font-size: 22px; font-weight: 650; }
+.premio { display: flex; align-items: center; gap: 12px; }
+.miniatura { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; overflow: hidden;
+             border: 1px solid var(--color-borde); border-radius: 8px; background: var(--color-fondo); color: var(--color-texto-3); }
+button.miniatura { cursor: pointer; }
+button.miniatura:hover { border-color: var(--color-accion); color: var(--color-accion); }
+.miniatura img { width: 100%; height: 100%; object-fit: cover; }
+.anuladas { color: var(--color-texto-3); font-size: 12.5px; }
+.mover { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px;
+         background: none; color: var(--color-texto-2); cursor: pointer; vertical-align: middle; }
+.mover:hover:not(:disabled) { background: var(--color-accion-50); color: var(--color-accion-600); }
+.mover:disabled { opacity: .3; cursor: default; }
 .cabecera-tarjeta { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px;
                     border-bottom: 1px solid var(--color-borde); }
 .cabecera-tarjeta h2 { margin: 0; font-size: 15px; font-weight: 650; }
 .retirado td { color: var(--color-texto-3); }
-.retirado .font-semibold { text-decoration: line-through; }
+.retirado .nombre { text-decoration: line-through; }
 .pie { margin: 0; padding: 12px 18px; font-size: 12.5px; color: var(--color-texto-3); border-top: 1px solid var(--color-borde); }
 
 /* Celular: cada premio como una tarjeta (D-36) */
 @media (max-width: 640px) {
   .acciones { justify-content: flex-start; }
+  .cifras { grid-template-columns: repeat(2, 1fr); }
+  .mover { width: 44px; height: 44px; }
+  .tq-tabla td[data-etiqueta="Boletas"]::before { content: 'Boletas: '; color: var(--color-texto-3); }
   .tq-tabla thead { display: none; }
   .tq-tabla, .tq-tabla tbody, .tq-tabla tr, .tq-tabla td { display: block; }
   .tq-tabla tr { padding: 12px 14px; border-bottom: 1px solid var(--color-borde); }

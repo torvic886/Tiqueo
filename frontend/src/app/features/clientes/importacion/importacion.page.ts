@@ -16,8 +16,10 @@ import { formatearTelefono } from '../../../shared/formato/formato';
 import { ImportacionApi } from './importacion.api';
 import {
   ArchivoImportacion,
+  cambiarNombre,
   Campo,
   CAMPOS,
+  camposDe,
   contarActualizaciones,
   decidir,
   Decision,
@@ -55,7 +57,7 @@ export class ImportacionPage {
   private readonly confirmacion = inject(ConfirmationService);
 
   protected readonly pasos = PASOS;
-  protected readonly campos = CAMPOS;
+  protected readonly campos = computed(() => camposDe(this.nombreEnUna()));
   protected readonly paso = signal(1);
   protected readonly ocupado = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -63,6 +65,7 @@ export class ImportacionPage {
 
   protected readonly archivo = signal<ArchivoImportacion | null>(null);
   protected readonly mapeo = signal<Mapeo>({});
+  protected readonly nombreEnUna = signal(false);
   protected readonly erroresMapeo = signal<Partial<Record<Campo, string>>>({});
   protected readonly vista = signal<VistaPrevia | null>(null);
   protected readonly estado = signal<EstadoFila>('NUEVA');
@@ -122,6 +125,7 @@ export class ImportacionPage {
       this.original = archivo;
       this.archivo.set(leido);
       this.mapeo.set(leido.mapeo);
+      this.nombreEnUna.set(leido.mapeo.nombreCompleto != null);
       this.erroresMapeo.set({});
       this.paso.set(2);
     });
@@ -134,6 +138,14 @@ export class ImportacionPage {
   }
 
   // ───────────── Paso 2 ─────────────
+
+  protected elegirForma(nombreEnUna: boolean): void {
+    if (nombreEnUna !== this.nombreEnUna()) {
+      this.nombreEnUna.set(nombreEnUna);
+      this.mapeo.update((m) => cambiarNombre(m, nombreEnUna));
+      this.erroresMapeo.set({});
+    }
+  }
 
   protected relacionar(campo: Campo, columna: number | null): void {
     this.mapeo.update((m) => ({ ...m, [campo]: columna }));

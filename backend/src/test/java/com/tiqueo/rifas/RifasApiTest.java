@@ -1,5 +1,8 @@
 package com.tiqueo.rifas;
 
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static com.tiqueo.soporte.CsrfComoAngular.csrf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
@@ -10,6 +13,15 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.http.HttpMethod;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.util.List;
+
+import javax.imageio.ImageIO;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -77,6 +89,75 @@ class RifasApiTest extends PruebaIntegracion {
         long id = crearRifa("Aniversario");
         agregarPremio(id, " ").andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.errores[0].campo").value("nombre"));
+    }
+
+    @Test
+    void elAdministradorCambiaElOrdenDeLosPremios() throws Exception {
+        long id = crearRifa("Rifa de prueba");
+        for (String nombre : List.of("Uno", "Dos", "Tres", "Cuatro")) {
+            agregarPremio(id, nombre).andExpect(status().isCreated());
+        }
+        List<Long> p = comoDueno().sql("SELECT id FROM premios ORDER BY orden").query(Long.class).list();
+        mvc.perform(post("/api/rifas/" + id + "/premios/" + p.get(1) + "/retirar").session(admin).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON).content("{\"version\":0}")).andExpect(status().isOk());
+
+        ordenar(admin, id, List.of(p.get(3), p.get(0), p.get(2))).andExpect(status().isOk())
+            .andExpect(jsonPath("$.premios[*].nombre", contains("Cuatro", "Uno", "Tres", "Dos")))
+            .andExpect(jsonPath("$.premios[*].orden", contains(1, 2, 3, 4)));
+        // Una lista incompleta, repetida o con un premio retirado significa que la pantalla quedó desactualizada.
+        for (List<Long> mala : List.of(List.of(p.get(0)), List.of(p.get(0), p.get(0), p.get(2)),
+                List.of(p.get(0), p.get(1), p.get(2)))) {
+            ordenar(admin, id, mala).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("CONFLICTO_EDICION"));
+        }
+        ordenar(crearUsuario(admin, "operador1", "OPE"), id, List.of(p.get(0), p.get(2), p.get(3)))
+            .andExpect(status().isForbidden());
+        agregarPremio(id, "Cinco").andExpect(jsonPath("$.premios[4].orden").value(5));
+        assertThat(acciones()).contains("PREMIOS_ORDENADOS");
+    }
+
+    @Test
+    void laImagenDelPremioSeReduceYSoloLaCambiaElAdministrador() throws Exception {
+        long id = crearRifa("Rifa de prueba");
+        long premio = JsonPath.<Number>read(agregarPremio(id, "Televisor").andExpect(jsonPath("$.premios[0].conImagen")
+            .value(false)).andReturn().getResponse().getContentAsString(), "$.premios[0].id").longValue();
+        String ruta = "/api/rifas/" + id + "/premios/" + premio + "/imagen";
+        MockHttpSession operador = crearUsuario(admin, "operador1", "OPE");
+        mvc.perform(get(ruta).session(admin)).andExpect(status().isNotFound());
+
+        ByteArrayOutputStream png = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(1600, 1000, BufferedImage.TYPE_INT_ARGB), "png", png);
+        subir(operador, ruta, png.toByteArray(), 0).andExpect(status().isForbidden());
+        subir(admin, ruta, png.toByteArray(), 0).andExpect(status().isOk())
+            .andExpect(jsonPath("$.premios[0].conImagen").value(true))
+            .andExpect(jsonPath("$.premios[0].version").value(1));
+        byte[] guardada = mvc.perform(get(ruta).session(operador)).andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.IMAGE_JPEG)).andReturn().getResponse().getContentAsByteArray();
+        BufferedImage leida = ImageIO.read(new ByteArrayInputStream(guardada));
+        assertThat(leida.getWidth()).isEqualTo(800);
+        assertThat(leida.getHeight()).isEqualTo(500);
+        // Sin sesión no se ve.
+        mvc.perform(get(ruta)).andExpect(status().isUnauthorized());
+
+        subir(admin, ruta, png.toByteArray(), 0).andExpect(status().isConflict())
+            .andExpect(jsonPath("$.codigo").value("CONFLICTO_EDICION"));
+        subir(admin, ruta, "<svg onload='x'/>".getBytes(), 1).andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errores[0].campo").value("imagen"));
+        subir(admin, ruta, new byte[1024 * 1024 + 1], 1).andExpect(status().isBadRequest());
+
+        mvc.perform(delete(ruta).param("version", "1").session(admin).with(csrf())).andExpect(status().isOk())
+            .andExpect(jsonPath("$.premios[0].conImagen").value(false));
+        assertThat(acciones()).containsSubsequence("PREMIO_IMAGEN_CAMBIADA", "PREMIO_IMAGEN_RETIRADA");
+    }
+
+    private ResultActions ordenar(MockHttpSession sesion, long rifa, List<Long> premios) throws Exception {
+        return mvc.perform(put("/api/rifas/" + rifa + "/premios/orden").session(sesion).with(csrf())
+            .contentType(MediaType.APPLICATION_JSON).content("{\"premios\":" + premios + "}"));
+    }
+
+    private ResultActions subir(MockHttpSession sesion, String ruta, byte[] archivo, int version) throws Exception {
+        return mvc.perform(multipart(HttpMethod.PUT, ruta).file(new MockMultipartFile("imagen", "foto.png", "image/png",
+            archivo)).param("version", "" + version).session(sesion).with(csrf()));
     }
 
     @Test

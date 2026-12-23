@@ -1,5 +1,6 @@
 package com.tiqueo.entregas.infra;
 
+import java.time.LocalDate;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -10,6 +11,7 @@ import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+import com.tiqueo.entregas.ConsultaBoletas.BoletasRifa;
 import com.tiqueo.entregas.ConsultaBoletas.Anulacion;
 import com.tiqueo.entregas.ConsultaBoletas.Contadores;
 import com.tiqueo.entregas.ConsultaBoletas.DetalleBoleta;
@@ -63,6 +65,22 @@ public class HistorialJdbc {
                 """ + DESDE_BOLETAS + donde.where()))
             .query((f, n) -> new Contadores(f.getLong("total"), f.getLong("emitidas"), f.getLong("anuladas")))
             .single();
+    }
+
+    /** Boletas del cliente agrupadas por rifa; las del sorteo más reciente, primero. */
+    public List<BoletasRifa> porRifa(long clienteId, Long soloUsuario) {
+        return jdbc.sql("""
+                SELECT r.id, r.nombre, r.fecha_sorteo, count(*) FILTER (WHERE b.estado = 'EMITIDA') AS emitidas,
+                       count(*) FILTER (WHERE b.estado = 'ANULADA') AS anuladas
+                  FROM boletas b
+                  JOIN entregas e ON e.id = b.entrega_id
+                  JOIN rifas r    ON r.id = b.rifa_id
+                 WHERE b.cliente_id = :cliente AND (CAST(:usuario AS bigint) IS NULL OR e.usuario_id = :usuario)
+                 GROUP BY r.id ORDER BY r.fecha_sorteo DESC, r.id DESC""")
+            .param("cliente", clienteId).param("usuario", soloUsuario)
+            .query((f, n) -> new BoletasRifa(f.getLong("id"), f.getString("nombre"),
+                f.getObject("fecha_sorteo", LocalDate.class), f.getLong("emitidas"), f.getLong("anuladas")))
+            .list();
     }
 
     public List<EntregaHistorial> entregas(Filtros filtros, int limite, long desplazamiento) {

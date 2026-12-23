@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { DetalleBoleta, FiltroEstadoBoleta, FiltrosHistorial, PaginaBoletas, PaginaEntregas } from './historial.models';
+import { BoletasRifa, DetalleBoleta, FiltroEstadoBoleta, FiltrosHistorial, PaginaBoletas, PaginaEntregas } from './historial.models';
 
 /** Historial de boletas y entregas (RF-HIS). El servidor limita al OPE a lo que él entregó. */
 @Injectable({ providedIn: 'root' })
@@ -11,6 +11,11 @@ export class HistorialApi {
 
   boletas(filtros: FiltrosHistorial, estado: FiltroEstadoBoleta, pagina: number, tamano: number): Observable<PaginaBoletas> {
     return this.http.get<PaginaBoletas>('/api/boletas', { params: parametros(filtros, pagina, tamano).set('estado', estado) });
+  }
+
+  /** Boletas del cliente en cada rifa. */
+  porRifa(cliente: number): Observable<BoletasRifa[]> {
+    return this.http.get<BoletasRifa[]>('/api/boletas/por-rifa', { params: { cliente } });
   }
 
   entregas(filtros: FiltrosHistorial, pagina: number, tamano: number): Observable<PaginaEntregas> {

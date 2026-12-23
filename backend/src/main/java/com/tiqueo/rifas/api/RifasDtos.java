@@ -1,6 +1,7 @@
 package com.tiqueo.rifas.api;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import com.tiqueo.rifas.dominio.DatosPremio;
 import com.tiqueo.rifas.dominio.DatosRifa;
@@ -47,6 +48,9 @@ final class RifasDtos {
         DatosPremio datos() {
             return new DatosPremio(nombre, descripcion);
         }
+    }
+
+    record OrdenPremios(@NotNull @Size(max = 1000) List<@NotNull Long> premios) {
     }
 
     record Version(@NotNull Integer version) {

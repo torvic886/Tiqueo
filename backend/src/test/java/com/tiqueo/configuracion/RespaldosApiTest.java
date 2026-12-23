@@ -122,7 +122,7 @@ class RespaldosApiTest extends PruebaIntegracion {
 
     @Test
     void unRespaldoDeUnaVersionAnteriorSePoneAlDia() throws Exception {
-        deshacerUltimaMigracion();
+        deshacerUltimasMigraciones();
         try {
             // En este respaldo quedó un índice de la V8: la migración falla y Tiqueo vuelve a los datos que tenía.
             respaldar().andExpect(status().isCreated());
@@ -134,7 +134,7 @@ class RespaldosApiTest extends PruebaIntegracion {
             MockHttpSession sesion = sesionDe(mvc.perform(login("admin", PASSWORD_ADMIN)).andExpect(status().isOk())
                 .andReturn());
 
-            deshacerUltimaMigracion();
+            deshacerUltimasMigraciones();
             comoDueno().sql("DROP INDEX ix_trabajos_fallidos").update();
             enviar(sesion, "/api/respaldos", Map.of()).andExpect(status().isCreated());
             flyway.migrate();
@@ -143,17 +143,18 @@ class RespaldosApiTest extends PruebaIntegracion {
             assertThat(contar("estaciones_impresion")).isEqualTo(1);
         } finally {
             // Si algo falla, las demás pruebas necesitan el esquema completo.
-            deshacerUltimaMigracion();
+            deshacerUltimasMigraciones();
             comoDueno().sql("DROP INDEX IF EXISTS ix_trabajos_fallidos").update();
             flyway.migrate();
         }
     }
 
-    /** Al agregar una migración, esta prueba debe deshacer la nueva. */
-    private static void deshacerUltimaMigracion() {
+    /** Vuelve a la V7. Al agregar una migración, esta prueba debe deshacer también la nueva. */
+    private static void deshacerUltimasMigraciones() {
         comoDueno().sql("ALTER TABLE trabajos_impresion DROP CONSTRAINT IF EXISTS fk_trabajos_estacion").update();
         comoDueno().sql("DROP TABLE IF EXISTS estaciones_impresion").update();
-        comoDueno().sql("DELETE FROM flyway_schema_history WHERE version = '8'").update();
+        comoDueno().sql("ALTER TABLE premios DROP COLUMN IF EXISTS imagen").update();
+        comoDueno().sql("DELETE FROM flyway_schema_history WHERE version IN ('8', '9')").update();
     }
 
     @Test

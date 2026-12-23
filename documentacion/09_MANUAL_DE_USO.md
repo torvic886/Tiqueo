@@ -48,8 +48,10 @@ Cierre la sesión desde el círculo con sus iniciales, arriba a la derecha.
 ### Preparar una rifa
 
 1. En **Rifas**, cree la rifa con su nombre y la fecha del sorteo.
-2. Agregue los **premios**.
+2. Agregue los **premios**. Si quiere, póngales una imagen (solo se ve en pantalla) y ordénelos con las flechas.
 3. Pulse **Activar**. Desde ese momento se pueden entregar boletas.
+
+La ficha de la rifa muestra las boletas entregadas y anuladas, los participantes y las boletas de cada premio.
 
 ### Hacer el sorteo
 
@@ -69,6 +71,13 @@ En **Historial**, abra la boleta, pulse **Anular boleta** y escriba el motivo. N
 ### Usuarios
 
 En **Configuración → Usuarios** puede crear operadores, desactivarlos y restablecer contraseñas. La contraseña temporal vence a los 30 minutos y sirve para un solo ingreso.
+
+### Importar clientes desde Excel
+
+1. Entre a **Clientes → Importar Excel** y elija el archivo. Sirve con tres columnas: nombre, cédula y celular.
+2. Compruebe que cada dato tenga su columna y pulse **Revisar filas**.
+3. Revise la lista. Si el nombre viene en una sola columna, mire que los nombres y los apellidos hayan quedado bien separados. Si alguno quedó mal, impórtelo y corríjalo después en la ficha del cliente.
+4. Pulse **Importar**. Los clientes que ya existen no cambian, a menos que usted lo elija.
 
 ### Respaldos: lo más importante
 

@@ -62,7 +62,7 @@
 | ID | Requisito | Prioridad | Origen |
 |---|---|---|---|
 | RF-IMP-01 | ADM selecciona un archivo **XLSX o XLS** y, si tiene varias hojas, elige una. | M | Brief §5 |
-| RF-IMP-02 | El sistema **propone la relación entre columnas** (por el nombre del encabezado) y ADM puede corregirla: cédula, nombres, apellidos y teléfono. La relación elegida se recuerda para la próxima importación. | M | Brief §5 |
+| RF-IMP-02 | El sistema **propone la relación entre columnas** (por el nombre del encabezado) y ADM puede corregirla: cédula, nombres y apellidos (en dos columnas o el nombre completo en una) y teléfono. La relación elegida se recuerda para la próxima importación. | M | Brief §5 |
 | RF-IMP-03 | **Vista previa** de todas las filas, clasificadas en: **Nueva**, **Igual** (ya existe con los mismos datos), **Con cambios** (ya existe con datos distintos), **Duplicada en el archivo**, **Incompleta** e **Inválida** (cédula mal formada). Cada fila muestra el motivo. | M | Brief §5 |
 | RF-IMP-04 | Las filas "Con cambios" muestran el dato actual junto al nuevo. ADM decide **por fila o para todas**: actualizar u omitir. Por defecto se **omiten**: nada se sobrescribe sin una decisión explícita. | M | Brief §5 |
 | RF-IMP-05 | Se importan las filas nuevas y las actualizaciones aceptadas. Al terminar se muestra un **resumen** (creados, actualizados, omitidos, con error). Las filas con error pueden descargarse en un Excel. | M | Brief §5 |

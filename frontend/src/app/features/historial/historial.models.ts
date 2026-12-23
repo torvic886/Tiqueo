@@ -35,6 +35,15 @@ export interface FilaBoleta {
   impresion: EstadoImpresion | null;
 }
 
+/** Boletas de un cliente en una rifa (RF-CLI-05). */
+export interface BoletasRifa {
+  rifaId: number;
+  rifa: string;
+  fechaSorteo: string;
+  emitidas: number;
+  anuladas: number;
+}
+
 export interface PaginaBoletas {
   elementos: FilaBoleta[];
   totalElementos: number;

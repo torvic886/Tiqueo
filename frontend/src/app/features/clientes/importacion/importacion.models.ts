@@ -1,7 +1,7 @@
 /** Contratos de /api/importaciones (05_FLUJOS F6). */
 
 export type EstadoFila = 'NUEVA' | 'IGUAL' | 'CON_CAMBIOS' | 'DUPLICADA' | 'INCOMPLETA' | 'INVALIDA';
-export type Campo = 'cedula' | 'nombres' | 'apellidos' | 'telefono' | 'autorizacion';
+export type Campo = 'cedula' | 'nombreCompleto' | 'nombres' | 'apellidos' | 'telefono' | 'autorizacion';
 /** Campo de Tiqueo → índice de la columna del Excel. */
 export type Mapeo = Partial<Record<Campo, number | null>>;
 
@@ -79,11 +79,25 @@ export interface PaginaImportaciones {
 
 export const CAMPOS: { campo: Campo; etiqueta: string; obligatorio: boolean }[] = [
   { campo: 'cedula', etiqueta: 'Cédula', obligatorio: true },
+  { campo: 'nombreCompleto', etiqueta: 'Nombre completo', obligatorio: true },
   { campo: 'nombres', etiqueta: 'Nombres', obligatorio: true },
   { campo: 'apellidos', etiqueta: 'Apellidos', obligatorio: true },
   { campo: 'telefono', etiqueta: 'Teléfono', obligatorio: true },
   { campo: 'autorizacion', etiqueta: 'Autorización de datos', obligatorio: false },
 ];
+
+/** Campos que se piden según el nombre venga en una columna o en dos. */
+export function camposDe(nombreEnUna: boolean): typeof CAMPOS {
+  return CAMPOS.filter(({ campo }) =>
+    campo === 'nombreCompleto' ? nombreEnUna : campo === 'nombres' || campo === 'apellidos' ? !nombreEnUna : true);
+}
+
+/** Cambia de una columna a dos, o al revés, y conserva la columna del nombre ya elegida. */
+export function cambiarNombre(m: Mapeo, nombreEnUna: boolean): Mapeo {
+  return nombreEnUna
+    ? { ...m, nombreCompleto: m.nombreCompleto ?? m.nombres ?? null, nombres: null, apellidos: null }
+    : { ...m, nombres: m.nombres ?? m.nombreCompleto ?? null, nombreCompleto: null };
+}
 
 export const ESTADOS: { estado: EstadoFila; etiqueta: string }[] = [
   { estado: 'NUEVA', etiqueta: 'Nuevas' },

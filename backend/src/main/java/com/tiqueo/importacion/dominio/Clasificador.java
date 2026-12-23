@@ -20,6 +20,11 @@ public final class Clasificador {
     }
 
     public static DatosCliente datos(FilaExcel fila, Map<Campo, Integer> mapeo) {
+        if (mapeo.containsKey(Campo.NOMBRE_COMPLETO)) {
+            NombreCompleto nombre = NombreCompleto.separar(fila.celda(mapeo.get(Campo.NOMBRE_COMPLETO)));
+            return DatosCliente.normalizar(fila.celda(mapeo.get(Campo.CEDULA)), nombre.nombres(), nombre.apellidos(),
+                fila.celda(mapeo.get(Campo.TELEFONO)));
+        }
         return DatosCliente.normalizar(fila.celda(mapeo.get(Campo.CEDULA)), fila.celda(mapeo.get(Campo.NOMBRES)),
             fila.celda(mapeo.get(Campo.APELLIDOS)), fila.celda(mapeo.get(Campo.TELEFONO)));
     }
@@ -63,9 +68,18 @@ public final class Clasificador {
         if (existente == null) {
             return new FilaRevisada(fila, EstadoFila.NUEVA, datos, autoriza, null, null, List.of());
         }
+        if (mapeo.containsKey(Campo.NOMBRE_COMPLETO) && completo(datos).equals(completo(existente.datos()))) {
+            // El mismo nombre: vale la división que ya tiene Tiqueo, que alguien pudo corregir.
+            datos = new DatosCliente(datos.cedula(), existente.datos().nombres(), existente.datos().apellidos(),
+                datos.telefono());
+        }
         List<Cambio> cambios = cambios(existente, datos, autoriza);
         return new FilaRevisada(fila, cambios.isEmpty() ? EstadoFila.IGUAL : EstadoFila.CON_CAMBIOS, datos, autoriza,
             null, existente, cambios);
+    }
+
+    private static String completo(DatosCliente datos) {
+        return datos.nombres() + " " + datos.apellidos();
     }
 
     private static List<Cambio> cambios(ClienteExistente existente, DatosCliente nuevo, boolean autoriza) {

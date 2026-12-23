@@ -156,9 +156,9 @@ Prefijo `/api`. JSON en UTF-8. Paginación `?page=&size=&sort=` en las listas. L
 | Usuarios | `GET/POST /usuarios` · `PUT /usuarios/{id}` · `POST /usuarios/{id}/restablecer-password` | ADM |
 | Clientes | `GET /clientes?q=&filtro=&orden=&pagina=&tamano=` · `GET /clientes/{id}` · `GET /clientes/cedula/{cedula}` · `POST /clientes` · `PUT /clientes/{id}` · `POST /clientes/{id}/activar` · `POST /clientes/{id}/desactivar` (ADM) · `POST /clientes/{id}/autorizacion-datos` · `GET /clientes/{id}/boletas` (F5) | OPE: buscar, crear, activar y autorizar. ADM: todo |
 | Importación | `POST /importaciones/analizar` (multipart) → hojas, columnas y relación propuesta · `POST /importaciones/{token}/columnas` → conteos · `GET /importaciones/{token}/filas` · `POST /importaciones/{token}/confirmar` · `GET /importaciones/{token}/errores.xlsx` · `GET /importaciones` (historial) | ADM |
-| Rifas | `GET /rifas[?activas=true]` · `POST /rifas` · `GET/PUT /rifas/{id}` · `POST /rifas/{id}/estado` · `POST /rifas/{id}/premios` · `PUT /rifas/{id}/premios/{pid}` · `POST /rifas/{id}/premios/{pid}/retirar` · `GET /rifas/{id}/resumen` (F5) | Lectura: todos. Escritura: ADM |
+| Rifas | `GET /rifas[?activas=true]` · `POST /rifas` · `GET/PUT /rifas/{id}` · `POST /rifas/{id}/estado` · `POST /rifas/{id}/premios` · `PUT /rifas/{id}/premios/{pid}` · `POST /rifas/{id}/premios/{pid}/retirar` · `PUT /rifas/{id}/premios/orden` · `GET/PUT/DELETE /rifas/{id}/premios/{pid}/imagen` · `GET /rifas/{id}/resumen` (F5) | Lectura: todos. Escritura: ADM |
 | Entregas | `POST /entregas` · `GET /entregas?rifa=&limite=` (las de hoy) · `GET /entregas/historial?rifa=&premio=&cliente=&usuario=&q=&desde=&hasta=&pagina=&tamano=` · `GET /entregas/{id}` (con boletas, QR y estado de impresión) · `GET /entregas/conteo?cliente=&rifa=` | OPE y ADM (el OPE solo ve las suyas) |
-| Boletas | `GET /boletas?rifa=&premio=&cliente=&usuario=&q=&desde=&hasta=&estado=&pagina=&tamano=` · `GET /boletas/{id}` · `POST /boletas/{id}/reimprimir` · `POST /boletas/{id}/anular` · `POST /boletas/verificar` (contenido del QR) | Reimprimir: OPE y ADM. Anular: ADM |
+| Boletas | `GET /boletas?rifa=&premio=&cliente=&usuario=&q=&desde=&hasta=&estado=&pagina=&tamano=` · `GET /boletas/por-rifa?cliente=` · `GET /boletas/{id}` · `POST /boletas/{id}/reimprimir` · `POST /boletas/{id}/anular` · `POST /boletas/verificar` (contenido del QR) | Reimprimir: OPE y ADM. Anular: ADM |
 | Impresión | `GET /impresion/estado` (indicador de la barra) · `GET /impresion/trabajos?…` · `POST /impresion/trabajos/{id}/reintentar` · `POST /impresion/prueba` | Todos · prueba: ADM |
 | Sorteo | `GET /rifas/{id}/sorteo` (premios, ganadores y registro) · `POST /rifas/{id}/sorteo/validar` · `POST /rifas/{id}/sorteo/ganadores` · `GET /rifas/{id}/acta.pdf` | ADM |
 | Reportes | `GET /reportes/resumen` · `GET /reportes/{tipo}?formato=xlsx\|pdf&…` | ADM (el OPE solo ve los suyos) |
@@ -307,21 +307,34 @@ frontend/src/app/
 ### 9.1 Instalador
 
 - Un único **`TiqueoSetup.exe`** (Inno Setup) que:
-  1. Copia en `C:\Program Files\Tiqueo` los programas: la aplicación y el agente (empaquetados con `jpackage` y su propio JRE) y los binarios de PostgreSQL 17 (distribución ZIP oficial).
+  1. Copia en `C:\Program Files\Tiqueo` los programas: la aplicación y el agente (con un Java reducido hecho con `jlink`, D-53) y los binarios de PostgreSQL 17 (distribución ZIP oficial).
   2. Crea `C:\ProgramData\Tiqueo\{pgdata, config, certificados, respaldos, logs}`.
   3. Inicializa PostgreSQL (`initdb`), lo registra como servicio en `127.0.0.1:5433` y crea `tiqueo_owner` y `tiqueo_app` con contraseñas aleatorias.
   4. Registra los servicios **Tiqueo** y **Tiqueo Agente** (WinSW) con inicio automático.
-  5. Pide elegir la impresora entre las instaladas en Windows.
+  5. No pide la impresora: se elige después en Configuración → Impresora.
   6. Crea la regla de firewall «Tiqueo (red local)»: puerto 8443, perfil privado y solo la misma red.
   7. Crea un acceso directo "Tiqueo" que abre `http://localhost:8080`.
 - En el primer arranque, Flyway crea el esquema y la aplicación pide crear el administrador (RF-SEG-02).
+
+Los archivos están en `instalador/`:
+
+| Archivo | Qué hace |
+|---|---|
+| `empaquetar.ps1` | Reúne la aplicación, el agente, las pantallas y Java |
+| `armar.ps1` | Agrega WinSW y PostgreSQL, comprueba la huella de WinSW y crea `TiqueoSetup.exe` |
+| `tiqueo.iss` | Instalador de Inno Setup; el mismo archivo instala y actualiza |
+| `scripts/instalar.ps1` | Contraseñas, base de datos, servicios, firewall y accesos directos. Se puede repetir sin perder datos |
+| `scripts/antes-de-actualizar.ps1` | Respaldo previo comprobado y servicios detenidos |
+| `scripts/desinstalar.ps1` | Quita servicios, firewall y accesos; conserva los datos |
+
+El registro de la instalación queda en `C:\ProgramData\Tiqueo\instalacion.log`.
 
 ### 9.2 Actualización
 
 `TiqueoSetup` de la nueva versión:
 
-1. Detiene los servicios.
-2. Hace un **respaldo automático previo**.
+1. Detiene Tiqueo y el agente.
+2. Hace un **respaldo automático previo** y lo lee completo. Si falla, no cambia nada.
 3. Reemplaza los programas, **conservando ProgramData**.
 4. Arranca los servicios. Flyway aplica las migraciones nuevas.
 

@@ -308,6 +308,36 @@ class ImportacionApiTest extends PruebaIntegracion {
         assertThat(contar("clientes")).isZero();
     }
 
+    /** El Excel del negocio: tres columnas, con el nombre completo en una. */
+    @Test
+    void importaElNombreCompletoEnUnaColumna() throws Exception {
+        cliente("1098765432", "Ana María Gómez", "Ruiz", "3001234567");   // dividido a mano, distinto de la propuesta
+        cliente("52876410", "Luis", "Peña", "3109876543");
+        byte[] archivo = libro(new XSSFWorkbook(), new Object[] {"Nombre", "Cedula", "CEL"},
+            fila("Ana María Gómez Ruiz", 1098765432L, 3001234567L),
+            fila("Luis Peña Díaz", 52876410, 3109876543L),
+            fila("Juan Carlos Pérez Rojas", "79.555.444", "300 111 2233"),
+            fila("Cher", 80111222, 3001112234L));
+        String cuerpo = cargar("negocio.xlsx", archivo).andExpect(status().isOk())
+            .andExpect(jsonPath("$.mapeo.nombreCompleto").value(0)).andExpect(jsonPath("$.mapeo.cedula").value(1))
+            .andExpect(jsonPath("$.mapeo.telefono").value(2)).andExpect(jsonPath("$.mapeo.nombres").doesNotExist())
+            .andReturn().getResponse().getContentAsString();
+        String token = JsonPath.read(cuerpo, "$.token");
+        clasificar(token, Map.of("nombreCompleto", 0, "apellidos", 0, "cedula", 1, "telefono", 2))
+            .andExpect(status().isBadRequest());
+
+        clasificar(token, JsonPath.read(cuerpo, "$.mapeo")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.contadores.IGUAL").value(1)).andExpect(jsonPath("$.contadores.CON_CAMBIOS").value(1))
+            .andExpect(jsonPath("$.contadores.NUEVA").value(1)).andExpect(jsonPath("$.contadores.INCOMPLETA").value(1));
+        filas(token, "CON_CAMBIOS").andExpect(jsonPath("$.elementos[0].cambios", hasSize(1)))
+            .andExpect(jsonPath("$.elementos[0].cambios[0].nuevo").value("Peña Díaz"));
+        filas(token, "INCOMPLETA").andExpect(jsonPath("$.elementos[0].motivo").value("Falta: los apellidos."));
+        confirmar(token, false).andExpect(jsonPath("$.creados").value(1));
+        assertThat(datos("79555444")).isEqualTo("Juan Carlos|Pérez Rojas|3001112233");
+        assertThat(datos("1098765432")).isEqualTo("Ana María Gómez|Ruiz|3001234567");
+        cargar("negocio.xlsx", archivo).andExpect(jsonPath("$.mapeo.nombreCompleto").value(0));
+    }
+
     /** C-17: todos los endpoints son solo del administrador. */
     @Test
     void elOperadorNoPuedeImportar() throws Exception {

@@ -438,7 +438,8 @@ Supuesto: 500 boletas al día durante un año ≈ 180 000 boletas y 190 000 trab
 | V6 | anulaciones |
 | V7 | ganadores |
 | V8 | estaciones_impresion, estado CANCELADO en trabajos_impresion (F6) |
-| Siguiente libre | estaciones_impresion (F6) |
+| V9 | `premios.imagen` (JPG de hasta 800 px, opcional) y `uq_premios_orden` diferible, para reordenar en una sola transacción |
+| Siguiente libre | V10 |
 
 Se agrupan por módulo para que cada fase de construcción traiga su propia migración.
 

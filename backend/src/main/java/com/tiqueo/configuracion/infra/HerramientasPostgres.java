@@ -12,6 +12,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -199,6 +200,12 @@ public class HerramientasPostgres {
             }
         }
 
+        /** DETAIL y CONTEXT pueden traer filas completas, con cédulas y nombres: no pasan al registro (RNF-16). */
+        private static String sinDatos(String errores) {
+            return errores.lines().filter(l -> !l.contains("DETAIL:") && !l.contains("CONTEXT:"))
+                .collect(Collectors.joining("\n")).strip();
+        }
+
         void exigirExito() {
             try {
                 if (!proceso.waitFor(plazoMs, TimeUnit.MILLISECONDS)) {
@@ -207,7 +214,7 @@ public class HerramientasPostgres {
                 }
                 if (proceso.exitValue() != 0) {
                     throw new FalloPostgres(nombre + " terminó con código " + proceso.exitValue() + ": "
-                        + errores.join().strip());
+                        + sinDatos(errores.join()));
                 }
             } catch (InterruptedException e) {
                 detener();

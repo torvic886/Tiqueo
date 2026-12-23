@@ -25,6 +25,7 @@
 .chips { display: flex; gap: 8px; flex-wrap: wrap; }
 
 .relaciones { display: grid; grid-template-columns: 180px minmax(0, 320px) minmax(0, 1fr); gap: 16px 20px; align-items: center; padding: 20px 14px; }
+.explicacion { margin: 0; padding: 0 14px 16px; }
 .ejemplos { color: var(--color-texto-3); font-size: 13px; overflow-wrap: anywhere; }
 
 .tenue { color: var(--color-texto-3); }

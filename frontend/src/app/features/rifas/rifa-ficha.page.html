@@ -51,12 +51,32 @@
       <dl class="datos">
         <div><dt>Fecha del sorteo</dt><dd>{{ r.fechaSorteo | date: 'dd/MM/yyyy' : 'UTC' }}</dd></div>
         <div><dt>Autorización</dt><dd>{{ r.autorizacion ?? '—' }}</dd></div>
-        <div><dt>Números entregados</dt><dd class="tq-num">{{ r.ultimoNumero.toLocaleString('es-CO') }}</dd></div>
         <div><dt>Creada</dt><dd>{{ r.creadoEn | date: formatoFechaHora : zona }}</dd></div>
         @if (r.descripcion) {
           <div class="ancho"><dt>Descripción</dt><dd class="whitespace-pre-line">{{ r.descripcion }}</dd></div>
         }
       </dl>
+    </section>
+
+    <section class="tq-tarjeta" aria-label="Boletas de la rifa">
+      <header class="cabecera-tarjeta"><h2>Boletas</h2></header>
+      @if (resumen(); as b) {
+        <dl class="cifras">
+          <div><dt>Entregadas</dt><dd class="tq-num">{{ b.entregadas.toLocaleString('es-CO') }}</dd></div>
+          <div><dt>Anuladas</dt><dd class="tq-num">{{ b.anuladas.toLocaleString('es-CO') }}</dd></div>
+          <div><dt>Participantes</dt><dd class="tq-num">{{ b.participantes.toLocaleString('es-CO') }}</dd></div>
+          <div><dt>Último número</dt><dd class="tq-numero">{{ r.ultimoNumero ? numero(r.ultimoNumero) : '—' }}</dd></div>
+        </dl>
+      } @else if (errorResumen()) {
+        <div class="flex flex-wrap items-center justify-center gap-3 p-5 text-[var(--color-texto-2)]">
+          No se pudieron contar las boletas.
+          <p-button label="Reintentar" size="small" [outlined]="true" (onClick)="cargarResumen(r.id)" />
+        </div>
+      } @else {
+        <div class="cifras" role="status" aria-label="Cargando">
+          @for (i of [1, 2, 3, 4]; track i) { <p-skeleton height="44px" /> }
+        </div>
+      }
     </section>
 
     <section class="tq-tarjeta">
@@ -75,16 +95,41 @@
               <th class="w-16">Orden</th>
               <th>Premio</th>
               <th>Descripción</th>
+              <th>Boletas</th>
               <th>Estado</th>
               @if (editable()) { <th><span class="sr-only">Acciones</span></th> }
             </tr>
           </thead>
           <tbody>
-            @for (p of r.premios; track p.id) {
+            @for (p of r.premios; track p.id; let i = $index) {
               <tr [class.retirado]="p.retirado">
                 <td class="tq-num" data-etiqueta="Orden">{{ p.orden }}</td>
-                <td class="font-semibold">{{ p.nombre }}</td>
+                <td class="font-semibold">
+                  <div class="premio">
+                    @if (p.conImagen) {
+                      <button type="button" class="miniatura" [attr.aria-label]="'Ver la imagen de ' + p.nombre" (click)="imagenDe.set(p.id)">
+                        <img [src]="urlImagen(r.id, p)" alt="" />
+                      </button>
+                    } @else if (editable() && !p.retirado) {
+                      <button type="button" class="miniatura" [attr.aria-label]="'Agregar imagen a ' + p.nombre"
+                              title="Agregar imagen" (click)="imagenDe.set(p.id)">
+                        <svg lucideImagePlus class="h-4 w-4"></svg>
+                      </button>
+                    } @else {
+                      <span class="miniatura" aria-hidden="true"><svg lucideImage class="h-4 w-4"></svg></span>
+                    }
+                    <span class="nombre">{{ p.nombre }}</span>
+                  </div>
+                </td>
                 <td data-etiqueta="Descripción" [class.sin-dato]="!p.descripcion">{{ p.descripcion ?? '—' }}</td>
+                <td class="tq-num" data-etiqueta="Boletas">
+                  @if (resumen()) {
+                    {{ (porPremio().get(p.id)?.entregadas ?? 0).toLocaleString('es-CO') }}
+                    @if (porPremio().get(p.id)?.anuladas; as n) {
+                      <span class="anuladas">({{ n.toLocaleString('es-CO') }} {{ n === 1 ? 'anulada' : 'anuladas' }})</span>
+                    }
+                  } @else { — }
+                </td>
                 <td data-etiqueta="Estado">
                   @if (p.retirado) {
                     <span class="tq-badge tq-badge-neutro">Retirado</span>
@@ -95,6 +140,16 @@
                 @if (editable()) {
                   <td class="text-right whitespace-nowrap">
                     @if (!p.retirado) {
+                      @if (premiosVigentes() > 1) {
+                        <button type="button" class="mover" [disabled]="ocupado() || i === 0"
+                                [attr.aria-label]="'Subir ' + p.nombre" title="Subir" (click)="mover(p, -1)">
+                          <svg lucideArrowUp class="h-4 w-4"></svg>
+                        </button>
+                        <button type="button" class="mover" [disabled]="ocupado() || i === premiosVigentes() - 1"
+                                [attr.aria-label]="'Bajar ' + p.nombre" title="Bajar" (click)="mover(p, 1)">
+                          <svg lucideArrowDown class="h-4 w-4"></svg>
+                        </button>
+                      }
                       <p-button label="Editar" size="small" [text]="true" (onClick)="editarPremio(p)" />
                       <p-button label="Retirar" size="small" severity="danger" [text]="true" [disabled]="ocupado()"
                                 (onClick)="retirarPremio(p)" />
@@ -111,6 +166,9 @@
       }
     </section>
   </section>
+
+  <tq-imagen-premio [rifaId]="r.id" [premio]="premioImagen()" [editable]="editable() && !premioImagen()?.retirado"
+                    (cambio)="rifa.set($event)" (cerrar)="imagenDe.set(null)" />
 
   <p-dialog header="Editar rifa" [visible]="editando()" (visibleChange)="editando.set($event)" [modal]="true"
             [draggable]="false" [style]="{ width: 'min(600px, 96vw)' }">

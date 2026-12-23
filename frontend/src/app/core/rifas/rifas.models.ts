@@ -18,6 +18,7 @@ export interface Premio {
   nombre: string;
   descripcion: string | null;
   retirado: boolean;
+  conImagen: boolean;
   version: number;
 }
 
@@ -36,6 +37,14 @@ export interface DetalleRifa {
   premios: Premio[];
   /** Estados a los que el administrador puede llevar la rifa. */
   transiciones: EstadoRifa[];
+}
+
+/** Boletas de la rifa (RF-RIF-06). `entregadas` incluye las anuladas. */
+export interface ResumenBoletas {
+  entregadas: number;
+  anuladas: number;
+  participantes: number;
+  premios: { premioId: number; entregadas: number; anuladas: number }[];
 }
 
 export interface DatosRifa {

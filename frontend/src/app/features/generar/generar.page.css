@@ -58,6 +58,7 @@
 }
 .premio.elegido .tecla { background: var(--color-accion); color: #fff; }
 .premio-nombre { font-weight: 600; }
+.premio-foto { flex: none; width: 36px; height: 36px; object-fit: cover; border-radius: 6px; }
 
 .cantidad { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .rapida {

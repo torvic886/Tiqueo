@@ -1,5 +1,6 @@
 package com.tiqueo.entregas.api;
 
+import java.util.List;
 import java.time.LocalDate;
 
 import org.springframework.format.annotation.DateTimeFormat;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.tiqueo.entregas.BoletasService;
+import com.tiqueo.entregas.ConsultaBoletas.BoletasRifa;
 import com.tiqueo.entregas.ConsultaBoletas.DetalleBoleta;
 import com.tiqueo.entregas.ConsultaBoletas.Filtros;
 import com.tiqueo.entregas.ConsultaBoletas.FiltroEstado;
@@ -45,6 +47,11 @@ class BoletasController {
                          @RequestParam(defaultValue = "0") int pagina,
                          @RequestParam(defaultValue = "20") int tamano) {
         return boletas.boletas(new Filtros(rifa, premio, cliente, usuario, q, desde, hasta), estado, pagina, tamano);
+    }
+
+    @GetMapping("/api/boletas/por-rifa")
+    List<BoletasRifa> porRifa(@RequestParam long cliente) {
+        return boletas.porRifa(cliente);
     }
 
     @GetMapping("/api/entregas/historial")

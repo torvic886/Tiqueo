@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Servicio de Windows de Tiqueo (WinSW). El instalador reemplaza los valores entre @@. -->
+<service>
+  <id>Tiqueo</id>
+  <name>Tiqueo</name>
+  <description>Rifas y sorteos: pantallas, datos y boletas.</description>
+  <executable>@@PROGRAMA@@/java/bin/java.exe</executable>
+  <arguments>-Xmx512m -jar "@@PROGRAMA@@/app/tiqueo.jar" "--spring.config.additional-location=file:@@DATOS@@/config/tiqueo.yml"</arguments>
+  <workingdirectory>@@DATOS@@</workingdirectory>
+  <depend>TiqueoBD</depend>
+  <startmode>Automatic</startmode>
+  <onfailure action="restart" delay="10 sec"/>
+  <onfailure action="restart" delay="30 sec"/>
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>30 sec</stoptimeout>
+  <!-- Tiqueo ya escribe su propio registro en logs\tiqueo.log; aquí solo queda lo que falle antes de eso. -->
+  <logpath>@@DATOS@@/logs/servicios</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>5120</sizeThreshold>
+    <keepFiles>3</keepFiles>
+  </log>
+</service>

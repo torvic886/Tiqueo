@@ -1,5 +1,6 @@
 package com.tiqueo.entregas;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static com.tiqueo.soporte.CsrfComoAngular.csrf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
@@ -17,6 +18,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -169,6 +172,102 @@ class EntregasApiTest extends PruebaIntegracion {
         entregar(juan, televisor, 1).andExpect(status().isCreated());
         enviar(post("/api/rifas/" + rifa + "/premios/" + televisor + "/retirar"), "{\"version\":0}")
             .andExpect(status().isConflict()).andExpect(jsonPath("$.codigo").value("PREMIO_CON_BOLETAS"));
+    }
+
+    /** C-02: la base falla cuando el bloque ya está reservado y parte de las boletas ya se insertó. */
+    @Test
+    void siFallaAMitadDeLaEntregaNoSePierdeNiSeSaltaNingunNumero() throws Exception {
+        long juan = cliente("1098765432", true);
+        entregar(juan, televisor, 2).andExpect(status().isCreated());
+        JdbcClient dueno = comoDueno();
+        dueno.sql("""
+            CREATE FUNCTION falla_de_prueba() RETURNS trigger LANGUAGE plpgsql AS $$
+            BEGIN
+                IF NEW.numero = 5 THEN RAISE EXCEPTION 'falla de prueba'; END IF;
+                RETURN NEW;
+            END $$""").update();
+        dueno.sql("CREATE TRIGGER falla_de_prueba BEFORE INSERT ON boletas FOR EACH ROW "
+            + "EXECUTE FUNCTION falla_de_prueba()").update();
+        try {
+            entregar(juan, celular, 4).andExpect(status().isInternalServerError());
+        } finally {
+            dueno.sql("DROP TRIGGER falla_de_prueba ON boletas").update();
+            dueno.sql("DROP FUNCTION falla_de_prueba()").update();
+        }
+        assertThat(dueno.sql("SELECT ultimo_numero FROM rifas WHERE id = ?").param(rifa).query(Long.class).single())
+            .isEqualTo(2);
+        for (String tabla : List.of("boletas", "trabajos_impresion")) {
+            assertThat(dueno.sql("SELECT count(*) FROM " + tabla).query(Long.class).single()).as(tabla).isEqualTo(2);
+        }
+        assertThat(dueno.sql("SELECT count(*) FROM entregas").query(Long.class).single()).isEqualTo(1);
+        // La siguiente entrega sigue justo después de la última que sí quedó.
+        entregar(juan, celular, 4).andExpect(status().isCreated())
+            .andExpect(jsonPath("$.numeroDesde").value(3)).andExpect(jsonPath("$.numeroHasta").value(6));
+    }
+
+    /** C-04: aunque el código fallara, la base no acepta un premio de otra rifa. */
+    @Test
+    void laBaseRechazaUnaEntregaConUnPremioDeOtraRifa() throws Exception {
+        long juan = cliente("1098765432", true);
+        long otra = id(post("/api/rifas"), """
+            {"nombre":"Otra rifa","fechaSorteo":"2027-03-01"}""");
+        long usuario = comoDueno().sql("SELECT id FROM usuarios").query(Long.class).single();
+        assertThatThrownBy(() -> comoDueno().sql("""
+                INSERT INTO entregas (rifa_id, premio_id, cliente_id, usuario_id, cantidad, numero_desde, numero_hasta)
+                VALUES (?, ?, ?, ?, 1, 1, 1)""").param(otra).param(televisor).param(juan).param(usuario).update())
+            .isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("fk_entregas_premio");
+    }
+
+    /** C-05: al cambiar la clave, las boletas ya impresas siguen siendo auténticas. */
+    @Test
+    void conUnaClaveNuevaLasBoletasAnterioresSiguenSiendoValidas() throws Exception {
+        long juan = cliente("1098765432", true);
+        String anterior = qrDe(entregar(juan, televisor, 1));
+        comoDueno().sql("UPDATE claves_firma SET activa = false").update();
+        comoDueno().sql("INSERT INTO claves_firma (clave) VALUES (decode(repeat('ab', 32), 'hex'))").update();
+        String nueva = qrDe(entregar(juan, televisor, 1));
+
+        assertThat(anterior.split("\\|k=")[1]).isNotEqualTo(nueva.split("\\|k=")[1]);
+        assertThat(firma.verificar(anterior).resultado()).isEqualTo(Resultado.VALIDA);
+        assertThat(firma.verificar(nueva).resultado()).isEqualTo(Resultado.VALIDA);
+    }
+
+    private static String qrDe(ResultActions entrega) throws Exception {
+        return JsonPath.read(entrega.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(),
+            "$.boletas[0].qr");
+    }
+
+    /** RF-RIF-06 y RF-CLI-05: el resumen de la rifa y las boletas del cliente en cada rifa. */
+    @Test
+    void resumeLaRifaYLasBoletasDelClientePorRifa() throws Exception {
+        long juan = cliente("1098765432", true);
+        long maria = cliente("52123456", true);
+        MockHttpSession operador = crearUsuario(admin, "operador1", "OPE");
+        entregar(juan, televisor, 3).andExpect(status().isCreated());
+        entregarComo(operador, juan, celular, 2).andExpect(status().isCreated());
+        long anulada = JsonPath.<Number>read(entregar(maria, televisor, 1).andReturn().getResponse()
+            .getContentAsString(), "$.boletas[0].id").longValue();
+        enviar(post("/api/boletas/" + anulada + "/anular"), "{\"motivo\":\"Prueba\"}").andExpect(status().isOk());
+
+        // María solo tenía la boleta anulada: ya no participa.
+        for (MockHttpSession sesion : List.of(admin, operador)) {
+            mvc.perform(get("/api/rifas/" + rifa + "/resumen").session(sesion)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.entregadas").value(6)).andExpect(jsonPath("$.anuladas").value(1))
+                .andExpect(jsonPath("$.participantes").value(1))
+                .andExpect(jsonPath("$.premios[*].premioId", contains((int) televisor, (int) celular)))
+                .andExpect(jsonPath("$.premios[*].entregadas", contains(4, 2)))
+                .andExpect(jsonPath("$.premios[*].anuladas", contains(1, 0)));
+        }
+        mvc.perform(get("/api/rifas/999999/resumen").session(admin)).andExpect(status().isNotFound());
+
+        mvc.perform(get("/api/boletas/por-rifa").param("cliente", "" + juan).session(admin))
+            .andExpect(jsonPath("$", hasSize(1))).andExpect(jsonPath("$[0].rifa").value("Rifa de prueba"))
+            .andExpect(jsonPath("$[0].emitidas").value(5)).andExpect(jsonPath("$[0].anuladas").value(0));
+        // El operador solo cuenta lo que él entregó.
+        mvc.perform(get("/api/boletas/por-rifa").param("cliente", "" + juan).session(operador))
+            .andExpect(jsonPath("$[0].emitidas").value(2));
+        mvc.perform(get("/api/boletas/por-rifa").param("cliente", "" + maria).session(operador))
+            .andExpect(jsonPath("$", hasSize(0)));
     }
 
     @Test

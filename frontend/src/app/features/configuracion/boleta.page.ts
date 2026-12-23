@@ -1,10 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { LucideImage, LucideQrCode } from '@lucide/angular';
 import { MessageService } from 'primeng/api';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
+import { Message } from 'primeng/message';
 import { Skeleton } from 'primeng/skeleton';
 import { firstValueFrom, Observable } from 'rxjs';
 
@@ -17,13 +19,16 @@ const BYTES_LOGO = 2 * 1024 * 1024;
 @Component({
   selector: 'tq-boleta-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, Button, InputText, Skeleton, LucideImage, LucideQrCode],
+  imports: [ReactiveFormsModule, RouterLink, Button, InputText, Message, Skeleton, LucideImage, LucideQrCode],
   templateUrl: './boleta.page.html',
   styleUrl: './boleta.page.css',
 })
 export class BoletaPage implements OnInit {
   private readonly api = inject(ConfiguracionApi);
   private readonly avisos = inject(MessageService);
+
+  /** /configuracion/boleta?inicio=1: se acaba de crear el administrador (05_FLUJOS F8). */
+  readonly inicio = input<string>();
 
   protected readonly ajustes = signal<Ajustes | null>(null);
   protected readonly fallo = signal(false);

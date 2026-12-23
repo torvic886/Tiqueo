@@ -33,7 +33,7 @@
         <input #campo type="file" class="sr-only" accept=".xlsx,.xls" [disabled]="ocupado()" (change)="elegir(campo)" />
         <svg lucideFileSpreadsheet class="h-9 w-9 text-[var(--color-accion)]"></svg>
         <b role="status">{{ ocupado() ? 'Leyendo el archivo…' : 'Elija un archivo de Excel o arrástrelo aquí' }}</b>
-        <span class="tq-ayuda m-0">.xlsx o .xls · hasta 10 MB y 50 000 filas · con cédula, nombres, apellidos y teléfono en columnas separadas</span>
+        <span class="tq-ayuda m-0">.xlsx o .xls · hasta 10 MB y 50 000 filas · con cédula, nombre y teléfono en columnas separadas</span>
       </label>
       <tq-importaciones-historial />
     }
@@ -49,8 +49,15 @@
             <span class="tq-ayuda m-0">Los títulos están en la fila {{ a.filaEncabezado }}. Compruebe que cada campo tenga la columna correcta.</span>
           </div>
         }
+        <div class="barra">
+          <span id="forma-nombre" class="font-semibold">¿Cómo viene el nombre?</span>
+          <div class="chips" role="group" aria-labelledby="forma-nombre">
+            <button type="button" class="tq-chip" [attr.aria-pressed]="nombreEnUna()" [disabled]="ocupado()" (click)="elegirForma(true)">En una columna</button>
+            <button type="button" class="tq-chip" [attr.aria-pressed]="!nombreEnUna()" [disabled]="ocupado()" (click)="elegirForma(false)">En dos columnas</button>
+          </div>
+        </div>
         <div class="relaciones">
-          @for (c of campos; track c.campo) {
+          @for (c of campos(); track c.campo) {
             <label [for]="'col-' + c.campo">
               <b>{{ c.etiqueta }}</b>
               @if (!c.obligatorio) { <span class="tq-ayuda m-0">Opcional</span> }
@@ -68,6 +75,9 @@
             </span>
           }
         </div>
+        @if (nombreEnUna()) {
+          <p class="tq-ayuda explicacion">Tiqueo separa los nombres de los apellidos. El nombre debe empezar por los nombres, como «Juan Carlos Pérez Rojas». Verá el resultado en el paso siguiente.</p>
+        }
         <div class="pie">
           <p-button label="Atrás" severity="secondary" [outlined]="true" [disabled]="ocupado()" (onClick)="reiniciar()" />
           <p-button label="Revisar filas" [loading]="ocupado()" (onClick)="revisar()" />

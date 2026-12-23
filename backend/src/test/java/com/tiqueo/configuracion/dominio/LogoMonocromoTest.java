@@ -45,7 +45,7 @@ class LogoMonocromoTest {
         rechaza("%PDF-1.7 no es una imagen".getBytes(StandardCharsets.UTF_8), "no es una imagen PNG o JPG");
         rechaza(imagen("gif", 50, 50, Color.BLACK, false), "no es una imagen PNG o JPG");
         rechaza(imagen("png", 100, 100, Color.WHITE, false), "contraste");
-        rechaza(new byte[LogoMonocromo.BYTES_MAXIMOS + 1], "2 MB");
+        rechaza(new byte[2 * 1024 * 1024 + 1], "2 MB");
         rechaza(new byte[0], "Elija una imagen");
         rechaza(imagen("png", 5001, 10, Color.BLACK, false), "5000");
         byte[] cortada = java.util.Arrays.copyOf(imagen("png", 400, 400, Color.BLUE, false), 60);

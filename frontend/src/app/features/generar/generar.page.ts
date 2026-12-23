@@ -31,7 +31,7 @@ import { terminado } from '../../core/impresora/impresion.models';
 import { ImpresoraStore } from '../../core/impresora/impresora.store';
 import { problemaDe } from '../../core/models/api';
 import { RifaActivaStore } from '../../core/rifas/rifa-activa.store';
-import { RifasApi } from '../../core/rifas/rifas.api';
+import { RifasApi, urlImagenPremio } from '../../core/rifas/rifas.api';
 import { Premio } from '../../core/rifas/rifas.models';
 import { FORMATO_FECHA_HORA, formatearTelefono, soloDigitos, ZONA_COLOMBIA } from '../../shared/formato/formato';
 import { SoloDigitosDirective } from '../../shared/formato/solo-digitos.directive';
@@ -105,6 +105,7 @@ export class GenerarPage {
   readonly clienteElegido = input(null, { alias: 'cliente', transform: (v: unknown) => (v == null ? null : numberAttribute(v)) });
 
   protected readonly numero = numeroBoleta;
+  protected readonly urlImagen = urlImagenPremio;
   protected readonly rango = rangoBoletas;
   protected readonly telefono = formatearTelefono;
   protected readonly etiquetaImpresion = ETIQUETA_IMPRESION;
@@ -319,7 +320,7 @@ export class GenerarPage {
     this.cliente.set(cliente);
     this.paso.set('listo');
     this.cantidad.setValue('1');
-    setTimeout(() => this.campoCantidad()?.nativeElement.select());
+    this.enfocarCantidad();
     if (rifa) {
       try {
         this.conteo.set(await firstValueFrom(this.entregasApi.conteo(cliente.id, rifa.id)));
@@ -363,7 +364,7 @@ export class GenerarPage {
         rejectLabel: 'Corregir',
         rejectButtonProps: { severity: 'secondary', text: true },
         accept: () => void this.generar(cantidad),
-        reject: () => setTimeout(() => this.campoCantidad()?.nativeElement.select()),
+        reject: () => this.enfocarCantidad(),
       });
       return;
     }
@@ -538,6 +539,14 @@ export class GenerarPage {
 
   private enfocarCedula(): void {
     setTimeout(() => this.campoCedula()?.nativeElement.focus());
+  }
+
+  /** Enfoca y selecciona, para que lo que se digite reemplace el 1. */
+  private enfocarCantidad(): void {
+    setTimeout(() => {
+      this.campoCantidad()?.nativeElement.focus();
+      this.campoCantidad()?.nativeElement.select();
+    });
   }
 
   private async cargarRifa(rifaId: number): Promise<void> {

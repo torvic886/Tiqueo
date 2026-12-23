@@ -4,6 +4,14 @@
     <p-button label="Reintentar" [outlined]="true" (onClick)="cargar()" />
   </section>
 } @else {
+  @if (inicio()) {
+    <p-message severity="info" styleClass="mb-4 w-full">
+      <div class="flex flex-wrap items-center gap-3">
+        <span><b>Tiqueo está listo.</b> Revise cómo se verá su boleta y guarde los cambios. Después, cree su primera rifa.</span>
+        <p-button label="Ir a Rifas" size="small" severity="secondary" [outlined]="true" routerLink="/rifas" />
+      </div>
+    </p-message>
+  }
   <div class="columnas">
     <section class="tq-tarjeta">
       <header class="cab"><h2>Contenido de la boleta</h2></header>

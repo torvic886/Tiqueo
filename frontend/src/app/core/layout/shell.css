@@ -85,7 +85,11 @@
   .busca-texto, .atajo, .impresora-texto, .rifa-sub { display: none; }
   .rifa { min-width: 0; }
 }
+@media (max-width: 1140px) {
+  .nombre, .nav a svg { display: none; }
+}
 @media (max-width: 960px) {
+  .nombre { display: inline; }
   .nav { display: none; }
   .nav-inferior { display: flex; }
   .contenido { padding: 16px 14px 96px; }

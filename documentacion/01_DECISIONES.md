@@ -66,6 +66,9 @@ Estados posibles: **APROBADA** (la decidiste tú), **PROPUESTA** (consecuencia q
 | D-50 | Las 10 decisiones de F11 (restauración en una sola transacción sin base temporal ni reinicio, que reemplaza ese punto de D-33; cierre de sesiones; respaldo previo; retención por días y semanas con respaldo; 08:00 y reintento a la hora; carpeta y hora por equipo; respaldos sin cifrar; solo USB extraíbles; logo de 576 × 200 en blanco y negro; umbral de confirmación configurable). | 01_DECISIONES «Decisiones de F11» | 2026-12-22 |
 | D-51 | Las 9 decisiones de F12 (nombre del equipo en Windows en lugar de `tiqueo.local`, que reemplaza ese punto de D-37; certificado descargado por la misma dirección segura; autoridad limitada a redes privadas, con su clave fuera de los respaldos; interruptor propio de cada equipo; renovación al cambiar la IP; confirmación al encender; firewall con un comando que ejecuta el administrador; fichas en tablet y botones de 44 px). | Decisiones de F12 | 2026-12-22 |
 | D-52 | Las 10 decisiones de F6 (boleta interrumpida no se repite sola; "Sí salió"; estado Cancelada; restaurar cancela la cola; vaciar la cola; límites de la reimpresión; una boleta por vez y latido de 5 s, que reemplaza ese punto de D-33; Alt+R; clave del agente renovable; página de códigos 850, por confirmar en F1). | Decisiones de F6 | 2026-12-22 |
+| D-53 | Java se incluye en el programa con **`jlink`** (un Java reducido) en lugar de `jpackage`, que reemplaza ese punto de D-33: WinSW enciende y apaga `java.exe` directamente, sin un lanzador intermedio. | F13 | 2026-12-22 |
+| D-54 | Las 6 decisiones del instalador (la impresora se elige en Tiqueo, que reemplaza ese punto de D-33; puerto siguiente si está ocupado; servicios con pocos permisos; respaldo obligatorio antes de actualizar; desinstalar conserva los datos; sin firma digital por ahora). | Decisiones de F13 | 2026-12-22 |
+| D-55 | Importar el Excel del negocio (Nombre, Cédula, Cel) con el nombre completo en una columna: Tiqueo propone la separación, conserva la que ya exista y marca como incompleto un nombre de una sola palabra. Reemplaza el punto 1 de D-48. | «Importar el nombre en una sola columna» | 2026-12-22 |
 
 ---
 
@@ -235,7 +238,7 @@ Detalles que no estaban en los documentos y que se resolvieron al construir el s
 
 Detalles que no estaban en los documentos y que se resolvieron al construir la importación de Excel:
 
-1. **Los datos personales deben venir en columnas separadas:** cédula, nombres, apellidos y teléfono. Un archivo con el nombre completo en una sola columna no se puede importar sin separarlo antes en Excel, porque adivinar dónde termina el nombre produciría errores.
+1. *(Cambió el 2026-12-22: ver «Importar el nombre en una sola columna».)* **Los datos personales deben venir en columnas separadas:** cédula, nombres, apellidos y teléfono. Un archivo con el nombre completo en una sola columna no se puede importar sin separarlo antes en Excel, porque adivinar dónde termina el nombre produciría errores.
 2. **Los títulos se buscan en las primeras 10 filas con datos,** así que el archivo puede tener un encabezado decorativo encima. Las filas vacías se ignoran.
 3. **Cédula repetida dentro del archivo:** cuenta la primera fila con datos completos y válidos; las demás quedan como duplicadas y no se importan.
 4. **"Inválida" incluye también** un teléfono que no tenga de 7 a 10 dígitos (por ejemplo, con +57) y nombres o apellidos de más de 80 caracteres.
@@ -300,9 +303,39 @@ Detalles que no estaban en los documentos, o que cambian lo aprobado, y que se r
 9. **La clave del agente** está en un archivo que solo puede leer la cuenta de Tiqueo, y el administrador puede renovarla.
 10. **Tildes con la página de códigos 850** y QR dibujado por la impresora, con la opción de enviarlo como imagen. Se confirma o se cambia en F1.
 
+## Decisiones de F13 (aprobadas el 2026-12-22, D-54)
+
+Detalles del instalador que no estaban en los documentos, o que cambian lo aprobado:
+
+1. **La impresora se elige en Tiqueo** (Configuración → Impresora), no durante la instalación: así se puede instalar antes de tenerla y cambiarla después.
+2. **Si el puerto 8080 o el 5433 está ocupado, el instalador usa el siguiente libre** y el acceso directo ya apunta al correcto.
+3. **Los servicios usan cuentas de Windows con pocos permisos**, no la del administrador.
+4. **Al actualizar, primero se detiene Tiqueo y se hace el respaldo.** Si el respaldo falla, no se cambia nada y vuelve a encenderse la versión anterior.
+5. **Desinstalar no borra los datos ni los respaldos** (`C:\ProgramData\Tiqueo`). Si se vuelve a instalar, Tiqueo los usa. Para borrarlos hay que eliminar esa carpeta a mano.
+6. **El instalador no lleva firma digital**, así que Windows puede mostrar «Editor desconocido». Un certificado de firma se paga cada año; se puede agregar después.
+
+## Importar el nombre en una sola columna (aprobado el 2026-12-22, D-55)
+
+El Excel del negocio tiene tres columnas: Nombre, Cédula y Cel, con el nombre completo en una (responde P-16). Reemplaza el punto 1 de «Decisiones de F9»; las dos columnas separadas siguen funcionando.
+
+1. **Tiqueo propone la separación** y se ve en la vista previa: dos palabras son nombre y apellido; con cuatro o más, las dos últimas son los apellidos; «de la», «del» y similares van con la palabra siguiente.
+2. **Con tres palabras** son un nombre y dos apellidos, salvo que la segunda sea un nombre frecuente («Ana María Gómez»). Puede equivocarse en algunos casos: el nombre completo no cambia, y la división se corrige en la ficha del cliente.
+3. **Si el cliente ya existe con el mismo nombre completo, se conserva su división** en Tiqueo: volver a importar no deshace una corrección.
+4. **Con una sola palabra** la fila queda incompleta, porque faltan los apellidos.
+5. **El nombre debe empezar por los nombres.** Un archivo que empiece por los apellidos quedaría mal separado.
+
+## Decisiones de la revisión de faltantes por aprobar (2026-12-23)
+
+1. **El operador ve el resumen de la rifa** (entregadas, anuladas, participantes y boletas por premio): son solo cantidades de toda la rifa, sin datos de clientes. En la ficha del cliente sigue contando únicamente las boletas que él entregó.
+2. **Participantes** son los clientes con al menos una boleta vigente; una boleta anulada no cuenta.
+3. **La imagen del premio** es opcional, solo la cambia el administrador y solo se ve en pantalla. Se reduce a 800 px y se guarda como JPG en la base de datos, así que entra en los respaldos. Se eliminan los datos ocultos de la foto, como la ubicación.
+4. **El orden de los premios** lo cambia el administrador mientras la rifa se pueda editar. También cambia las teclas 1 a 9 de Generar y el orden del sorteo y del acta. No altera las boletas entregadas.
+5. **El primer arranque abre Configuración → Boleta**, con un aviso para seguir con la primera rifa.
+6. **Colores un poco más oscuros** en textos grises, azules, verdes y rojos, para cumplir el contraste aprobado (RNF-05).
+7. **Los registros técnicos no guardan el detalle de los errores de la base de datos**, porque podía incluir una cédula. A cambio, diagnosticar un fallo puede exigir reproducirlo.
+
 ## Preguntas que siguen abiertas
 
 | ID | Pregunta | Impacto |
 |---|---|---|
 | P-21 | Nombre visible: "Tiqueo", "Tiqueo · Rifas y sorteos" o el nombre del negocio. **Se decide más adelante.** Mientras tanto se diseña como texto configurable. | Bajo |
-| P-16 | Un **Excel de clientes con datos ficticios** y la misma estructura del real | Medio |

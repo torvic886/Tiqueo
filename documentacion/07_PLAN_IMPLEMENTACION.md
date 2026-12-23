@@ -129,7 +129,7 @@ flowchart LR
 | **Terminado cuando** | Un archivo de prueba con todos los casos (nuevas, iguales, con cambios, duplicadas, incompletas, inválidas, XLS antiguo, archivo dañado y archivo demasiado grande) da el resultado esperado. **No se sobrescribe nada sin una decisión.** |
 | **Requisitos** | RF-IMP-01 a 07, RN-IMP-01 a 03, RNF-12 |
 | **Necesita de ti** | Un Excel de ejemplo **con datos ficticios** y la estructura real (P-16). |
-| **Estado (2026-12-22)** | **Construida; decisiones aprobadas (D-48)** (01_DECISIONES, «Decisiones de F9»). No necesitó migración: la tabla `importaciones` existe desde V2. Backend: 106 pruebas pasan (11 nuevas: todas las clases de fila, nada se sobrescribe sin decisión, cliente editado durante la revisión, doble confirmación, `.xls` antiguo, archivos dañados o maliciosos, límites y permisos). Con 50 000 filas, leer y revisar tarda unos 2,4 s y guardar unos 2,9 s. Frontend: 44 pruebas pasan. Probado en el navegador en PC y, hasta la vista previa, en celular. **Pendiente:** probar con un archivo con la estructura real del negocio (P-16). |
+| **Estado (2026-12-22)** | **Construida; decisiones aprobadas (D-48)** (01_DECISIONES, «Decisiones de F9»). **Adaptada al Excel del negocio** (Nombre, Cédula, Cel): separa el nombre completo (D-55). No necesitó migración: la tabla `importaciones` existe desde V2. Backend: 106 pruebas pasan (11 nuevas: todas las clases de fila, nada se sobrescribe sin decisión, cliente editado durante la revisión, doble confirmación, `.xls` antiguo, archivos dañados o maliciosos, límites y permisos). Con 50 000 filas, leer y revisar tarda unos 2,4 s y guardar unos 2,9 s. Frontend: 44 pruebas pasan. Probado en el navegador en PC y, hasta la vista previa, en celular. **Pendiente:** probar con un archivo con la estructura real del negocio (P-16). |
 
 ### F10 · Reportes (M)
 
@@ -162,10 +162,10 @@ flowchart LR
 
 | | |
 |---|---|
-| **Entregables** | `TiqueoSetup.exe` (Inno Setup, WinSW, jpackage y PostgreSQL en ZIP), procedimiento de actualización con respaldo previo, manual breve de uso y de recuperación. |
+| **Entregables** | `TiqueoSetup.exe` (Inno Setup, WinSW, `jlink` y PostgreSQL en ZIP), procedimiento de actualización con respaldo previo, manual breve de uso y de recuperación. |
 | **Terminado cuando** | (1) La instalación funciona en un **Windows limpio** (máquina virtual) con 8 GB de RAM. (2) Una actualización simulada de la versión N a la N+1 conserva los datos. (3) El consumo total es menor de 1,5 GB. (4) **Piloto en el negocio:** una jornada real atendiendo clientes sin incidentes bloqueantes. |
 | **Requisitos** | D-30, RNF-06, RNF-07, RNF-19 |
-| **Estado (2026-12-22)** | **En curso.** Hecho sin descargar nada: `instalador/empaquetar.ps1` arma el programa con su propio Java (144 MB) y arrancó con una base vacía (Flyway V1 a V8, pantallas y agente simulado; unos 380 MB de RAM entre los dos, sin contar PostgreSQL). Manual en [09_MANUAL_DE_USO.md](09_MANUAL_DE_USO.md). **Por aprobar:** Java reducido con `jlink` en lugar de `jpackage`. **Pendiente:** descargar Inno Setup, WinSW y PostgreSQL para Windows, `TiqueoSetup.exe`, actualización, prueba en un Windows limpio y piloto. |
+| **Estado (2026-12-22)** | **En curso.** Hecho sin descargar nada: `instalador/empaquetar.ps1` arma el programa con su propio Java (144 MB) y arrancó con una base vacía (Flyway V1 a V8, pantallas y agente simulado; unos 380 MB de RAM entre los dos, sin contar PostgreSQL). Manual en [09_MANUAL_DE_USO.md](09_MANUAL_DE_USO.md). Java reducido con `jlink` en lugar de `jpackage` (D-53). Los archivos del instalador, la actualización y la desinstalación están **escritos, pero sin ejecutar completos**; se probaron por partes la sintaxis, las plantillas, los permisos de carpetas, los puertos, el SQL y las rutas con espacios. Decisiones aprobadas (D-54). El 2026-12-23 se revisaron los requisitos contra el código y se completó lo que faltaba sin internet: resumen de la rifa, boletas del cliente por rifa, imagen y orden de los premios, contraste, primer arranque, registros sin cédulas y las pruebas C-02, C-04, C-05 y C-22 (177 backend y 68 frontend). **Pendiente:** recorridos completos con Playwright, descargar Inno Setup, WinSW y PostgreSQL para Windows, armar `TiqueoSetup.exe`, prueba en un Windows limpio y piloto. |
 
 ---
 

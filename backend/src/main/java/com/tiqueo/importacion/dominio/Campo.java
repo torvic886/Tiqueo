@@ -8,6 +8,9 @@ import java.util.Locale;
 public enum Campo {
 
     CEDULA("cedula", "Cédula", true, List.of("cedula", "cc", "c c", "documento", "identificacion", "nit", "dni", "id")),
+    /** Alternativa a {@link #NOMBRES} y {@link #APELLIDOS}: el archivo trae todo en una columna. */
+    NOMBRE_COMPLETO("nombreCompleto", "Nombre completo", false, List.of("nombre completo", "nombres completos",
+        "nombre y apellido", "nombre y apellidos", "nombres y apellidos")),
     NOMBRES("nombres", "Nombres", true, List.of("nombres", "nombre")),
     APELLIDOS("apellidos", "Apellidos", true, List.of("apellidos", "apellido")),
     TELEFONO("telefono", "Teléfono", true, List.of("telefono", "celular", "movil", "tel", "cel", "whatsapp")),

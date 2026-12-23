@@ -111,17 +111,22 @@ public class TrabajosJdbc {
     /**
      * Entrega trabajos al agente, en orden, y les da un plazo. Incluye los que otro intento dejó sin respuesta
      * (RN-PRN-02). Nunca una boleta anulada ni una copia que ya fue reemplazada.
+     *
+     * <p>{@code MATERIALIZED} es necesario: dentro de un {@code IN}, PostgreSQL puede repetir la subconsulta, y con
+     * {@code SKIP LOCKED} cada repetición elige otras filas y se supera el máximo.
      */
     public List<Long> tomar(long estacionId, int maximo, Instant ahora, Instant vence) {
         return jdbc.sql("""
+                WITH elegidos AS MATERIALIZED (
+                    SELECT t.id FROM trabajos_impresion t
+                     WHERE (t.estado = 'PENDIENTE' OR (t.estado = 'EN_PROCESO' AND t.vence_en < :ahora))
+                       AND NOT EXISTS (SELECT 1 FROM boletas b WHERE b.id = t.boleta_id
+                                          AND (b.estado = 'ANULADA' OR b.copia_actual <> t.numero_copia))
+                     ORDER BY t.id LIMIT :maximo FOR UPDATE OF t SKIP LOCKED)
                 UPDATE trabajos_impresion
                    SET estado = 'EN_PROCESO', estacion_id = :estacion, tomado_en = :ahora, vence_en = :vence,
                        intentos = intentos + 1, error_detalle = NULL, finalizado_en = NULL
-                 WHERE id IN (SELECT t.id FROM trabajos_impresion t
-                               WHERE (t.estado = 'PENDIENTE' OR (t.estado = 'EN_PROCESO' AND t.vence_en < :ahora))
-                                 AND NOT EXISTS (SELECT 1 FROM boletas b WHERE b.id = t.boleta_id
-                                                    AND (b.estado = 'ANULADA' OR b.copia_actual <> t.numero_copia))
-                               ORDER BY t.id LIMIT :maximo FOR UPDATE OF t SKIP LOCKED)
+                 WHERE id IN (SELECT id FROM elegidos)
                 RETURNING id""")
             .param("estacion", estacionId).param("ahora", utc(ahora)).param("vence", utc(vence))
             .param("maximo", maximo).query(Long.class).list().stream().sorted().toList();

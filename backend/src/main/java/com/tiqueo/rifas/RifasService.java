@@ -5,10 +5,13 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -23,11 +26,13 @@ import com.tiqueo.compartido.error.ErrorNegocio;
 import com.tiqueo.rifas.dominio.DatosPremio;
 import com.tiqueo.rifas.dominio.DatosRifa;
 import com.tiqueo.rifas.dominio.EstadoRifa;
+import com.tiqueo.rifas.dominio.ImagenPremio;
 import com.tiqueo.rifas.dominio.Premio;
 import com.tiqueo.rifas.dominio.Rifa;
-import com.tiqueo.rifas.infra.BoletasDePremioJdbc;
+import com.tiqueo.rifas.infra.BoletasDeRifaJdbc;
 import com.tiqueo.rifas.infra.GanadoresDeRifaJdbc;
 import com.tiqueo.rifas.infra.PremioRepository;
+import com.tiqueo.rifas.infra.PremiosJdbc;
 import com.tiqueo.rifas.infra.RifaRepository;
 
 /**
@@ -42,14 +47,16 @@ public class RifasService {
 
     private final RifaRepository rifas;
     private final PremioRepository premios;
-    private final BoletasDePremioJdbc boletasDePremio;
+    private final BoletasDeRifaJdbc boletas;
+    private final PremiosJdbc premiosJdbc;
     private final GanadoresDeRifaJdbc ganadores;
     private final AuditoriaService auditoria;
     private final Clock clock;
 
-    RifasService(RifaRepository rifas, PremioRepository premios, BoletasDePremioJdbc boletasDePremio,
-                 GanadoresDeRifaJdbc ganadores, AuditoriaService auditoria, Clock clock) {
-        this.boletasDePremio = boletasDePremio;
+    RifasService(RifaRepository rifas, PremioRepository premios, BoletasDeRifaJdbc boletas,
+                 PremiosJdbc premiosJdbc, GanadoresDeRifaJdbc ganadores, AuditoriaService auditoria, Clock clock) {
+        this.boletas = boletas;
+        this.premiosJdbc = premiosJdbc;
         this.ganadores = ganadores;
         this.rifas = rifas;
         this.premios = premios;
@@ -62,7 +69,15 @@ public class RifasService {
                               long premios, long ultimoNumero) {
     }
 
-    public record VistaPremio(Long id, int orden, String nombre, String descripcion, boolean retirado, int version) {
+    public record VistaPremio(Long id, int orden, String nombre, String descripcion, boolean retirado,
+                              boolean conImagen, int version) {
+    }
+
+    /** Boletas de la rifa (RF-RIF-06). {@code entregadas} incluye las anuladas. */
+    public record Resumen(long entregadas, long anuladas, long participantes, List<BoletasPremio> premios) {
+    }
+
+    public record BoletasPremio(long premioId, long entregadas, long anuladas) {
     }
 
     /**
@@ -89,6 +104,18 @@ public class RifasService {
     @Transactional(readOnly = true)
     public DetalleRifa detalle(Long id) {
         return detalleDe(obtener(id));
+    }
+
+    /** Solo cantidades, sin datos de participantes: también lo ve el operador. */
+    @Transactional(readOnly = true)
+    public Resumen resumen(Long id) {
+        obtener(id);
+        return boletas.resumen(id);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<byte[]> imagenPremio(Long rifaId, Long premioId) {
+        return premiosJdbc.imagen(rifaId, premioId);
     }
 
     @Transactional
@@ -213,7 +240,7 @@ public class RifasService {
         if (premio.isRetirado()) {
             return detalleDe(rifa);
         }
-        if (boletasDePremio.tieneBoletas(premioId)) {
+        if (boletas.premioConBoletas(premioId)) {
             throw new ErrorNegocio(HttpStatus.CONFLICT, "PREMIO_CON_BOLETAS",
                 "El premio ya tiene boletas entregadas: no se puede retirar, solo renombrar.");
         }
@@ -225,6 +252,41 @@ public class RifasService {
         auditoria.registrar("PREMIO_RETIRADO", ENTIDAD_PREMIO, premioId,
             Map.of("rifaId", rifaId, "nombre", premio.getNombre()));
         premios.flush();
+        return detalleDe(rifa);
+    }
+
+    /** Cambia la imagen del premio, o la quita si {@code archivo} es {@code null} (RF-RIF-02). */
+    @Transactional
+    public DetalleRifa cambiarImagenPremio(Long rifaId, Long premioId, byte[] archivo, int versionEsperada) {
+        byte[] imagen = archivo == null ? null : ImagenPremio.convertir(archivo);
+        Rifa rifa = rifas.bloquear(rifaId).orElseThrow(RifasService::rifaNoEncontrada);
+        verificarEditable(rifa);
+        if (!premiosJdbc.guardarImagen(rifaId, premioId, imagen, versionEsperada)) {
+            verificarVersion(premioDe(rifaId, premioId).getVersion(), versionEsperada);
+        }
+        auditoria.registrar(imagen == null ? "PREMIO_IMAGEN_RETIRADA" : "PREMIO_IMAGEN_CAMBIADA", ENTIDAD_PREMIO,
+            premioId, Map.of("rifaId", rifaId));
+        return detalleDe(rifa);
+    }
+
+    /**
+     * Cambia el orden en que se muestran y se sortean los premios vigentes. {@code orden} los trae todos: si falta o
+     * sobra alguno es porque otra persona los cambió.
+     */
+    @Transactional
+    public DetalleRifa ordenarPremios(Long rifaId, List<Long> orden) {
+        Rifa rifa = rifas.bloquear(rifaId).orElseThrow(RifasService::rifaNoEncontrada);
+        verificarEditable(rifa);
+        List<Long> actual = premios.idsVigentes(rifaId);
+        Set<Long> pedidos = new HashSet<>(orden);
+        if (orden.size() != actual.size() || !pedidos.equals(new HashSet<>(actual))) {
+            throw new ErrorNegocio(HttpStatus.CONFLICT, "CONFLICTO_EDICION",
+                "Otro administrador modificó los premios; recargue.");
+        }
+        if (!orden.equals(actual)) {
+            premiosJdbc.ordenar(rifaId, orden);
+            auditoria.registrar("PREMIOS_ORDENADOS", ENTIDAD_RIFA, rifaId, Map.of("antes", actual, "despues", orden));
+        }
         return detalleDe(rifa);
     }
 
@@ -284,9 +346,10 @@ public class RifasService {
     }
 
     private DetalleRifa detalleDe(Rifa rifa) {
+        Set<Long> conImagen = premiosJdbc.conImagen(rifa.getId());
         List<VistaPremio> lista = premios.findByRifaIdOrderByOrdenAsc(rifa.getId()).stream()
             .map(p -> new VistaPremio(p.getId(), p.getOrden(), p.getNombre(), p.getDescripcion(), p.isRetirado(),
-                p.getVersion()))
+                conImagen.contains(p.getId()), p.getVersion()))
             .toList();
         List<EstadoRifa> transiciones = new ArrayList<>(rifa.getEstado().transicionesManuales());
         if (rifa.getEstado() == EstadoRifa.CERRADA && ganadores.tieneGanadores(rifa.getId())) {

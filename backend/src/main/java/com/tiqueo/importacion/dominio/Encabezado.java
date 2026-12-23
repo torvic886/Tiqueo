@@ -45,7 +45,26 @@ public final class Encabezado {
                 asignar(mapeo, usadas, campo, titulos, t -> campo.parecido(t) >= parecido);
             }
         }
+        elegirNombre(mapeo, titulos);
         return mapeo;
+    }
+
+    /** El nombre viene en una columna o en dos, nunca de las dos formas. Un "Nombre" sin "Apellidos" es el completo. */
+    private static void elegirNombre(Map<Campo, Integer> mapeo, List<String> titulos) {
+        Integer completo = mapeo.get(Campo.NOMBRE_COMPLETO);
+        boolean conApellidos = mapeo.containsKey(Campo.APELLIDOS);
+        if (completo != null && conApellidos && !mapeo.containsKey(Campo.NOMBRES)
+            && Campo.NOMBRES.parecido(titulos.get(completo)) == 2) {
+            mapeo.put(Campo.NOMBRES, completo);
+        }
+        if (mapeo.containsKey(Campo.NOMBRES) && conApellidos) {
+            mapeo.remove(Campo.NOMBRE_COMPLETO);
+        } else if (completo != null) {
+            mapeo.remove(Campo.NOMBRES);
+            mapeo.remove(Campo.APELLIDOS);
+        } else if (mapeo.containsKey(Campo.NOMBRES)) {
+            mapeo.put(Campo.NOMBRE_COMPLETO, mapeo.remove(Campo.NOMBRES));
+        }
     }
 
     private static void asignar(Map<Campo, Integer> mapeo, Set<Integer> usadas, Campo campo, List<String> titulos,

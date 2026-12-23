@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, numberAttribute, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { LucideArrowLeft, LucidePlus } from '@lucide/angular';
+import { LucideArrowDown, LucideArrowLeft, LucideArrowUp, LucideImage, LucideImagePlus, LucidePlus } from '@lucide/angular';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { Button } from 'primeng/button';
 import { ConfirmDialog } from 'primeng/confirmdialog';
@@ -15,7 +15,7 @@ import { firstValueFrom, Observable } from 'rxjs';
 import { AuthStore } from '../../core/auth/auth.store';
 import { problemaDe } from '../../core/models/api';
 import { RifaActivaStore } from '../../core/rifas/rifa-activa.store';
-import { RifasApi } from '../../core/rifas/rifas.api';
+import { RifasApi, urlImagenPremio } from '../../core/rifas/rifas.api';
 import {
   BADGE_ESTADO,
   DatosPremio,
@@ -24,8 +24,11 @@ import {
   EstadoRifa,
   ETIQUETA_ESTADO,
   Premio,
+  ResumenBoletas,
 } from '../../core/rifas/rifas.models';
 import { FORMATO_FECHA_HORA, ZONA_COLOMBIA } from '../../shared/formato/formato';
+import { numeroBoleta } from '../generar/entregas.models';
+import { ImagenPremioDialogo } from './imagen-premio.dialogo';
 import { PremioFormulario } from './premio-formulario';
 import { RifaFormulario } from './rifa-formulario';
 
@@ -43,7 +46,8 @@ interface AccionEstado {
   selector: 'tq-rifa-ficha-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, FormsModule, RouterLink, Button, ConfirmDialog, Dialog, Message, Skeleton, Textarea,
-    RifaFormulario, PremioFormulario, LucideArrowLeft, LucidePlus],
+    RifaFormulario, PremioFormulario, ImagenPremioDialogo, LucideArrowDown, LucideArrowLeft, LucideArrowUp, LucideImage,
+    LucideImagePlus, LucidePlus],
   providers: [ConfirmationService],
   templateUrl: './rifa-ficha.page.html',
   styleUrl: './rifa-ficha.page.css',
@@ -60,10 +64,18 @@ export class RifaFichaPage {
 
   protected readonly etiquetas = ETIQUETA_ESTADO;
   protected readonly badges = BADGE_ESTADO;
+  protected readonly numero = numeroBoleta;
   protected readonly formatoFechaHora = FORMATO_FECHA_HORA;
   protected readonly zona = ZONA_COLOMBIA;
 
   protected readonly rifa = signal<DetalleRifa | null>(null);
+  /** `null` mientras carga; si falla, la ficha se muestra sin él. */
+  protected readonly resumen = signal<ResumenBoletas | null>(null);
+  protected readonly errorResumen = signal(false);
+  protected readonly porPremio = computed(() => new Map(this.resumen()?.premios.map((p) => [p.premioId, p])));
+  protected readonly imagenDe = signal<number | null>(null);
+  protected readonly premioImagen = computed(() => this.rifa()?.premios.find((p) => p.id === this.imagenDe()) ?? null);
+  protected readonly urlImagen = urlImagenPremio;
   protected readonly noExiste = signal(false);
   protected readonly ocupado = signal(false);
 
@@ -236,6 +248,22 @@ export class RifaFichaPage {
     });
   }
 
+  /** Sube (-1) o baja (+1) un premio vigente. */
+  protected async mover(premio: Premio, paso: -1 | 1): Promise<void> {
+    const r = this.rifa();
+    if (!r || this.ocupado()) {
+      return;
+    }
+    const orden = r.premios.filter((p) => !p.retirado).map((p) => p.id);
+    const desde = orden.indexOf(premio.id);
+    const hasta = desde + paso;
+    if (hasta < 0 || hasta >= orden.length) {
+      return;
+    }
+    [orden[desde], orden[hasta]] = [orden[hasta], orden[desde]];
+    await this.ejecutar(this.api.ordenarPremios(r.id, orden), 'Orden actualizado');
+  }
+
   // ───────────── apoyo ─────────────
 
   private exitoEstado(nuevo: EstadoRifa, anterior: EstadoRifa): string {
@@ -245,8 +273,19 @@ export class RifaFichaPage {
     return 'Rifa cerrada';
   }
 
+  protected async cargarResumen(id: number): Promise<void> {
+    this.resumen.set(null);
+    this.errorResumen.set(false);
+    try {
+      this.resumen.set(await firstValueFrom(this.api.resumen(id)));
+    } catch {
+      this.errorResumen.set(true);
+    }
+  }
+
   private async cargar(id: number): Promise<void> {
     this.noExiste.set(false);
+    void this.cargarResumen(id);
     try {
       this.rifa.set(await firstValueFrom(this.api.detalle(id)));
     } catch (e) {
